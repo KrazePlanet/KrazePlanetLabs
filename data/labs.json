@@ -783,6 +783,12 @@
       "difficulty": "Hard",
       "report": "https://hackerone.com/reports/1060541",
       "access": "/subdomains/resend"
+    },
+    {
+      "title": "crAPI - Rate Limiting: Contact Mechanic Repeats Amplify One Request (L7 DoS)",
+      "difficulty": "Medium",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-ratelimit"
     }
   ],
   "Race Condition": [
@@ -1195,6 +1201,12 @@
       "difficulty": "Hard",
       "report": "https://hackerone.com/reports/491191",
       "access": "/subdomains/publications"
+    },
+    {
+      "title": "crAPI - SQL Injection: UNION/Error-Based via apply_coupon coupon_code",
+      "difficulty": "Hard",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-coupon-sqli"
     }
   ],
   "Cross-Site Request Forgery": [
@@ -1635,6 +1647,12 @@
       "difficulty": "Hard",
       "report": "https://hackerone.com/reports/2301565",
       "access": "/subdomains/threadcreate"
+    },
+    {
+      "title": "crAPI - SSRF: Contact Mechanic mechanic_api Fetches Any URL",
+      "difficulty": "Medium",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-ssrf"
     }
   ],
   "XML External Entity": [
@@ -1753,12 +1771,104 @@
       "access": "/subdomains/maps"
     }
   ],
-  "API Testing": [
+  "Broken Object Level Authorization": [
     {
-      "title": "",
+      "title": "mobileapi.veltra.io - BOLA via Numeric Account ID in API URL Path",
       "difficulty": "Easy",
       "report": "",
-      "access": "/subdomains/apitest"
+      "access": "/subdomains/mobileapi"
+    },
+    {
+      "title": "partnerapi.snackbit.io - BOLA via order_id Query Parameter",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/partnerapi"
+    },
+    {
+      "title": "appapi.draftnest.app - BOLA via doc_id in POST JSON Body",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/appapi"
+    },
+    {
+      "title": "deskapi.helporbit.io - BOLA via Base64-Encoded Ticket Reference",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/deskapi"
+    },
+    {
+      "title": "accountapi.circleboard.com - BOLA + Excessive Data Exposure to Account Takeover",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/accountapi"
+    },
+    {
+      "title": "crAPI - BOLA: Access Another User's Vehicle Location (GUID Leaked via Forum)",
+      "difficulty": "Medium",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-vehicle"
+    },
+    {
+      "title": "crAPI - BOLA: Access Other Users' Mechanic Reports (Sequential report_id)",
+      "difficulty": "Medium",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-mechanic"
+    }
+  ],
+  "Mass Assignment": [
+    {
+      "title": "crAPI - Mass Assignment: Negative Order Quantity Increases Your Balance",
+      "difficulty": "Medium",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-shop"
+    }
+  ],
+  "NoSQL Injection": [
+    {
+      "title": "crAPI - NoSQL Injection: Mongo Operator in validate-coupon Reveals Any Coupon",
+      "difficulty": "Medium",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-coupon-nosqli"
+    }
+  ],
+  "Excessive Data Exposure": [
+    {
+      "title": "crAPI - Excessive Data Exposure: Video API Leaks Internal conversion_params",
+      "difficulty": "Easy",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-video-ede"
+    }
+  ],
+  "Broken Function Level Authorization": [
+    {
+      "title": "crAPI - BFLA: Delete Another User's Video via the Admin Endpoint",
+      "difficulty": "Medium",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-video-bfla"
+    }
+  ],
+  "Broken Authentication": [
+    {
+      "title": "crAPI - Broken Auth: Reset Another User's Password via Unthrottled OTP Brute-Force",
+      "difficulty": "Medium",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-reset"
+    }
+  ],
+  "Unauthenticated Access": [
+    {
+      "title": "crAPI - Unauthenticated Access: Order Endpoint Missing Auth Check",
+      "difficulty": "Easy",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-unauth"
+    }
+  ],
+  "JWT Vulnerabilities": [
+    {
+      "title": "crAPI - JWT: Forge a Token (Signature Not Verified)",
+      "difficulty": "Hard",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-jwt"
     }
   ]
 }
