@@ -818,6 +818,17 @@ MD,
     .difficulty-tag.hard { color: #f87171; background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.3); }
     .difficulty-tag.secure { color: #7dd3fc; background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.3); }
 
+    /* Active filters summary bar */
+    .active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 1.5rem; }
+    .active-filters[hidden] { display: none; }
+    .af-label { font-size: 0.82rem; color: #94a3b8; font-weight: 600; margin-right: 2px; }
+    .af-chip { display: inline-flex; align-items: center; gap: 7px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #e2e8f0; border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 0.8rem; line-height: 1.2; }
+    .af-chip .af-x { background: rgba(255, 255, 255, 0.08); border: none; color: #cbd5e1; width: 18px; height: 18px; border-radius: 50%; cursor: pointer; font-size: 0.95rem; display: inline-flex; align-items: center; justify-content: center; padding: 0; transition: background-color 0.15s, color 0.15s; }
+    .af-chip .af-x:hover { background: #ef4444; color: #fff; }
+    .af-clear-all { background: transparent; border: none; color: #94a3b8; font-size: 0.8rem; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; padding: 4px 6px; }
+    .af-clear-all:hover { color: #f87171; }
+    .af-count { margin-left: auto; font-size: 0.82rem; font-weight: 700; color: #e2e8f0; background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+
     /* Link to the original public report: a neutral chip, same size as the difficulty badge.
        The report number is in the tooltip, not on the chip. */
     .report-badge {
@@ -1236,6 +1247,9 @@ MD,
       </div>
     </div>
 
+    <!-- Active filters summary (populated by JS from the ?difficulty=/?category=/?lab= filters) -->
+    <div id="activeFilters" class="active-filters" hidden></div>
+
     <!-- No Results State -->
     <div id="noResultsState" style="display: none; text-align: center; padding: 4rem 1rem; background: rgba(30, 41, 59, 0.4); border-radius: 16px; border: 1px dashed #334155; margin-bottom: 2rem;">
       <i class="bi bi-search text-muted" style="font-size: 3rem; opacity: 0.5;"></i>
@@ -1319,6 +1333,8 @@ MD,
         if (num) num.textContent = idx + 1;
         const badge = card.querySelector('.lab-badge');
         if (badge) badge.title = 'Lab ' + (idx + 1);
+        // Stable lab number for the ?lab= filter (the badge text changes to a tick when solved).
+        card.setAttribute('data-lab-num', idx + 1);
       });
 
       // The whole row opens the lab (links and buttons inside it keep their own action)
@@ -1331,6 +1347,227 @@ MD,
 
       let selectedCategory = 'all';
       let selectedDifficulty = 'all';
+
+      // Shareable difficulty filter from the URL (so a link can pre-filter the list):
+      //   ?difficulty=easy           -> only Easy
+      //   ?difficulty=easy,medium    -> Easy and Medium
+      //   ?difficulty=!easy          -> everything except Easy
+      //   ?difficulty=!easy,!medium  -> everything except Easy and Medium
+      // A positive token allow-lists that difficulty; a "!" token blocks it.
+      // Clicking any difficulty chip (or Reset) clears this URL filter.
+      let urlDiff = (function () {
+        try {
+          const raw = new URLSearchParams(window.location.search).get('difficulty');
+          if (!raw) return null;
+          const allow = new Set(), block = new Set();
+          raw.split(',').forEach((t) => {
+            t = t.trim().toLowerCase();
+            if (!t) return;
+            if (t.charAt(0) === '!') { const n = t.slice(1).trim(); if (n) block.add(n); }
+            else allow.add(t);
+          });
+          return (allow.size || block.size) ? { allow, block } : null;
+        } catch (e) { return null; }
+      })();
+      function passesUrlDiff(diff) {
+        if (!urlDiff) return true;
+        if (urlDiff.allow.size && !urlDiff.allow.has(diff)) return false;
+        if (urlDiff.block.has(diff)) return false;
+        return true;
+      }
+
+      // Shareable category filter from the URL, the same idea as ?difficulty= but
+      // for categories, matched by a slug of the category name:
+      //   ?category=sql-injection
+      //   ?category=sql-injection,cross-site-scripting
+      //   ?category=!sql-injection   (everything except SQL Injection)
+      function catSlug(name) {
+        return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      }
+      let urlCat = (function () {
+        try {
+          const raw = new URLSearchParams(window.location.search).get('category');
+          if (!raw) return null;
+          const allow = new Set(), block = new Set();
+          raw.split(',').forEach((t) => {
+            t = t.trim().toLowerCase();
+            if (!t) return;
+            if (t.charAt(0) === '!') { const n = t.slice(1).trim(); if (n) block.add(n); }
+            else allow.add(t);
+          });
+          return (allow.size || block.size) ? { allow, block } : null;
+        } catch (e) { return null; }
+      })();
+      function passesUrlCat(slug) {
+        if (!urlCat) return true;
+        if (urlCat.allow.size && !urlCat.allow.has(slug)) return false;
+        if (urlCat.block.has(slug)) return false;
+        return true;
+      }
+      // Write a clicked category into the URL and filter to it.
+      // "All" / "Bookmarked" are not shareable category filters, so they clear it.
+      function applyCategoryToUrl(cat) {
+        if (cat === 'all' || cat === 'bookmarked') {
+          urlCat = null;
+          try { const u = new URL(window.location.href); u.searchParams.delete('category'); writeUrl(u); } catch (e) {}
+          return;
+        }
+        const slug = catSlug(cat);
+        urlCat = { allow: new Set([slug]), block: new Set() };
+        try { const u = new URL(window.location.href); u.searchParams.set('category', slug); writeUrl(u); } catch (e) {}
+      }
+
+      // Shareable lab-number filter from the URL (labs are numbered 1..N down the list):
+      //   ?lab=5            -> only lab 5
+      //   ?lab=1,5,9        -> labs 1, 5 and 9
+      //   ?lab=1-10         -> labs 1 through 10
+      //   ?lab=!5           -> every lab except 5
+      //   ?lab=!1-10        -> every lab except 1 through 10
+      let urlLab = (function () {
+        try {
+          const raw = new URLSearchParams(window.location.search).get('lab');
+          if (!raw) return null;
+          const allow = new Set(), block = new Set();
+          const maxLab = totalLabs || 100000;
+          raw.split(',').forEach((t) => {
+            t = t.trim();
+            if (!t) return;
+            let target = allow;
+            if (t.charAt(0) === '!') { target = block; t = t.slice(1).trim(); }
+            if (!t) return;
+            const range = t.match(/^(\d+)\s*-\s*(\d+)$/);
+            if (range) {
+              let a = parseInt(range[1], 10), b = parseInt(range[2], 10);
+              if (a > b) { const tmp = a; a = b; b = tmp; }
+              a = Math.max(1, a); b = Math.min(b, maxLab);
+              for (let i = a; i <= b; i++) target.add(i);
+            } else if (/^\d+$/.test(t)) {
+              target.add(parseInt(t, 10));
+            }
+          });
+          return (allow.size || block.size) ? { allow, block } : null;
+        } catch (e) { return null; }
+      })();
+      function passesUrlLab(num) {
+        if (!urlLab) return true;
+        if (urlLab.allow.size && !urlLab.allow.has(num)) return false;
+        if (urlLab.block.has(num)) return false;
+        return true;
+      }
+      // Update the address bar, keeping "!" literal (URLSearchParams encodes it to %21).
+      function writeUrl(u) {
+        history.replaceState(null, '', (u.pathname + u.search + u.hash).replace(/%21/g, '!'));
+      }
+
+      // ----- Active filters summary (shows what's currently filtering the list) -----
+      const capLabel = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+      function catNameFromSlug(slug) {
+        let name = slug;
+        categoryTitles.forEach((t) => { const n = t.getAttribute('data-category-name') || ''; if (catSlug(n) === slug) name = n; });
+        return name;
+      }
+      function fmtLabNums(set) {
+        const arr = [...set].sort((a, b) => a - b);
+        const parts = []; let i = 0;
+        while (i < arr.length) { let j = i; while (j + 1 < arr.length && arr[j + 1] === arr[j] + 1) j++; parts.push(i === j ? String(arr[i]) : (arr[i] + '-' + arr[j])); i = j + 1; }
+        return parts.join(', ');
+      }
+      function clearDifficultyFilter() {
+        urlDiff = null; selectedDifficulty = 'all';
+        diffChips.forEach((c) => c.classList.toggle('is-on', c.dataset.diff === 'all'));
+        if (difficultySelect) difficultySelect.value = 'all';
+        try { const u = new URL(window.location.href); u.searchParams.delete('difficulty'); writeUrl(u); } catch (e) {}
+        updateSearch();
+      }
+      function clearCategoryFilter() {
+        urlCat = null; selectedCategory = 'all';
+        if (categorySelect) categorySelect.value = 'all';
+        updateSidebarStyles();
+        try { const u = new URL(window.location.href); u.searchParams.delete('category'); writeUrl(u); } catch (e) {}
+        updateSearch();
+      }
+      function clearLabFilter() {
+        urlLab = null;
+        try { const u = new URL(window.location.href); u.searchParams.delete('lab'); writeUrl(u); } catch (e) {}
+        updateSearch();
+      }
+      function clearSearchFilter() {
+        if (searchInput) searchInput.value = '';
+        updateSearch();
+      }
+      function activeFilters() {
+        const list = [];
+        if (urlDiff) {
+          const txt = urlDiff.allow.size ? [...urlDiff.allow].map(capLabel).join(', ') : 'all except ' + [...urlDiff.block].map(capLabel).join(', ');
+          list.push({ label: 'Difficulty: ' + txt, clear: clearDifficultyFilter });
+        } else if (selectedDifficulty && selectedDifficulty !== 'all') {
+          list.push({ label: 'Difficulty: ' + capLabel(selectedDifficulty), clear: clearDifficultyFilter });
+        }
+        if (urlCat) {
+          const txt = urlCat.allow.size ? [...urlCat.allow].map(catNameFromSlug).join(', ') : 'all except ' + [...urlCat.block].map(catNameFromSlug).join(', ');
+          list.push({ label: 'Category: ' + txt, clear: clearCategoryFilter });
+        } else if (selectedCategory === 'bookmarked') {
+          list.push({ label: 'Bookmarked only', clear: clearCategoryFilter });
+        } else if (selectedCategory && selectedCategory !== 'all') {
+          list.push({ label: 'Category: ' + selectedCategory, clear: clearCategoryFilter });
+        }
+        if (urlLab) {
+          const txt = urlLab.allow.size ? fmtLabNums(urlLab.allow) : 'all except ' + fmtLabNums(urlLab.block);
+          list.push({ label: 'Labs: ' + txt, clear: clearLabFilter });
+        }
+        const q = searchInput ? searchInput.value.trim() : '';
+        if (q) list.push({ label: 'Search: "' + q + '"', clear: clearSearchFilter });
+        return list;
+      }
+      function renderActiveFilters(visibleCount) {
+        const box = document.getElementById('activeFilters');
+        if (!box) return;
+        const n = (typeof visibleCount === 'number') ? visibleCount : 0;
+        const list = activeFilters();
+        box.innerHTML = '';
+        if (!list.length) { box.hidden = true; return; }
+        box.hidden = false;
+        const lbl = document.createElement('span');
+        lbl.className = 'af-label';
+        lbl.textContent = 'Active filters:';
+        box.appendChild(lbl);
+        list.forEach((f) => {
+          const chip = document.createElement('span');
+          chip.className = 'af-chip';
+          const text = document.createElement('span');
+          text.textContent = f.label;
+          const x = document.createElement('button');
+          x.type = 'button';
+          x.className = 'af-x';
+          x.setAttribute('aria-label', 'Remove ' + f.label);
+          x.innerHTML = '&times;';
+          x.addEventListener('click', f.clear);
+          chip.appendChild(text); chip.appendChild(x);
+          box.appendChild(chip);
+        });
+        if (list.length > 1) {
+          const clearAll = document.createElement('button');
+          clearAll.type = 'button';
+          clearAll.className = 'af-clear-all';
+          clearAll.textContent = 'Clear all';
+          clearAll.addEventListener('click', () => {
+            urlDiff = null; urlCat = null; urlLab = null;
+            selectedDifficulty = 'all'; selectedCategory = 'all';
+            diffChips.forEach((c) => c.classList.toggle('is-on', c.dataset.diff === 'all'));
+            if (difficultySelect) difficultySelect.value = 'all';
+            if (categorySelect) categorySelect.value = 'all';
+            if (searchInput) searchInput.value = '';
+            updateSidebarStyles();
+            try { const u = new URL(window.location.href); u.searchParams.delete('difficulty'); u.searchParams.delete('category'); u.searchParams.delete('lab'); writeUrl(u); } catch (e) {}
+            updateSearch();
+          });
+          box.appendChild(clearAll);
+        }
+        const cnt = document.createElement('span');
+        cnt.className = 'af-count';
+        cnt.textContent = n + (n === 1 ? ' lab' : ' labs');
+        box.appendChild(cnt);
+      }
 
       // User State variables (synced via MySQL backend)
       let isLoggedIn = false;
@@ -1922,9 +2159,18 @@ MD,
       // Difficulty filter buttons in the toolbar
       const diffChips = document.querySelectorAll('.lt-chip[data-diff]');
       function setDifficulty(diff) {
+        urlDiff = null;
         selectedDifficulty = diff;
         diffChips.forEach((c) => c.classList.toggle('is-on', c.dataset.diff === diff));
         if (difficultySelect) difficultySelect.value = diff;
+        // Reflect the chosen chip in the URL so the link is shareable.
+        // "All" removes the parameter; any other chip sets ?difficulty=<diff>.
+        try {
+          const u = new URL(window.location.href);
+          if (diff === 'all') u.searchParams.delete('difficulty');
+          else u.searchParams.set('difficulty', diff);
+          writeUrl(u);
+        } catch (e) {}
         updateSearch();
       }
       diffChips.forEach((chip) => chip.addEventListener('click', () => setDifficulty(chip.dataset.diff)));
@@ -2189,6 +2435,8 @@ MD,
 
           selectedCategory = targetItem.getAttribute('data-category');
           if (categorySelect) categorySelect.value = selectedCategory;
+          // Reflect the category in the URL and filter the list to it (shareable link).
+          applyCategoryToUrl(selectedCategory);
 
           updateSidebarStyles();
           updateSearch();
@@ -2300,6 +2548,13 @@ MD,
           const catName = catTitle.getAttribute('data-category-name') || catTitle.childNodes[0]?.textContent?.trim() || catTitle.textContent.trim();
           // ("Saved labs" is handled per lab below; categories with no saved lab hide themselves)
 
+          // Shareable ?category= filter: hide categories that are filtered out.
+          if (!passesUrlCat(catSlug(catName))) {
+            catTitle.style.display = 'none';
+            labsList.style.display = 'none';
+            return;
+          }
+
           const cards = labsList.querySelectorAll('.lab-card');
           const catMatches = catName.toLowerCase().includes(query);
 
@@ -2321,9 +2576,11 @@ MD,
 
             // Difficulty matching
             const diffText = card.querySelector('.difficulty-tag')?.textContent.trim().toLowerCase() || '';
-            const isDifficultySelected = (selectedDifficulty === 'all' || diffText.includes(selectedDifficulty.toLowerCase()));
+            const isDifficultySelected = (selectedDifficulty === 'all' || diffText.includes(selectedDifficulty.toLowerCase())) && passesUrlDiff(diffText);
+            // Shareable ?lab= filter (by lab number).
+            const labNum = parseInt(card.getAttribute('data-lab-num') || '0', 10);
 
-            if (isDifficultySelected && (catMatches || cardFullText.includes(query))) {
+            if (isDifficultySelected && passesUrlLab(labNum) && (catMatches || cardFullText.includes(query))) {
               card.style.display = 'flex';
               visibleCardCountInCategory++;
               visibleCount++;
@@ -2342,6 +2599,7 @@ MD,
         });
 
         if (noResultsState) noResultsState.style.display = visibleCount === 0 ? 'block' : 'none';
+        renderActiveFilters(visibleCount);
       }
 
       if (searchInput) searchInput.addEventListener('input', updateSearch);
@@ -2359,6 +2617,8 @@ MD,
       if (resetBtn) {
         resetBtn.addEventListener('click', function() {
           if (searchInput) searchInput.value = '';
+          urlDiff = null; urlCat = null; urlLab = null;
+          try { const u = new URL(window.location.href); u.searchParams.delete('difficulty'); u.searchParams.delete('category'); u.searchParams.delete('lab'); writeUrl(u); } catch (e) {}
           selectedCategory = 'all';
           selectedDifficulty = 'all';
           if (categorySelect) categorySelect.value = 'all';
@@ -2509,6 +2769,44 @@ MD,
       });
 
       // Initial Fetch & Count Sync
+      // Apply the shareable ?difficulty= filter on first load.
+      if (urlDiff) {
+        // A single difficulty (e.g. ?difficulty=easy) maps onto a toolbar chip:
+        // highlight it so the UI matches the URL. Multi / exclude filters keep
+        // the chips on "All" and are applied by the passesUrlDiff() gate.
+        const singleAllow = (urlDiff.allow.size === 1 && urlDiff.block.size === 0) ? [...urlDiff.allow][0] : null;
+        const chip = singleAllow ? [...diffChips].find((c) => c.dataset.diff === singleAllow) : null;
+        if (chip) {
+          urlDiff = null;
+          selectedDifficulty = singleAllow;
+          diffChips.forEach((c) => c.classList.toggle('is-on', c.dataset.diff === singleAllow));
+          if (difficultySelect) difficultySelect.value = singleAllow;
+        }
+        updateSearch();
+      }
+
+      // Apply the shareable ?category= filter on first load, and highlight the
+      // matching sidebar item when it's a single category.
+      if (urlCat) {
+        const singleAllow = (urlCat.allow.size === 1 && urlCat.block.size === 0) ? [...urlCat.allow][0] : null;
+        let matchName = null;
+        if (singleAllow) {
+          categoryTitles.forEach((t) => {
+            const n = t.getAttribute('data-category-name') || '';
+            if (!matchName && catSlug(n) === singleAllow) matchName = n;
+          });
+        }
+        if (matchName) {
+          selectedCategory = matchName;
+          if (categorySelect) categorySelect.value = matchName;
+          updateSidebarStyles();
+        }
+        updateSearch();
+      }
+
+      // Apply the shareable ?lab= filter on first load.
+      if (urlLab) updateSearch();
+
       fetchUserState();
 
       // Keep this page in sync with changes made elsewhere, with no reload:
