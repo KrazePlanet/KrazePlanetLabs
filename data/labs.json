@@ -1503,7 +1503,7 @@
       "access": "/subdomains/templates"
     },
     {
-      "title": "DevSpace - Developer Profile Personalization & Custom Bio SSTI (Jinja2)",
+      "title": "SendFlow - Customer Notification & Transactional Email Template SSTI (Jinja2)",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/jinja2"
@@ -1751,6 +1751,14 @@
       "difficulty": "Medium",
       "report": "https://hackerone.com/reports/192940",
       "access": "/subdomains/maps"
+    }
+  ],
+  "API Testing": [
+    {
+      "title": "",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/apitest"
     }
   ]
 }

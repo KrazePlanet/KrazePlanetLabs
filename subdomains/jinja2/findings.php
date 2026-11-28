@@ -1,3 +1,3 @@
-﻿<?php
-header("Location: compliance.php");
+<?php
+header("Location: index.php");
 exit;

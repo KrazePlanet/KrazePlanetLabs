@@ -1,4 +1,5 @@
-﻿import sys, base64
+import sys
+import base64
 from jinja2 import Environment
 
 def eval_jinja2(template_str):
@@ -6,30 +7,49 @@ def eval_jinja2(template_str):
         env = Environment()
         template = env.from_string(template_str)
         context = {
-            'user': {
-                'username': 'sophia_sec',
-                'name': 'Sophia Chen',
-                'first_name': 'Sophia',
-                'last_name': 'Chen',
-                'role': 'Principal Security Architect',
-                'company': 'Nexus Cyber Systems',
-                'email': 'sophia@nexus-cyber.internal',
-                'location': 'Seattle, WA',
-                'followers': 1420,
-                'reputation': 8950,
-                'skills': 'Python, Kubernetes, Cloud Security, DevSecOps',
-                'joined': 'October 2023',
-                'tier': 'Verified Staff Contributor'
+            'customer': {
+                'name': 'Alex Mercer',
+                'first_name': 'Alex',
+                'last_name': 'Mercer',
+                'email': 'alex.mercer@enterprise.internal',
+                'company': 'Nexus Technologies Inc.',
+                'tier': 'Enterprise Elite',
+                'balance': '$4,280.00'
             },
-            'platform': {
-                'name': 'DevSpace Profile Studio',
-                'version': 'v4.2.1-prod',
-                'environment': 'production'
+            'order': {
+                'reference_id': 'ORD-89412-X',
+                'date': 'November 24, 2026',
+                'item_name': 'Enterprise Cloud Defense Suite (Annual)',
+                'items_count': 3,
+                'subtotal': '$1,200.00',
+                'tax': '$96.00',
+                'total_amount': '$1,296.00',
+                'payment_method': 'MasterCard •••• 4092',
+                'status': 'Paid & Confirmed'
+            },
+            'company': {
+                'name': 'SendFlow Technologies',
+                'domain': 'sendflow.io',
+                'support_email': 'support@sendflow.io',
+                'address': '500 Howard Street, Suite 400, San Francisco, CA'
+            },
+            'ticket': {
+                'id': 'TKT-55219',
+                'subject': 'API Webhook retry timeout',
+                'priority': 'High',
+                'status': 'Resolved'
+            },
+            'config': {
+                'ENV': 'production',
+                'MAIL_SERVER': 'smtp.sendflow-internal.net',
+                'MAIL_PORT': 587,
+                'API_VERSION': 'v2.8.4-stable',
+                'FLAG': 'FLAG{j1nj42_s3rv3r_s1d3_t3mpl4t3_1nj3ct10n_m4st3r}'
             }
         }
         return template.render(**context)
     except Exception as e:
-        return f"Jinja2 Template Render Error: {e}"
+        return f"Template Render Error: {e}"
 
 if __name__ == '__main__':
     b64_in = sys.argv[1] if len(sys.argv) > 1 else ''
