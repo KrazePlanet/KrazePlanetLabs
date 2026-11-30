@@ -1027,12 +1027,6 @@
       "access": "/subdomains/telepresence"
     },
     {
-      "title": "Default Credentials on Wazuh Manager REST API",
-      "difficulty": "Easy",
-      "report": "",
-      "access": "/subdomains/wazuh"
-    },
-    {
       "title": "Default Credentials on Tiny File Manager",
       "difficulty": "Easy",
       "report": "",
@@ -1055,12 +1049,6 @@
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/rabbitmq"
-    },
-    {
-      "title": "Default Credentials on Sonatype Nexus Repository",
-      "difficulty": "Easy",
-      "report": "",
-      "access": "/subdomains/nexus"
     },
     {
       "title": "Default Credentials on Nagios Core",

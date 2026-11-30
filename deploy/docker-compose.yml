@@ -244,16 +244,6 @@ services:
 
   # ---- Default Credentials labs ------------------------------------------------
 
-  wazuh:
-    <<: *defaults
-    build:
-      context: wazuh
-      dockerfile: Dockerfile
-    image: krazeplanet/wazuh:latest
-    networks: [edge-labs]
-    mem_limit: 1024m
-    pids_limit: 256
-
   tinyfilemanager:
     <<: *defaults
     build:
@@ -294,17 +284,6 @@ services:
     mem_limit: 256m
     pids_limit: 128
 
-  nexus:
-    <<: *defaults
-    build:
-      context: nexus
-      dockerfile: Dockerfile
-    image: krazeplanet/nexus:latest
-    networks: [edge-labs]
-    mem_limit: 1024m
-    pids_limit: 256
-    volumes:
-      - nexus-data:/nexus-data
 
   nagios:
     <<: *defaults
@@ -382,5 +361,4 @@ volumes:
   labs-dbsock: {}
   jenkins-home: {}
   grafana-data: {}
-  nexus-data: {}
   grafana-dc-data: {}
