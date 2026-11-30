@@ -1085,12 +1085,6 @@
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/artemis"
-    },
-    {
-      "title": "Default Credentials on Webmin System Administration (root / admin)",
-      "difficulty": "Easy",
-      "report": "",
-      "access": "/subdomains/webmin"
     }
   ],
   "SQL Injection": [

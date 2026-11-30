@@ -345,16 +345,6 @@ services:
     mem_limit: 512m
     pids_limit: 128
 
-  webmin:
-    <<: *defaults
-    build:
-      context: webmin
-      dockerfile: Dockerfile
-    image: krazeplanet/webmin:latest
-    networks: [edge-labs]
-    mem_limit: 512m
-    pids_limit: 128
-
   labs-db:
     <<: *defaults
     image: mariadb:11.4
