@@ -1,4 +1,4 @@
-FROM zabbix/zabbix-appliance:ubuntu-6.4-latest
+FROM zabbix/zabbix-appliance:ubuntu-latest
 
 RUN echo 'FLAG{zabbix_default_credentials_Admin_zabbix}' > /flag.txt && chmod 644 /flag.txt
 

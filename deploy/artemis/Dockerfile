@@ -1,4 +1,4 @@
-FROM apache/activemq-artemis:2.28.0
+FROM apache/activemq-artemis:latest
 
 USER root
 RUN echo 'FLAG{artemis_default_credentials_artemis_artemis_web_console}' > /flag.txt && chmod 644 /flag.txt
