@@ -6,7 +6,6 @@ https:
   cert: "/var/ossec/api/configuration/ssl/server.crt"
   use_ca: false
   ca: "/var/ossec/api/configuration/ssl/ca.crt"
-  ssl_cipher: "TLSv1.2"
 logs:
   level: "info"
   path: "/var/ossec/logs/api.log"
