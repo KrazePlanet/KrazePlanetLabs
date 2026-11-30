@@ -2,13 +2,8 @@ host: "0.0.0.0"
 port: 55000
 https:
   enabled: false
-  key: "/var/ossec/api/configuration/ssl/server.key"
-  cert: "/var/ossec/api/configuration/ssl/server.crt"
-  use_ca: false
-  ca: "/var/ossec/api/configuration/ssl/ca.crt"
 logs:
   level: "info"
-  path: "/var/ossec/logs/api.log"
 cors:
   enabled: false
   source_route: "*"
