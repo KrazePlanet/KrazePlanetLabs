@@ -1027,61 +1027,61 @@
       "access": "/subdomains/telepresence"
     },
     {
-      "title": "Default Credentials on Wazuh Manager REST API (wazuh / wazuh)",
+      "title": "Default Credentials on Wazuh Manager REST API",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/wazuh"
     },
     {
-      "title": "Default Credentials on Tiny File Manager (admin / admin@123)",
+      "title": "Default Credentials on Tiny File Manager",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/tinyfilemanager"
     },
     {
-      "title": "Default Credentials on Kanboard Project Management (admin / admin)",
+      "title": "Default Credentials on Kanboard Project Management",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/kanboard"
     },
     {
-      "title": "Default Credentials on Zabbix Monitoring (Admin / zabbix)",
+      "title": "Default Credentials on Zabbix Monitoring",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/zabbix"
     },
     {
-      "title": "Default Credentials on RabbitMQ Management UI (guest / guest)",
+      "title": "Default Credentials on RabbitMQ Management UI",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/rabbitmq"
     },
     {
-      "title": "Default Credentials on Sonatype Nexus Repository (admin / admin123)",
+      "title": "Default Credentials on Sonatype Nexus Repository",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/nexus"
     },
     {
-      "title": "Default Credentials on Nagios Core (nagiosadmin / nagiosadmin)",
+      "title": "Default Credentials on Nagios Core",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/nagios"
     },
     {
-      "title": "Default Credentials on Grafana via Prometheus Operator Helm Chart (admin / prom-operator)",
+      "title": "Default Credentials on Grafana via Prometheus Operator Helm Chart",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/grafana-dc"
     },
     {
-      "title": "Default Credentials on GeoServer (admin / geoserver)",
+      "title": "Default Credentials on GeoServer",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/geoserver"
     },
     {
-      "title": "Default Credentials on Apache ActiveMQ Artemis Web Console (artemis / artemis)",
+      "title": "Default Credentials on Apache ActiveMQ Artemis Web Console",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/artemis"
