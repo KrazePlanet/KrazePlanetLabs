@@ -105,6 +105,256 @@ services:
     ulimits:
       nofile: 4096
 
+  jenkins:
+    <<: *defaults
+    build:
+      context: jenkins
+      dockerfile: Dockerfile
+    image: krazeplanet/jenkins:latest
+    # Jenkins writes $JENKINS_HOME; it cannot be fully read-only.
+    volumes:
+      - jenkins-home:/var/jenkins_home
+    networks: [edge-labs]
+    mem_limit: 1024m
+    pids_limit: 512
+
+  struts:
+    <<: *defaults
+    build:
+      context: struts
+      dockerfile: Dockerfile
+    image: krazeplanet/struts:latest
+    networks: [edge-labs]
+    mem_limit: 512m
+    pids_limit: 256
+
+  grafana:
+    <<: *defaults
+    build:
+      context: grafana
+      dockerfile: Dockerfile
+    image: krazeplanet/grafana:latest
+    networks: [edge-labs]
+    mem_limit: 256m
+    pids_limit: 128
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+  phpfpm-nginx:
+    <<: *defaults
+    build:
+      context: phpfpm/nginx
+      dockerfile: Dockerfile
+    image: krazeplanet/phpfpm-nginx:latest
+    networks: [edge-labs]
+    mem_limit: 64m
+    pids_limit: 64
+    depends_on: [phpfpm-app]
+
+  phpfpm-app:
+    <<: *defaults
+    build:
+      context: phpfpm/app
+      dockerfile: Dockerfile
+    image: krazeplanet/phpfpm-app:latest
+    networks: [edge-labs]
+    mem_limit: 256m
+    pids_limit: 128
+
+  couchdb:
+    <<: *defaults
+    build:
+      context: couchdb
+      dockerfile: Dockerfile
+    image: krazeplanet/couchdb:latest
+    networks: [edge-labs]
+    mem_limit: 256m
+    pids_limit: 128
+    environment:
+      COUCHDB_USER: admin
+      COUCHDB_PASSWORD: admin
+
+  metabase:
+    <<: *defaults
+    build:
+      context: metabase
+      dockerfile: Dockerfile
+    image: krazeplanet/metabase:latest
+    networks: [edge-labs]
+    mem_limit: 512m
+    pids_limit: 256
+
+  springcloud:
+    <<: *defaults
+    build:
+      context: springcloud
+      dockerfile: Dockerfile
+    image: krazeplanet/springcloud:latest
+    networks: [edge-labs]
+    mem_limit: 512m
+    pids_limit: 256
+
+  laravel:
+    <<: *defaults
+    build:
+      context: laravel
+      dockerfile: Dockerfile
+    image: krazeplanet/laravel:latest
+    networks: [edge-labs]
+    mem_limit: 256m
+    pids_limit: 128
+
+  solr:
+    <<: *defaults
+    build:
+      context: solr
+      dockerfile: Dockerfile
+    image: krazeplanet/solr:latest
+    networks: [edge-labs]
+    mem_limit: 512m
+    pids_limit: 256
+
+  werkzeug:
+    <<: *defaults
+    build:
+      context: werkzeug
+      dockerfile: Dockerfile
+    image: krazeplanet/werkzeug:latest
+    networks: [edge-labs]
+    mem_limit: 128m
+    pids_limit: 64
+
+  activemq:
+    <<: *defaults
+    build:
+      context: activemq
+      dockerfile: Dockerfile
+    image: krazeplanet/activemq:latest
+    networks: [edge-labs]
+    # Port 61616 (OpenWire) is published directly to the host — it bypasses the
+    # gateway because nginx cannot proxy raw TCP, and Cloudflare doesn't forward
+    # this port anyway, so the student connects to it directly via IP/hostname.
+    ports:
+      - "0.0.0.0:61616:61616"
+    mem_limit: 512m
+    pids_limit: 128
+
+  # ---- Default Credentials labs ------------------------------------------------
+
+  wazuh:
+    <<: *defaults
+    build:
+      context: wazuh
+      dockerfile: Dockerfile
+    image: krazeplanet/wazuh:latest
+    networks: [edge-labs]
+    mem_limit: 1024m
+    pids_limit: 256
+
+  tinyfilemanager:
+    <<: *defaults
+    build:
+      context: tinyfilemanager
+      dockerfile: Dockerfile
+    image: krazeplanet/tinyfilemanager:latest
+    networks: [edge-labs]
+    mem_limit: 64m
+    pids_limit: 64
+
+  kanboard:
+    <<: *defaults
+    build:
+      context: kanboard
+      dockerfile: Dockerfile
+    image: krazeplanet/kanboard:latest
+    networks: [edge-labs]
+    mem_limit: 128m
+    pids_limit: 64
+
+  zabbix:
+    <<: *defaults
+    build:
+      context: zabbix
+      dockerfile: Dockerfile
+    image: krazeplanet/zabbix:latest
+    networks: [edge-labs]
+    mem_limit: 512m
+    pids_limit: 256
+
+  rabbitmq:
+    <<: *defaults
+    build:
+      context: rabbitmq
+      dockerfile: Dockerfile
+    image: krazeplanet/rabbitmq:latest
+    networks: [edge-labs]
+    mem_limit: 256m
+    pids_limit: 128
+
+  nexus:
+    <<: *defaults
+    build:
+      context: nexus
+      dockerfile: Dockerfile
+    image: krazeplanet/nexus:latest
+    networks: [edge-labs]
+    mem_limit: 1024m
+    pids_limit: 256
+    volumes:
+      - nexus-data:/nexus-data
+
+  nagios:
+    <<: *defaults
+    build:
+      context: nagios
+      dockerfile: Dockerfile
+    image: krazeplanet/nagios:latest
+    networks: [edge-labs]
+    mem_limit: 256m
+    pids_limit: 128
+
+  grafana-dc:
+    <<: *defaults
+    build:
+      context: grafana-dc
+      dockerfile: Dockerfile
+    image: krazeplanet/grafana-dc:latest
+    networks: [edge-labs]
+    mem_limit: 256m
+    pids_limit: 128
+    volumes:
+      - grafana-dc-data:/var/lib/grafana
+
+  geoserver:
+    <<: *defaults
+    build:
+      context: geoserver
+      dockerfile: Dockerfile
+    image: krazeplanet/geoserver:latest
+    networks: [edge-labs]
+    mem_limit: 512m
+    pids_limit: 128
+
+  artemis:
+    <<: *defaults
+    build:
+      context: artemis
+      dockerfile: Dockerfile
+    image: krazeplanet/artemis:latest
+    networks: [edge-labs]
+    mem_limit: 512m
+    pids_limit: 128
+
+  webmin:
+    <<: *defaults
+    build:
+      context: webmin
+      dockerfile: Dockerfile
+    image: krazeplanet/webmin:latest
+    networks: [edge-labs]
+    mem_limit: 512m
+    pids_limit: 128
+
   labs-db:
     <<: *defaults
     image: mariadb:11.4
@@ -137,3 +387,7 @@ networks:
 volumes:
   platform-sessions: {}
   labs-dbsock: {}
+  jenkins-home: {}
+  grafana-data: {}
+  nexus-data: {}
+  grafana-dc-data: {}

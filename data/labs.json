@@ -1025,6 +1025,72 @@
       "difficulty": "Easy",
       "report": "https://hackerone.com/reports/684758",
       "access": "/subdomains/telepresence"
+    },
+    {
+      "title": "Default Credentials on Wazuh Manager REST API (wazuh / wazuh)",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/wazuh"
+    },
+    {
+      "title": "Default Credentials on Tiny File Manager (admin / admin@123)",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/tinyfilemanager"
+    },
+    {
+      "title": "Default Credentials on Kanboard Project Management (admin / admin)",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/kanboard"
+    },
+    {
+      "title": "Default Credentials on Zabbix Monitoring (Admin / zabbix)",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/zabbix"
+    },
+    {
+      "title": "Default Credentials on RabbitMQ Management UI (guest / guest)",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/rabbitmq"
+    },
+    {
+      "title": "Default Credentials on Sonatype Nexus Repository (admin / admin123)",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/nexus"
+    },
+    {
+      "title": "Default Credentials on Nagios Core (nagiosadmin / nagiosadmin)",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/nagios"
+    },
+    {
+      "title": "Default Credentials on Grafana via Prometheus Operator Helm Chart (admin / prom-operator)",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/grafana-dc"
+    },
+    {
+      "title": "Default Credentials on GeoServer (admin / geoserver)",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/geoserver"
+    },
+    {
+      "title": "Default Credentials on Apache ActiveMQ Artemis Web Console (artemis / artemis)",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/artemis"
+    },
+    {
+      "title": "Default Credentials on Webmin System Administration (root / admin)",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/webmin"
     }
   ],
   "SQL Injection": [
@@ -1493,6 +1559,108 @@
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/diagnostics"
+    },
+    {
+      "title": "RCE via Jenkins Groovy Script Console — Unauthenticated",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/jenkins"
+    },
+    {
+      "title": "RCE via Filter Evasion — cat and ls Blocked",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/netmon"
+    },
+    {
+      "title": "RCE via PHP eval() in CMS Theme Editor",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/themelab"
+    },
+    {
+      "title": "RCE via File Upload Extension Blacklist Bypass (.phar / .phtml)",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/resumeportal"
+    },
+    {
+      "title": "RCE via Log Poisoning — LFI + User-Agent Injection",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/logpanel"
+    },
+    {
+      "title": "RCE via .htaccess Override — File Upload to PHP Execution",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/filestore"
+    },
+    {
+      "title": "RCE via PHP Object Deserialization — Gadget Chain",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/phpdeserialize"
+    },
+    {
+      "title": "RCE via Werkzeug Debug Console — Flask Debug Mode Enabled (No PIN)",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/werkzeug"
+    },
+    {
+      "title": "RCE via OpenWire ClassInfo Deserialization — Apache ActiveMQ 5.17.3 (CVE-2023-46604)",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/activemq"
+    },
+    {
+      "title": "RCE via OGNL Expression Injection — Apache Struts2 2.3.32 (CVE-2017-5638)",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/struts"
+    },
+    {
+      "title": "RCE via SpEL Expression Injection — Spring Cloud Function 3.1.6 (CVE-2022-22963)",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/springcloud"
+    },
+    {
+      "title": "RCE via PHP Deserialization Gadget Chain — Laravel 8.4.2 + Ignition (CVE-2021-3129)",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/laravel"
+    },
+    {
+      "title": "RCE via DataImportHandler Script Transformer — Apache Solr 8.2.0 (CVE-2019-0193)",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/solr"
+    },
+    {
+      "title": "Sensitive File Read → Admin Takeover — Grafana 8.3.0 (CVE-2021-43798)",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/grafana"
+    },
+    {
+      "title": "RCE via FastCGI env_path_info Underflow — nginx + PHP-FPM (CVE-2019-11043)",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/phpfpm"
+    },
+    {
+      "title": "RCE via Config API Query Server Injection — CouchDB 1.6.1 (CVE-2017-12636)",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/couchdb"
+    },
+    {
+      "title": "Pre-Auth RCE via H2 JDBC Connection String — Metabase 0.44.6 (CVE-2023-38646)",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/metabase"
     },
     {
       "title": "RCE via File Upload",
