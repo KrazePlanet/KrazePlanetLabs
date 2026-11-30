@@ -2,14 +2,18 @@ FROM ubuntu:22.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install all deps (including unzip + shared-mime-info that webmin requires)
-# and webmin itself in one layer so apt lists are available during dpkg install.
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# apt-show-versions is only a Recommends (not Depends) for webmin, but its
+# post-install script initializes a large cache and gets OOM-killed inside
+# Docker. Skip it entirely by pre-installing the actual Depends, then using
+# dpkg -i + apt-get -f --no-install-recommends to resolve only hard deps.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
       wget unzip shared-mime-info \
       perl libnet-ssleay-perl openssl libauthen-pam-perl \
-      libpam-runtime libio-pty-perl apt-show-versions python3 && \
+      libpam-runtime libio-pty-perl python3 && \
     wget -qO /tmp/webmin.deb https://www.webmin.com/download/deb/webmin-current.deb && \
-    dpkg -i /tmp/webmin.deb && \
+    dpkg -i /tmp/webmin.deb || true && \
+    apt-get install -fy --no-install-recommends && \
     rm /tmp/webmin.deb && \
     rm -rf /var/lib/apt/lists/*
 
