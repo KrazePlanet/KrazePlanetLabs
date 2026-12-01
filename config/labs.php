@@ -184,7 +184,11 @@ function krazeReportProblems($markdown, $labId) {
             continue;
         }
         if (preg_match('/^\s{0,3}(#{1,6})\s*(.+?)\s*#*\s*$/', $line, $h)) {
-            if ($current !== null && strlen($h[1]) > $level) { $sections[$current] .= $h[2] . "\n"; continue; }
+            // A report section ("## Description", "## Steps to Reproduce", ...) always starts its
+            // own section, whatever its level: with a "# Title" on top every "##" is deeper, and
+            // folding them in made a complete report look empty.
+            $isSection = preg_match('/^[\s*_]*(description|steps|reproduc|poc\b|proof of concept|impact|remediation|mitigation|fix\b|references?|severity|summary|title)/i', $h[2]);
+            if ($current !== null && strlen($h[1]) > $level && !$isSection) { $sections[$current] .= $h[2] . "\n"; continue; }
             $current = strtolower($h[2]);
             $level = strlen($h[1]);
             $sections[$current] = $sections[$current] ?? '';
@@ -192,9 +196,13 @@ function krazeReportProblems($markdown, $labId) {
         }
         if ($current !== null) $sections[$current] .= $line . "\n";
     }
+    // All sections whose heading matches (e.g. "## POC" and "### POC Screenshot"), joined
     $find = function (array $names) use ($sections) {
-        foreach ($sections as $heading => $body) foreach ($names as $n) if (strpos($heading, $n) !== false) return $body;
-        return null;
+        $found = null;
+        foreach ($sections as $heading => $body) foreach ($names as $n) {
+            if (strpos($heading, $n) !== false) { $found = ($found ?? '') . $body . "\n"; break; }
+        }
+        return $found;
     };
     $wordsIn = fn($s) => preg_match_all('/[\p{L}\p{N}][\p{L}\p{N}\'’._\/:@=?&%-]*/u', (string)$s);
     // The pre-filled "**Affected URL:** https://..." line is not the student's writing
