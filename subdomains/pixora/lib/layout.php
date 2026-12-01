@@ -1,177 +1,222 @@
 <?php
-function page_open(string $title, string $extra=''): void {
-    $u=user();
-    $fl=$_SESSION['flash']??[]; unset($_SESSION['flash']);
-?>
+function px_icon(string $name, int $size = 16): string {
+    $s = $size;
+    return match ($name) {
+        'aperture' => "<svg width=\"$s\" height=\"$s\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><line x1=\"14.31\" y1=\"8\" x2=\"20.05\" y2=\"17.94\"/><line x1=\"9.69\" y1=\"8\" x2=\"21.17\" y2=\"8\"/><line x1=\"7.38\" y1=\"12\" x2=\"13.12\" y2=\"2.06\"/><line x1=\"9.69\" y1=\"16\" x2=\"3.95\" y2=\"6.06\"/><line x1=\"14.31\" y1=\"16\" x2=\"2.83\" y2=\"16\"/><line x1=\"16.62\" y1=\"12\" x2=\"10.88\" y2=\"21.94\"/></svg>",
+        'feed'     => "<svg width=\"$s\" height=\"$s\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>",
+        'compass'  => "<svg width=\"$s\" height=\"$s\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polygon points=\"16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76\"/></svg>",
+        'user'     => "<svg width=\"$s\" height=\"$s\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg>",
+        'settings' => "<svg width=\"$s\" height=\"$s\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z\"/></svg>",
+        'search'   => "<svg width=\"$s\" height=\"$s\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" y1=\"21\" x2=\"16.65\" y2=\"16.65\"/></svg>",
+        'heart'    => "<svg width=\"$s\" height=\"$s\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z\"/></svg>",
+        'heart-filled' => "<svg width=\"$s\" height=\"$s\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z\"/></svg>",
+        'share'    => "<svg width=\"$s\" height=\"$s\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/><polyline points=\"16 6 12 2 8 6\"/><line x1=\"12\" y1=\"2\" x2=\"12\" y2=\"15\"/></svg>",
+        'upload'   => "<svg width=\"$s\" height=\"$s\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"17 8 12 3 7 8\"/><line x1=\"12\" y1=\"3\" x2=\"12\" y2=\"15\"/></svg>",
+        'check'    => "<svg width=\"$s\" height=\"$s\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"20 6 9 17 4 12\"/></svg>",
+        'shield'   => "<svg width=\"$s\" height=\"$s\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/></svg>",
+        'camera'   => "<svg width=\"$s\" height=\"$s\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z\"/><circle cx=\"12\" cy=\"13\" r=\"4\"/></svg>",
+        'logout'   => "<svg width=\"$s\" height=\"$s\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><polyline points=\"16 17 21 12 16 7\"/><line x1=\"21\" y1=\"12\" x2=\"9\" y2=\"12\"/></svg>",
+        default    => '',
+    };
+}
+
+function page_open(string $title, string $active = '', string $extra = ''): void {
+    $u = user();
+    $fl = $_SESSION['flash'] ?? [];
+    unset($_SESSION['flash']);
+    $q_val = isset($_GET['q']) ? h($_GET['q']) : '';
+    ?>
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title><?=h($title)?> — Pixora</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#faf5ff;--bg2:#fff;--bg3:#f3e8ff;--card:#fff;--border:#e9d5ff;
-  --p:#7c3aed;--p2:#6d28d9;--p3:#ddd6fe;
-  --text:#0f0a1e;--text2:#3b0764;--text3:#a78bfa;
-  --green:#059669;--red:#dc2626;--amber:#d97706;
-  --nav:#0f0a1e;
-  --radius:14px;--shadow:0 2px 16px rgba(124,58,237,.08);
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
-a{color:var(--p);text-decoration:none}a:hover{color:var(--p2)}
-/* NAV */
-.nav{background:var(--nav);border-bottom:1px solid rgba(255,255,255,.06);padding:0 28px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.3)}
-.nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;height:58px;gap:20px}
-.logo{font-size:1.35rem;font-weight:900;background:linear-gradient(135deg,#a78bfa,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.5px}
-.nav-links{display:flex;gap:4px;flex:1;margin-left:16px}
-.nav-link{color:#94a3b8;font-size:.84rem;font-weight:500;padding:6px 12px;border-radius:8px;transition:.15s;display:flex;align-items:center;gap:5px}
-.nav-link:hover{background:rgba(255,255,255,.06);color:#e2e8f0}
-.nav-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
-/* BUTTONS */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;cursor:pointer;border:none;border-radius:10px;padding:8px 18px;transition:.18s;font-size:.84rem;font-family:inherit;text-decoration:none!important}
-.btn-primary{background:linear-gradient(135deg,var(--p),#9333ea);color:#fff}
-.btn-primary:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 4px 16px rgba(124,58,237,.35)}
-.btn-secondary{background:rgba(255,255,255,.06);color:#e2e8f0;border:1px solid rgba(255,255,255,.12)}
-.btn-secondary:hover{background:rgba(255,255,255,.12)}
-.btn-outline{background:transparent;border:1.5px solid var(--p);color:var(--p)}
-.btn-outline:hover{background:var(--bg3)}
-.btn-light{background:#fff;color:var(--text);border:1px solid var(--border)}
-.btn-light:hover{border-color:var(--p);color:var(--p)}
-.btn-danger{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
-.btn-sm{padding:5px 12px;font-size:.78rem;border-radius:7px}
-.btn-lg{padding:11px 24px;font-size:.95rem}
-/* FLASH */
-.flash-wrap{max-width:1100px;margin:14px auto 0;padding:0 20px}
-.flash{padding:11px 16px;border-radius:10px;font-size:.84rem;font-weight:500;margin-bottom:8px;display:flex;align-items:center;gap:8px}
-.flash-success{background:#d1fae5;border:1px solid #6ee7b7;color:#065f46}
-.flash-error{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b}
-.flash-info{background:#ede9fe;border:1px solid #c4b5fd;color:#4c1d95}
-.flash-warning{background:#fef3c7;border:1px solid #fcd34d;color:#92400e}
-/* LAYOUT */
-.wrap{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
-.feed-layout{display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start}
-/* CARD */
-.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
-.card-pad{padding:22px}
-/* AVATAR */
-.avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:2rem;flex-shrink:0;background:linear-gradient(135deg,var(--bg3),#fff);border:3px solid var(--border);overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
-.avatar-upload{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:2px dashed var(--border);border-radius:12px;cursor:pointer;background:var(--bg3);transition:.15s}
-.avatar-upload:hover{border-color:var(--p);background:#ede9fe}
-.avatar-upload .au-ic{font-size:1.4rem}
-.avatar-upload strong{display:block;font-size:.875rem}
-.avatar-upload small{display:block;font-size:.75rem;color:var(--text3);margin-top:2px}
-.avatar-sm{width:40px;height:40px;font-size:1.1rem;border-width:2px}
-.avatar-md{width:56px;height:56px;font-size:1.6rem}
-.avatar-lg{width:90px;height:90px;font-size:2.8rem;border-width:4px}
-.avatar-xl{width:120px;height:120px;font-size:3.6rem;border-width:4px}
-/* POST CARD */
-.post-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
-.post-header{display:flex;align-items:center;gap:12px;padding:16px 18px 12px}
-.post-meta{flex:1}
-.post-username{font-weight:700;font-size:.9rem;color:var(--text)}
-.post-handle{font-size:.75rem;color:var(--text3);margin-top:1px}
-.post-image{background:linear-gradient(135deg,var(--bg3),#fce7f3);display:flex;align-items:center;justify-content:center;font-size:4rem;padding:32px;aspect-ratio:4/3}
-.post-body{padding:14px 18px}
-.post-text{font-size:.875rem;line-height:1.65;color:var(--text2)}
-.post-actions{display:flex;align-items:center;gap:16px;padding:10px 18px 14px;border-top:1px solid #f9fafb}
-.post-action{display:flex;align-items:center;gap:5px;font-size:.78rem;font-weight:600;color:var(--text3);cursor:pointer;transition:.15s;background:none;border:none;font-family:inherit}
-.post-action:hover{color:var(--p)}
-/* PROFILE HEADER */
-.profile-header{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
-.profile-cover{height:120px;background:linear-gradient(135deg,#7c3aed,#9333ea,#ec4899)}
-.profile-info{padding:0 24px 20px}
-.profile-avatar-wrap{margin-top:-48px;margin-bottom:12px}
-.profile-stats{display:flex;gap:28px;margin-top:14px}
-.stat-item{text-align:center}
-.stat-num{font-size:1.1rem;font-weight:800}
-.stat-lbl{font-size:.7rem;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.4px}
-/* AVATAR PICKER */
-.avatar-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
-.avatar-opt{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:1.5rem;border-radius:10px;border:2.5px solid transparent;cursor:pointer;background:var(--bg3);transition:.15s}
-.avatar-opt:hover,.avatar-opt.selected{border-color:var(--p);background:#ede9fe}
-/* FORMS */
-.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:16px}
-.form-label{font-size:.75rem;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.4px}
-.form-control{background:#fafafa;border:1.5px solid var(--border);color:var(--text);border-radius:9px;padding:10px 14px;transition:.15s;outline:none;width:100%;font-family:inherit;font-size:.9rem}
-.form-control:focus{border-color:var(--p);background:#fff;box-shadow:0 0 0 3px rgba(124,58,237,.1)}
-/* EXPLORE */
-.user-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f9fafb}
-.user-row:last-child{border-bottom:none}
-/* MISC */
-.tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:5px;font-size:.7rem;font-weight:700}
-.tag-purple{background:#ede9fe;color:#5b21b6}
-.page-title{font-size:1.3rem;font-weight:800;letter-spacing:-.3px;margin-bottom:4px}
-/* FOOTER */
-.footer{background:var(--nav);padding:20px;text-align:center;color:#4b5563;font-size:.78rem}
-@media(max-width:760px){.feed-layout{grid-template-columns:1fr}.avatar-grid{grid-template-columns:repeat(6,1fr)}}
-</style>
-<?=$extra?>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><?= h($title) ?> — Pixora</title>
+  <link rel="stylesheet" href="<?= h(url('assets/styles.css')) ?>">
+  <?= $extra ?>
 </head>
 <body>
-<nav class="nav">
-  <div class="nav-inner">
-    <a href="<?=url()?>" class="logo">✦ Pixora</a>
-    <?php if($u):?>
-    <div class="nav-links">
-      <a href="<?=url()?>" class="nav-link">🏠 Home</a>
-      <a href="<?=url('explore')?>" class="nav-link">🔍 Explore</a>
-      <a href="<?=url('profile/'.$u['id'])?>" class="nav-link">👤 Profile</a>
-    </div>
-    <?php endif;?>
-    <div class="nav-actions">
-      <?php if($u):?>
-        <div class="avatar avatar-sm"><?=avatar_html($u['avatar'])?></div>
-        <a href="<?=url('settings')?>" class="btn btn-secondary btn-sm">⚙️ Settings</a>
-        <form method="POST" action="<?=url('logout')?>" style="margin:0">
-          <input type="hidden" name="_csrf" value="<?=h(csrf_token())?>">
-          <button class="btn btn-secondary btn-sm">Sign Out</button>
-        </form>
-      <?php else:?>
-        <a href="<?=url('login')?>" class="btn btn-secondary btn-sm">Sign In</a>
-        <a href="<?=url('register')?>" class="btn btn-primary btn-sm">Join Pixora</a>
-      <?php endif;?>
-    </div>
-  </div>
-</nav>
-<?php if($fl):?>
-<div class="flash-wrap"><?php foreach($fl as[$t,$m]):?><div class="flash flash-<?=h($t)?>"><?=h($m)?></div><?php endforeach;?></div>
-<?php endif;?>
-<?php
-}
-
-function page_close(): void {?>
-<footer class="footer">
-  <div style="background:linear-gradient(135deg,#a78bfa,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-size:1.1rem;font-weight:900;margin-bottom:6px">✦ Pixora</div>
-  <div>Share Your World · Connect with Creators · Express Yourself</div>
-  <div style="margin-top:8px;font-size:.68rem">🔒 Authorized Cybersecurity Training Lab · For Educational Use Only</div>
-</footer>
-</body></html>
-<?php
-}
-
-function render_post(array $p): void {
-    ?>
-<div class="post-card">
-  <div class="post-header">
-    <a href="<?=url("profile/{$p['user_id']}")?>">
-      <div class="avatar avatar-md"><?=avatar_html($p['avatar'])?></div>
+<header class="px-nav">
+  <div class="px-nav-inner">
+    <a href="<?= url() ?>" class="px-brand">
+      <span class="px-brand-mark"><?= px_icon('aperture', 16) ?></span>
+      <span>Pixora</span>
     </a>
-    <div class="post-meta">
-      <div class="post-username"><?=h($p['name'])?></div>
-      <div class="post-handle">@<?=h($p['username'])?> · <?=time_ago($p['created_at'])?></div>
+
+    <nav class="px-nav-links" aria-label="Primary">
+      <a href="<?= url() ?>" class="px-nav-link <?= $active === 'home' ? 'active' : '' ?>">
+        <?= px_icon('feed', 15) ?>
+        <span>Feed</span>
+      </a>
+      <a href="<?= url('explore') ?>" class="px-nav-link <?= $active === 'explore' ? 'active' : '' ?>">
+        <?= px_icon('compass', 15) ?>
+        <span>Explore</span>
+      </a>
+      <?php if ($u): ?>
+      <a href="<?= url('profile/' . $u['id']) ?>" class="px-nav-link <?= $active === 'profile' ? 'active' : '' ?>">
+        <?= px_icon('user', 15) ?>
+        <span>Profile</span>
+      </a>
+      <a href="<?= url('settings') ?>" class="px-nav-link <?= $active === 'settings' ? 'active' : '' ?>">
+        <?= px_icon('settings', 15) ?>
+        <span>Settings</span>
+      </a>
+      <?php endif; ?>
+    </nav>
+
+    <form action="<?= url('explore') ?>" method="GET" class="px-nav-search">
+      <?= px_icon('search', 14) ?>
+      <input type="search" name="q" value="<?= $q_val ?>" placeholder="Search creators or styles..." aria-label="Search creators">
+    </form>
+
+    <div class="px-nav-actions">
+      <?php if ($u): ?>
+        <a href="<?= url('profile/' . $u['id']) ?>" class="px-user-chip" title="Signed in as @<?= h($u['username']) ?>">
+          <span class="avatar avatar-xs"><?= avatar_html($u['avatar'], $u['name']) ?></span>
+          <span>@<?= h($u['username']) ?></span>
+        </a>
+        <form method="POST" action="<?= url('logout') ?>" style="margin:0">
+          <input type="hidden" name="_csrf" value="<?= h(csrf_token()) ?>">
+          <button type="submit" class="btn btn-secondary btn-sm" title="Sign out">
+            <?= px_icon('logout', 14) ?>
+            <span>Sign out</span>
+          </button>
+        </form>
+      <?php else: ?>
+        <a href="<?= url('login') ?>" class="btn btn-ghost btn-sm">Sign in</a>
+        <a href="<?= url('register') ?>" class="btn btn-primary btn-sm">Get started</a>
+      <?php endif; ?>
     </div>
   </div>
-  <div class="post-image"><?=h($p['image_emoji'])?></div>
-  <div class="post-body"><div class="post-text"><?=h($p['content'])?></div></div>
-  <div class="post-actions">
-    <button class="post-action">❤️ <?=number_format($p['likes'])?></button>
-    <button class="post-action">💬 Comment</button>
-    <button class="post-action">🔁 Share</button>
+</header>
+
+<main class="px-main">
+<?php if ($fl): ?>
+<div class="px-flash-wrap">
+  <?php foreach ($fl as [$t, $m]): ?>
+  <div class="px-flash px-flash-<?= h($t) ?>">
+    <span><?= h($m) ?></span>
   </div>
+  <?php endforeach; ?>
 </div>
+<?php endif; ?>
+<?php
+}
+
+function page_close(bool $minimal_footer = false): void {
+    ?>
+</main>
+<?php if (!$minimal_footer): ?>
+<footer class="px-footer">
+  <div class="px-footer-inner">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="font-weight:700;color:var(--px-ink)">Pixora</span>
+      <span>·</span>
+      <span>Visual Stories &amp; Creative Portfolios</span>
+    </div>
+    <div class="px-footer-links">
+      <a href="<?= url() ?>">Feed</a>
+      <a href="<?= url('explore') ?>">Creators</a>
+      <a href="<?= url('settings') ?>">Account Settings</a>
+      <a href="<?= url('install') ?>">Reset Data</a>
+    </div>
+  </div>
+</footer>
+<?php endif; ?>
+<div id="px-toast" class="px-toast" role="status" aria-live="polite"></div>
+<script>
+function pxToast(msg) {
+  var el = document.getElementById('px-toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._pxToastT);
+  window._pxToastT = setTimeout(function () { el.classList.remove('show'); }, 2400);
+}
+
+function pxCopyLink(url) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function () { pxToast('Profile link copied to clipboard'); });
+  } else {
+    pxToast('Link ready: ' + url);
+  }
+}
+
+document.addEventListener('submit', function (e) {
+  var form = e.target;
+  if (!form.classList || !form.classList.contains('js-like-form')) return;
+  e.preventDefault();
+  var btn = form.querySelector('button');
+  var countEl = form.querySelector('.js-like-count');
+  var iconEl = form.querySelector('.js-like-icon');
+  fetch(form.action, {
+    method: 'POST',
+    body: new FormData(form),
+    headers: { 'X-Requested-With': 'fetch' }
+  }).then(function (r) { return r.json(); }).then(function (data) {
+    if (data.redirect) { window.location.href = data.redirect; return; }
+    if (!data.ok) return;
+    btn.classList.toggle('liked', !!data.liked);
+    if (countEl) countEl.textContent = Number(data.likes).toLocaleString();
+    if (iconEl) iconEl.innerHTML = data.liked
+      ? '<?= addslashes(px_icon('heart-filled', 15)) ?>'
+      : '<?= addslashes(px_icon('heart', 15)) ?>';
+  }).catch(function () { form.submit(); });
+});
+</script>
+</body>
+</html>
+<?php
+}
+
+function render_post(array $p, array $liked_map = []): void {
+    $media = post_media_meta((string)($p['image_emoji'] ?? 's01'));
+    $is_liked = !empty($liked_map[(int)$p['id']]);
+    $profile_url = url('profile/' . (int)$p['user_id']);
+    ?>
+<article class="px-post">
+  <div class="px-post-head">
+    <a href="<?= $profile_url ?>" class="px-post-author">
+      <span class="avatar avatar-sm"><?= avatar_html($p['avatar'], $p['name']) ?></span>
+      <div>
+        <div class="px-post-name">
+          <span><?= h($p['name']) ?></span>
+          <?php if (!empty($p['is_admin'])): ?>
+          <span class="px-verified" title="Verified Editorial Account"><?= px_icon('check', 9) ?></span>
+          <?php endif; ?>
+        </div>
+        <div class="px-post-sub">@<?= h($p['username']) ?> · <?= h(time_ago($p['created_at'])) ?></div>
+      </div>
+    </a>
+    <a href="<?= $profile_url ?>" class="btn btn-ghost btn-sm">View</a>
+  </div>
+
+  <div class="px-post-media">
+    <img src="<?= h(url($media['src'])) ?>" alt="<?= h($media['label']) ?>" loading="lazy">
+    <div class="px-exif-badge"><?= h($media['label']) ?> · <?= h($media['meta']) ?></div>
+  </div>
+
+  <div class="px-post-body">
+    <p class="px-post-text"><?= h($p['content']) ?></p>
+  </div>
+
+  <div class="px-post-actions">
+    <div class="px-post-action-group">
+      <form method="POST" action="<?= url('post/like') ?>" class="js-like-form" style="margin:0">
+        <input type="hidden" name="_csrf" value="<?= h(csrf_token()) ?>">
+        <input type="hidden" name="post_id" value="<?= (int)$p['id'] ?>">
+        <button type="submit" class="px-action-btn <?= $is_liked ? 'liked' : '' ?>" aria-label="Like post">
+          <span class="js-like-icon"><?= px_icon($is_liked ? 'heart-filled' : 'heart', 15) ?></span>
+          <span class="js-like-count"><?= number_format((int)$p['likes']) ?></span>
+        </button>
+      </form>
+      <button type="button" class="px-action-btn" onclick="pxCopyLink(window.location.origin + '<?= h($profile_url) ?>')">
+        <?= px_icon('share', 15) ?>
+        <span>Share</span>
+      </button>
+    </div>
+    <span class="mono" style="font-size:0.72rem;color:var(--px-ink-muted)">#<?= (int)$p['id'] ?></span>
+  </div>
+</article>
 <?php
 }

@@ -187,6 +187,24 @@
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/accounthub"
+    },
+    {
+      "title": "Improper Access Control Allows Customers to Access Other Users' Banking Transactions and Statements",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/finpay"
+    },
+    {
+      "title": "Improper Access Control Allows Users to Access Other Organizations' Private Projects and Business Data",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/worksphere"
+    },
+    {
+      "title": "Improper Role-Based Access Control (RBAC) in Nexus Corporate Management Portal",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/nexus"
     }
   ],
   "Cross-Site Scripting": [
