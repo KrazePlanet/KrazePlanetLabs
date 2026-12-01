@@ -101,7 +101,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                 if($email){$st=$db->prepare("SELECT id FROM lab1407_users WHERE email=?");$st->bind_param('s',$email);$st->execute();$ex=$st->get_result()->num_rows>0;$st->close();
                 if($ex){echo json_encode(['status'=>'error','message'=>'Registration failed','detail'=>'An account with '.esc7($email).' already exists. Name: '.esc7($name)]);exit;}}
                 if($name&&$email&&$pass){$h=password_hash($pass,PASSWORD_BCRYPT);$av=strtoupper(substr($name,0,1).(strpos($name,' ')!==false?substr($name,strpos($name,' ')+1,1):substr($name,1,1)));
-                $st=$db->prepare("INSERT INTO lab1407_users(name,email,password,role,avatar)VALUES(?,?,?,?,?)");$st->bind_param('sssss',$name,$email,$h,'Member',$av);
+                $role='Member';$st=$db->prepare("INSERT INTO lab1407_users(name,email,password,role,avatar)VALUES(?,?,?,?,?)");$st->bind_param('sssss',$name,$email,$h,$role,$av);
                 if($st->execute())echo json_encode(['status'=>'ok','message'=>'Welcome to Pinnacle!','user'=>['name'=>$name,'email'=>$email]]);
                 else echo json_encode(['status'=>'error','message'=>'Failed','detail'=>'Could not create: '.esc7($name)]);$st->close();}
                 else echo json_encode(['status'=>'error','message'=>'Missing fields','detail'=>'Name: '.esc7($name).', Email: '.esc7($email)]);
