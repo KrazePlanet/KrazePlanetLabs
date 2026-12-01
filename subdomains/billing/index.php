@@ -334,6 +334,49 @@ a{color:#0D9488;text-decoration:none;}a:hover{text-decoration:underline;}
 .sc-empty{text-align:center;padding:48px 24px;}
 .sc-empty-title{font-size:1.1rem;font-weight:700;color:#0F172A;margin-bottom:8px;}
 .sc-empty-text{font-size:.85rem;color:#64748B;}
+
+.sc-notes-box{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:18px 20px;margin-bottom:24px;}
+
+.sc-divider{display:flex;align-items:center;gap:12px;margin:20px 0 16px;color:#94A3B8;font-size:.78rem;}
+.sc-divider::before,.sc-divider::after{content:'';flex:1;height:1px;background:#E2E8F0;}
+.sc-social{display:flex;gap:10px;}
+.sc-social a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px;border:1px solid #D1D5DB;border-radius:8px;font-size:.82rem;font-weight:600;color:#374151;background:#fff;}
+.sc-social a:hover{background:#F8FAFC;text-decoration:none;}
+.sc-social svg{width:16px;height:16px;}
+.sc-forgot{font-size:.8rem;color:#0D9488;font-weight:500;}
+.sc-auth-legal{text-align:center;font-size:.72rem;color:#94A3B8;margin-top:22px;line-height:1.7;}
+.sc-auth-legal a{color:#64748B;}
+.sc-tagline{text-align:center;font-size:.8rem;color:#94A3B8;margin-top:-20px;margin-bottom:28px;}
+
+.sc-nav-help{font-size:.88rem;font-weight:500;color:#64748B;padding:18px 0;}
+.sc-nav-help:hover{color:#0F766E;text-decoration:none;}
+.sc-nav-avatar{width:30px;height:30px;border-radius:50%;background:#0D9488;color:#fff;font-size:.78rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sc-nav{gap:4px;}
+@media(max-width:600px){
+  .sc-nav{padding:0 14px;}
+  .sc-nav-links{margin-left:16px;gap:14px;}
+  .sc-nav-user{display:none;}
+  .sc-nav-help{display:none;}
+}
+
+.sc-support-note{text-align:center;font-size:.82rem;color:#94A3B8;margin-top:18px;}
+.sc-support-note a{color:#0D9488;}
+
+.sc-footer{background:#fff;border-top:1px solid #E2E8F0;margin-top:56px;}
+.sc-footer-inner{max-width:920px;margin:0 auto;padding:36px 24px;display:flex;flex-wrap:wrap;gap:28px;}
+.sc-footer-brand-col{flex:1;min-width:230px;}
+.sc-footer-brand{font-weight:800;color:#0F766E;display:flex;align-items:center;gap:6px;margin-bottom:12px;font-size:1.05rem;}
+.sc-footer-brand svg{width:18px;height:18px;fill:#0D9488;}
+.sc-footer-blurb{font-size:.8rem;color:#94A3B8;max-width:260px;line-height:1.7;}
+.sc-pay{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:16px;}
+.sc-pay span{font-size:.66rem;font-weight:700;color:#64748B;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:4px;padding:3px 8px;letter-spacing:.03em;}
+.sc-footer-col{min-width:130px;}
+.sc-footer-h{font-size:.72rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px;}
+.sc-footer-col a{display:block;font-size:.82rem;color:#64748B;margin-bottom:9px;}
+.sc-footer-col a:hover{color:#0F766E;}
+.sc-footer-bar{border-top:1px solid #F1F5F9;}
+.sc-footer-bar-inner{max-width:920px;margin:0 auto;padding:16px 24px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-size:.78rem;color:#94A3B8;}
+.sc-footer-bar-inner a{color:#94A3B8;}
 </style>
 </head>
 <body>
@@ -346,6 +389,7 @@ a{color:#0D9488;text-decoration:none;}a:hover{text-decoration:underline;}
     <div class="sc-auth-title">SwiftCart</div>
     <div class="sc-auth-sub"><?= $isRegister ? 'Create your account' : 'Sign in to your account' ?></div>
   </div>
+  <div class="sc-tagline">Your favorite brands, delivered fast &mdash; with free returns.</div>
 
   <div class="sc-card">
     <div class="sc-card-pad">
@@ -364,17 +408,48 @@ a{color:#0D9488;text-decoration:none;}a:hover{text-decoration:underline;}
           <label class="sc-form-label">Email address</label>
           <input type="email" name="email" class="sc-form-input" placeholder="you@example.com" required>
         </div>
-        <div style="margin-bottom:20px;">
-          <label class="sc-form-label">Password</label>
+        <div style="margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <label class="sc-form-label" style="margin-bottom:0;">Password</label>
+            <?php if (!$isRegister): ?><a href="#" class="sc-forgot">Forgot password?</a><?php endif; ?>
+          </div>
           <input type="password" name="password" class="sc-form-input" placeholder="••••••••" required>
         </div>
+        <?php if (!$isRegister): ?>
+        <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;color:#64748B;margin-bottom:18px;cursor:pointer;">
+          <input type="checkbox" name="remember" style="accent-color:#0D9488;width:15px;height:15px;"> Keep me signed in on this device
+        </label>
+        <?php else: ?>
+        <div style="margin-bottom:6px;"></div>
+        <?php endif; ?>
         <button type="submit" class="sc-btn sc-btn-primary"><?= $isRegister ? 'Create Account' : 'Sign In' ?></button>
       </form>
 
-      <div style="text-align:center;margin-top:18px;font-size:.85rem;color:#64748B;">
+      <div class="sc-divider">or continue with</div>
+      <div class="sc-social">
+        <a href="#" title="Continue with Google">
+          <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.23 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0012 23z"/><path fill="#FBBC05" d="M5.84 14.11a6.6 6.6 0 010-4.22V7.05H2.18a11 11 0 000 9.9l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 002.18 7.05l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg>
+          Google
+        </a>
+        <a href="#" title="Continue with Apple">
+          <svg viewBox="0 0 24 24" fill="#000"><path d="M16.37 1.43c.09 1.02-.32 2.02-.98 2.74-.7.76-1.84 1.35-2.94 1.26-.11-1 .39-2.03 1-2.68.68-.73 1.86-1.28 2.92-1.32zM19.9 17.4c-.57 1.32-.85 1.9-1.58 3.07-1.02 1.62-2.47 3.64-4.26 3.66-1.59.01-2-1.04-4.16-1.03-2.16.01-2.6 1.05-4.19 1.04-1.79-.02-3.16-1.84-4.18-3.46-2.86-4.54-3.16-9.86-1.4-12.69 1.26-2.01 3.24-3.19 5.1-3.19 1.9 0 3.09 1.04 4.66 1.04 1.52 0 2.45-1.04 4.65-1.04 1.66 0 3.42.9 4.68 2.46-4.11 2.25-3.44 8.11.88 10.13z"/></svg>
+          Apple
+        </a>
+      </div>
+
+      <div style="text-align:center;margin-top:20px;font-size:.85rem;color:#64748B;">
         <?= $isRegister ? 'Already have an account? <a href="index.php">Sign in</a>' : 'New here? <a href="index.php?action=register">Create an account</a>' ?>
       </div>
     </div>
+  </div>
+
+  <div class="sc-auth-legal">
+    <?php if ($isRegister): ?>
+      By creating an account, you agree to SwiftCart's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+    <?php else: ?>
+      <span style="color:#64748B;">&#128274; Secured by SwiftCart.</span> We will never ask for your password by email or phone.
+    <?php endif; ?>
+    <div style="margin-top:14px;">&copy; 2026 SwiftCart, Inc. &middot; <a href="mailto:support@swiftcart.com">support@swiftcart.com</a></div>
   </div>
 </div>
 
@@ -387,8 +462,10 @@ a{color:#0D9488;text-decoration:none;}a:hover{text-decoration:underline;}
   <div class="sc-nav-links">
     <a href="index.php?action=orders" class="sc-nav-link <?= $isOrders || $isOrder ? 'active' : '' ?>">My Orders</a>
     <a href="index.php?action=account" class="sc-nav-link <?= $isAccount ? 'active' : '' ?>">Account</a>
+    <a href="mailto:support@swiftcart.com" class="sc-nav-help">Help</a>
   </div>
   <div class="sc-nav-right">
+    <div class="sc-nav-avatar" title="<?= esc($currentUser['name']) ?>"><?= esc(strtoupper(substr(trim($currentUser['name']), 0, 1))) ?></div>
     <span class="sc-nav-user"><?= esc($currentUser['name']) ?></span>
     <a href="index.php?logout=1" class="sc-nav-out">Sign Out</a>
   </div>
@@ -435,6 +512,7 @@ a{color:#0D9488;text-decoration:none;}a:hover{text-decoration:underline;}
       </tbody>
     </table>
   </div>
+  <div class="sc-support-note">Having trouble with an order? <a href="mailto:support@swiftcart.com">Contact our support team</a> and we'll help you out.</div>
 </div>
 
 <?php elseif ($isOrder): ?>
@@ -444,14 +522,6 @@ a{color:#0D9488;text-decoration:none;}a:hover{text-decoration:underline;}
   <div style="margin-bottom:16px;">
     <a href="index.php?action=orders" style="font-size:.85rem;color:#64748B;">&larr; Back to My Orders</a>
   </div>
-
-  <?php if ($orderDetail['special_notes']): ?>
-  <div class="sc-flag">
-    <div class="sc-flag-title">Sensitive Internal Order Exposed</div>
-    <div class="sc-flag-text">This order invoice was accessed without proper authorization checks. The IDOR vulnerability allowed viewing another user's (or admin's) private order details.</div>
-    <div class="sc-flag-val"><?= esc($orderDetail['special_notes']) ?></div>
-  </div>
-  <?php endif; ?>
 
   <div class="sc-card">
     <div class="sc-card-pad">
@@ -489,6 +559,14 @@ a{color:#0D9488;text-decoration:none;}a:hover{text-decoration:underline;}
           </div>
         </div>
       </div>
+
+      <?php if (!empty($orderDetail['special_notes'])): ?>
+      <div class="sc-notes-box">
+        <div class="sc-box-title">Order Notes</div>
+        <div class="sc-box-text">Fulfillment hold &mdash; internal audit order, not for external dispatch.
+Audit reference: <?= esc($orderDetail['special_notes']) ?></div>
+      </div>
+      <?php endif; ?>
 
       <div style="font-size:.72rem;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px;">Order Items</div>
       <table class="sc-items-table">
@@ -551,11 +629,70 @@ a{color:#0D9488;text-decoration:none;}a:hover{text-decoration:underline;}
         <span class="sc-account-label">Member Since</span>
         <span class="sc-account-val"><?= date('F j, Y', strtotime($accountData['created_at'])) ?></span>
       </div>
+      <div class="sc-account-row">
+        <span class="sc-account-label">Customer ID</span>
+        <span class="sc-account-val" style="font-family:monospace;">SC-CUST-<?= str_pad((string)(int)$accountData['id'], 6, '0', STR_PAD_LEFT) ?></span>
+      </div>
+
+      <div style="font-size:.72rem;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.04em;margin:28px 0 14px;">Preferences &amp; Security</div>
+      <div class="sc-account-row">
+        <span class="sc-account-label">Phone Number</span>
+        <span class="sc-account-val" style="color:#94A3B8;">Not added &middot; <a href="#">Add</a></span>
+      </div>
+      <div class="sc-account-row">
+        <span class="sc-account-label">Marketing Emails</span>
+        <span class="sc-account-val" style="color:#047857;">Subscribed</span>
+      </div>
+      <div class="sc-account-row">
+        <span class="sc-account-label">Two-Factor Authentication</span>
+        <span class="sc-account-val" style="color:#B45309;">Disabled &middot; <a href="#">Enable</a></span>
+      </div>
     </div>
   </div>
 </div>
 
 <?php endif; ?>
+
+<footer class="sc-footer">
+  <div class="sc-footer-inner">
+    <div class="sc-footer-brand-col">
+      <div class="sc-footer-brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        SwiftCart
+      </div>
+      <div class="sc-footer-blurb">SwiftCart brings your favorite brands to your door with fast, fully tracked shipping and hassle-free 30-day returns.</div>
+      <div class="sc-pay"><span>VISA</span><span>MASTERCARD</span><span>AMEX</span><span>PAYPAL</span><span>APPLE&nbsp;PAY</span></div>
+    </div>
+    <div class="sc-footer-col">
+      <div class="sc-footer-h">Shop</div>
+      <a href="index.php?action=orders">My Orders</a>
+      <a href="index.php?action=account">Account</a>
+      <a href="#">Track Order</a>
+      <a href="#">Gift Cards</a>
+    </div>
+    <div class="sc-footer-col">
+      <div class="sc-footer-h">Support</div>
+      <a href="mailto:support@swiftcart.com">Help Center</a>
+      <a href="#">Returns &amp; Refunds</a>
+      <a href="#">Shipping Info</a>
+      <a href="mailto:support@swiftcart.com">Contact Us</a>
+    </div>
+    <div class="sc-footer-col">
+      <div class="sc-footer-h">Company</div>
+      <a href="#">About Us</a>
+      <a href="#">Careers</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+    </div>
+  </div>
+  <div class="sc-footer-bar">
+    <div class="sc-footer-bar-inner">
+      <div>&copy; 2026 SwiftCart, Inc. All rights reserved.</div>
+      <div>support@swiftcart.com &middot; 1-800-SWIFT-99</div>
+    </div>
+  </div>
+</footer>
+
 <?php endif; ?>
 
 </body>
