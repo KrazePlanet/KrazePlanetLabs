@@ -235,6 +235,25 @@ function krazeReportEditUrl($blobUrl) {
     return preg_replace('#^(https://github\.com/[^/]+/[^/]+)/blob/#', '$1/edit/', (string)$blobUrl);
 }
 
+// The latest commit SHA of a branch, or null if it can't be found. Uses git's own HTTP
+// ref listing (what "git ls-remote" reads): never cached by GitHub and, unlike
+// api.github.com, not limited to 60 requests an hour for the whole server.
+function krazeBranchSha($ownerRepo, $branch) {
+    $ch = curl_init("https://github.com/{$ownerRepo}.git/info/refs?service=git-upload-pack");
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_CONNECTTIMEOUT => 4,
+        CURLOPT_TIMEOUT        => 6,
+        CURLOPT_USERAGENT      => 'git/2.40 KrazePlanet-report-check',
+    ]);
+    $body = curl_exec($ch);
+    $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if ($status !== 200 || !is_string($body)) return null;
+    return preg_match('#([0-9a-f]{40}) refs/heads/' . preg_quote($branch, '#') . '(?:\x00|\n)#', $body, $s) ? $s[1] : null;
+}
+
 // A lab only counts as solved once the student has written its report: the file
 // "Write Report" creates (<Category>/<slug>.md) must exist and not be empty.
 // Reports saved before the folders existed (<slug>.md at the top) still count.
@@ -251,11 +270,16 @@ function krazeReportCheck($labId, $repo) {
     $encode = fn($path) => implode('/', array_map('rawurlencode', explode('/', $path)));
     $pageUrl = fn($path) => "https://github.com/{$m[1]}/blob/{$branch}/" . $encode($path);
 
+    // raw.githubusercontent.com caches files by branch name for 5 minutes and ignores any
+    // ?query, so "Write Report" (which commits the empty template) followed by a quick edit
+    // got checked against the old template: every section "empty". Reading the file at the
+    // branch's latest commit SHA instead can never be stale; a SHA URL never changes.
+    $ref = krazeBranchSha($m[1], $branch) ?? $branch;
+
     $unreachable = false;
     foreach ($paths as $path) {
-        // raw.githubusercontent.com returns the file itself; the unique query skips GitHub's
-        // cache so a report written a moment ago is found straight away.
-        $ch = curl_init("https://raw.githubusercontent.com/{$m[1]}/{$branch}/" . $encode($path) . '?kp=' . bin2hex(random_bytes(4)));
+        // raw.githubusercontent.com returns the file itself
+        $ch = curl_init("https://raw.githubusercontent.com/{$m[1]}/{$ref}/" . $encode($path));
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => false,
