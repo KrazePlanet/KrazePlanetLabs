@@ -1345,12 +1345,6 @@
       "access": "/subdomains/experiment"
     },
     {
-      "title": "IDOR vulnerability (Price manipulation)",
-      "difficulty": "Hard",
-      "report": "https://hackerone.com/reports/1403176",
-      "access": "/subdomains/produkt"
-    },
-    {
       "title": "IDOR to view order information of users and personal information",
       "difficulty": "Hard",
       "report": "https://hackerone.com/reports/1323406",

@@ -1,0 +1,3 @@
+RewriteEngine On
+# Mirror the real product's GraphQL endpoint path.
+RewriteRule ^api/graphql/?$ index.php [L,QSA]
