@@ -1333,18 +1333,6 @@
       "access": "/subdomains/driver"
     },
     {
-      "title": "Allows Viewing Private Report Details via /bugs.json Endpoint",
-      "difficulty": "Hard",
-      "report": "https://hackerone.com/reports/2487889",
-      "access": "/subdomains/subject"
-    },
-    {
-      "title": "Account Deletion via Session Misbinding - Attacker Can Delete Victim Account",
-      "difficulty": "Hard",
-      "report": "https://hackerone.com/reports/3154983",
-      "access": "/subdomains/destroy"
-    },
-    {
       "title": "IDOR when editing email leads to Account Takeover on Atavist",
       "difficulty": "Hard",
       "report": "https://hackerone.com/reports/950881",
