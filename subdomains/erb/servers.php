@@ -1,1 +1,3 @@
-﻿<?php header("Location: modules.php"); exit; ?>
+<?php
+header("Location: index.php");
+exit;

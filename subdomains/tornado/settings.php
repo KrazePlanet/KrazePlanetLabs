@@ -1,55 +1,104 @@
-﻿<?php session_start(); ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>DevWiki Settings — Tornado Template Engine</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root { --sidebar-bg: #090d16; }
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #050811; color: #f1f5f9; margin: 0; display: flex; height: 100vh; }
-        .app-sidebar { width: 270px; background: var(--sidebar-bg); color: #94a3b8; display: flex; flex-direction: column; border-right: 1px solid #1e293b; }
-        .sidebar-brand { padding: 20px 24px; font-size: 18px; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #1e293b; }
-        .sidebar-menu { padding: 20px 14px; flex-grow: 1; }
-        .nav-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; padding: 10px 12px 6px; }
-        .sidebar-link { display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: #94a3b8; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 500; margin-bottom: 4px; }
-        .sidebar-link:hover { color: #ffffff; background: rgba(255, 255, 255, 0.05); }
-        .sidebar-link.active { color: #ffffff; background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(99, 102, 241, 0.35); font-weight: 600; }
-        .app-workspace { flex-grow: 1; overflow-y: auto; background: #050811; }
-        .app-topbar { height: 64px; background: #090d16; border-bottom: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; }
-    </style>
-</head>
-<body>
-    <aside class="app-sidebar">
-        <div class="sidebar-brand"><i class="bi bi-journal-bookmark-fill" style="color: #818cf8;"></i> DevWiki</div>
-        <div class="sidebar-menu">
-            <div class="nav-section-title">Knowledge Base</div>
-            <a href="index.php" class="sidebar-link"><i class="bi bi-pencil-square"></i> Article Editor</a>
-            <a href="article.php" class="sidebar-link"><i class="bi bi-file-earmark-text"></i> Documentation View</a>
-            <a href="search.php" class="sidebar-link"><i class="bi bi-search"></i> Wiki Search & Tags</a>
-            <a href="spaces.php" class="sidebar-link"><i class="bi bi-collection"></i> Team Spaces</a>
-            <div class="nav-section-title mt-3">Settings</div>
-            <a href="settings.php" class="sidebar-link active"><i class="bi bi-sliders"></i> Engine Settings</a>
-        </div>
-    </aside>
+<?php
+require_once __DIR__ . '/includes/app.php';
+require_once __DIR__ . '/includes/layout.php';
 
-    <main class="app-workspace">
-        <header class="app-topbar">
-            <h1 class="fs-5 fw-bold mb-0">Wiki Engine & Macro Configuration</h1>
-            <a href="index.php" class="btn btn-sm text-white fw-bold" style="background: #6366f1;">&larr; Back to Wiki Editor</a>
-        </header>
+$site = &$_SESSION['devwiki']['site'];
+$flash_msg = '';
 
-        <div class="p-4" style="max-width: 800px;">
-            <div class="card bg-dark border-secondary p-4 mb-4">
-                <h5 class="fw-bold text-white mb-3">Tornado Template Compiler</h5>
-                <p class="text-secondary small">DevWiki compiles dynamic documentation layout blocks using Python Tornado 6.4. Macro evaluation allows template expressions and Python statements.</p>
-                <div class="alert alert-warning small mb-0">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i> SSTI Warning: Unrestricted Tornado template rendering permits Python statement execution using <code>{% ... %}</code> blocks.
-                </div>
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    $action = $_POST['action'] ?? '';
+
+    if ($action === 'save_site') {
+        $site['title'] = trim($_POST['site_title'] ?? $site['title']);
+        $site['org'] = trim($_POST['site_org'] ?? $site['org']);
+        $site['git_remote'] = trim($_POST['git_remote'] ?? $site['git_remote']);
+        $site['notice_banner'] = $_POST['notice_banner'] ?? '';
+        $site['footer_note'] = $_POST['footer_note'] ?? $site['footer_note'];
+        $flash_msg = 'Wiki settings saved.';
+    } elseif ($action === 'reset_wiki') {
+        unset($_SESSION['devwiki']);
+        devwiki_init_state();
+        $site = &$_SESSION['devwiki']['site'];
+        $flash_msg = 'Wiki pages and settings restored from repository defaults.';
+    }
+}
+
+devwiki_render_head('Wiki Settings');
+devwiki_render_header('settings');
+devwiki_render_sidebar('settings');
+?>
+
+<main class="wk-main">
+    <div class="wk-page-container">
+        <div class="wk-page-bar">
+            <div class="wk-breadcrumb">
+                <a href="index.php">Wiki</a>
+                <span>/</span>
+                <span>Settings</span>
             </div>
         </div>
-    </main>
-</body>
-</html>
+
+        <div class="wk-title-block">
+            <h1 class="wk-title">Wiki Settings</h1>
+        </div>
+
+        <?php if ($flash_msg): ?>
+            <div class="wk-alert-ok">
+                <i class="bi bi-check-circle-fill"></i> <?= htmlspecialchars($flash_msg) ?>
+            </div>
+        <?php endif; ?>
+
+        <div class="wk-box">
+            <div class="wk-box-head">General Settings</div>
+            <div class="wk-box-body">
+                <form method="POST" action="settings.php">
+                    <input type="hidden" name="action" value="save_site">
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Wiki Name</label>
+                            <input type="text" name="site_title" class="wk-input" value="<?= htmlspecialchars($site['title']) ?>" required>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Organization</label>
+                            <input type="text" name="site_org" class="wk-input" value="<?= htmlspecialchars($site['org']) ?>" required>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 14px;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Git Mirror Remote</label>
+                        <input type="text" name="git_remote" class="wk-input font-mono" value="<?= htmlspecialchars($site['git_remote']) ?>">
+                    </div>
+
+                    <div style="margin-bottom: 14px;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Site Announcement Banner (optional)</label>
+                        <textarea name="notice_banner" class="wk-textarea" rows="2" placeholder="Leave blank for no banner."><?= htmlspecialchars($site['notice_banner']) ?></textarea>
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">Page Footer</label>
+                        <textarea name="footer_note" class="wk-textarea" rows="2"><?= htmlspecialchars($site['footer_note']) ?></textarea>
+                    </div>
+
+                    <button type="submit" class="wk-btn wk-btn-primary">Save Settings</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="wk-box">
+            <div class="wk-box-head">Repository Sync</div>
+            <div class="wk-box-body" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+                <div style="font-size: 13.5px;">
+                    <strong>Reset local wiki state</strong>
+                    <div style="color: var(--wk-text-muted); font-size: 12.5px;">Discard unsaved session edits and re-sync all pages from <code>main</code>.</div>
+                </div>
+                <form method="POST" action="settings.php" style="margin: 0;">
+                    <input type="hidden" name="action" value="reset_wiki">
+                    <button type="submit" class="wk-btn wk-btn-danger">Re-sync from Git</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<?php devwiki_render_footer(); ?>

@@ -1,1 +1,1 @@
-﻿<?php header("Location: campaigns.php"); exit; ?>
+<?php header("Location: campaigns.php"); exit; ?>

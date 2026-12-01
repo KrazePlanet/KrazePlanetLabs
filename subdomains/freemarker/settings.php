@@ -1,56 +1,83 @@
-<?php session_start(); ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>PulseFeedback Settings — Apache FreeMarker Engine</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root { --sidebar-bg: #090b10; }
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #05070a; color: #f1f5f9; margin: 0; display: flex; height: 100vh; }
-        .app-sidebar { width: 270px; background: var(--sidebar-bg); color: #94a3b8; display: flex; flex-direction: column; border-right: 1px solid #1f2533; }
-        .sidebar-brand { padding: 20px 24px; font-size: 18px; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #1f2533; }
-        .sidebar-brand i { color: #f59e0b; }
-        .sidebar-menu { padding: 20px 14px; flex-grow: 1; }
-        .nav-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; padding: 10px 12px 6px; }
-        .sidebar-link { display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: #94a3b8; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 500; margin-bottom: 4px; }
-        .sidebar-link:hover { color: #ffffff; background: rgba(255, 255, 255, 0.05); }
-        .sidebar-link.active { color: #ffffff; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35); font-weight: 600; }
-        .app-workspace { flex-grow: 1; overflow-y: auto; background: #05070a; }
-        .app-topbar { height: 64px; background: #090b10; border-bottom: 1px solid #1f2533; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; }
-    </style>
-</head>
-<body>
-    <aside class="app-sidebar">
-        <div class="sidebar-brand"><i class="bi bi-star-fill"></i> PulseFeedback</div>
-        <div class="sidebar-menu">
-            <div class="nav-section-title">Onboarding & Feedback</div>
-            <a href="index.php" class="sidebar-link"><i class="bi bi-card-checklist"></i> Survey & Receipt Studio</a>
-            <a href="receipt.php" class="sidebar-link"><i class="bi bi-receipt-cutoff"></i> Customer Receipt View</a>
-            <a href="responses.php" class="sidebar-link"><i class="bi bi-inbox-fill"></i> Verified Submissions</a>
-            <a href="analytics.php" class="sidebar-link"><i class="bi bi-graph-up"></i> Satisfaction Analytics</a>
-            <div class="nav-section-title mt-3">Settings</div>
-            <a href="settings.php" class="sidebar-link active"><i class="bi bi-sliders"></i> Engine Settings</a>
-        </div>
-    </aside>
+<?php
+require_once __DIR__ . '/includes/app.php';
+require_once __DIR__ . '/includes/layout.php';
 
-    <main class="app-workspace">
-        <header class="app-topbar">
-            <h1 class="fs-5 fw-bold mb-0">Apache FreeMarker Template Engine Settings</h1>
-            <a href="index.php" class="btn btn-sm btn-warning text-dark fw-bold">&larr; Back to Survey Studio</a>
-        </header>
+$settings = &$_SESSION['pulsefeedback']['settings'];
+$flash_msg = '';
 
-        <div class="p-4" style="max-width: 800px;">
-            <div class="card bg-dark border-secondary p-4 mb-4">
-                <h5 class="fw-bold text-white mb-3">FreeMarker 2.3.32 Integration</h5>
-                <p class="text-secondary small">PulseFeedback compiles customer acknowledgment receipts using Apache FreeMarker 2.3.32. Variables in <code>${...}</code> syntax are bound to survey response models.</p>
-                <div class="alert alert-warning small mb-0">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Security Note: FreeMarker models that allow execution utilities (such as <code>freemarker.template.utility.Execute</code>) permit arbitrary operating system command execution.
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    $action = $_POST['action'] ?? '';
+    if ($action === 'save_settings') {
+        $settings['org_name'] = trim($_POST['org_name'] ?? $settings['org_name']);
+        $settings['survey_title'] = trim($_POST['survey_title'] ?? $settings['survey_title']);
+        $settings['support_email'] = trim($_POST['support_email'] ?? $settings['support_email']);
+        $settings['receipt_header'] = $_POST['receipt_header'] ?? $settings['receipt_header'];
+        $settings['receipt_body'] = $_POST['receipt_body'] ?? $settings['receipt_body'];
+        $flash_msg = 'Settings saved.';
+    } elseif ($action === 'reset') {
+        unset($_SESSION['pulsefeedback']);
+        pulsefeedback_init_state();
+        $settings = &$_SESSION['pulsefeedback']['settings'];
+        $flash_msg = 'Survey responses and settings restored to defaults.';
+    }
+}
+
+pulsefeedback_render_head('Settings');
+pulsefeedback_render_header('settings');
+?>
+
+<main class="pf-container">
+    <h1 style="font-size: 20px; font-weight: 700; margin: 0 0 16px;">Survey &amp; Receipt Settings</h1>
+
+    <?php if ($flash_msg): ?>
+        <div class="pf-alert-ok"><?= htmlspecialchars($flash_msg) ?></div>
+    <?php endif; ?>
+
+    <div class="pf-card">
+        <div class="pf-card-head">Confirmation Receipt</div>
+        <form method="POST" action="settings.php" class="pf-card-body">
+            <input type="hidden" name="action" value="save_settings">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="pf-field">
+                    <label class="pf-label">Organization Name</label>
+                    <input type="text" name="org_name" class="pf-input" value="<?= htmlspecialchars($settings['org_name']) ?>" required>
+                </div>
+                <div class="pf-field">
+                    <label class="pf-label">Survey Heading</label>
+                    <input type="text" name="survey_title" class="pf-input" value="<?= htmlspecialchars($settings['survey_title']) ?>" required>
                 </div>
             </div>
+
+            <div class="pf-field">
+                <label class="pf-label">Support Reply-To Email</label>
+                <input type="email" name="support_email" class="pf-input" value="<?= htmlspecialchars($settings['support_email']) ?>">
+            </div>
+
+            <div class="pf-field">
+                <label class="pf-label">Receipt Title</label>
+                <input type="text" name="receipt_header" class="pf-input font-mono" style="font-size: 13px;" value="<?= htmlspecialchars($settings['receipt_header']) ?>">
+            </div>
+
+            <div class="pf-field">
+                <label class="pf-label">Receipt Message Body</label>
+                <textarea name="receipt_body" class="pf-textarea font-mono" style="font-size: 12.5px;" rows="5"><?= htmlspecialchars($settings['receipt_body']) ?></textarea>
+            </div>
+
+            <button type="submit" class="pf-btn pf-btn-primary">Save Settings</button>
+        </form>
+    </div>
+
+    <div class="pf-card">
+        <div class="pf-card-head">Reset Data</div>
+        <div class="pf-card-body" style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+            <div style="font-size: 13px; color: var(--pf-muted);">Restore default survey responses and receipt wording.</div>
+            <form method="POST" action="settings.php" style="margin: 0;">
+                <input type="hidden" name="action" value="reset">
+                <button type="submit" class="pf-btn pf-btn-danger">Restore Defaults</button>
+            </form>
         </div>
-    </main>
-</body>
-</html>
+    </div>
+</main>
+
+<?php pulsefeedback_render_footer(); ?>

@@ -1,56 +1,83 @@
-﻿<?php session_start(); ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>PageCraft CMS Settings — Ruby ERB Engine</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root { --sidebar-bg: #100812; }
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #090409; color: #f1f5f9; margin: 0; display: flex; height: 100vh; }
-        .app-sidebar { width: 270px; background: var(--sidebar-bg); color: #94a3b8; display: flex; flex-direction: column; border-right: 1px solid #2e1628; }
-        .sidebar-brand { padding: 20px 24px; font-size: 18px; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #2e1628; }
-        .sidebar-brand i { color: #fb7185; }
-        .sidebar-menu { padding: 20px 14px; flex-grow: 1; }
-        .nav-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #64748b; padding: 10px 12px 6px; }
-        .sidebar-link { display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: #94a3b8; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 500; margin-bottom: 4px; }
-        .sidebar-link:hover { color: #ffffff; background: rgba(255, 255, 255, 0.05); }
-        .sidebar-link.active { color: #ffffff; background: rgba(225, 29, 72, 0.18); border: 1px solid rgba(225, 29, 72, 0.35); font-weight: 600; }
-        .app-workspace { flex-grow: 1; overflow-y: auto; background: #090409; }
-        .app-topbar { height: 64px; background: #100812; border-bottom: 1px solid #2e1628; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; }
-    </style>
-</head>
-<body>
-    <aside class="app-sidebar">
-        <div class="sidebar-brand"><i class="bi bi-window-stack"></i> PageCraft CMS</div>
-        <div class="sidebar-menu">
-            <div class="nav-section-title">Site Builder</div>
-            <a href="index.php" class="sidebar-link"><i class="bi bi-layout-text-window-reverse"></i> Landing Studio</a>
-            <a href="landing.php" class="sidebar-link"><i class="bi bi-browser-chrome"></i> Live Public Page</a>
-            <a href="modules.php" class="sidebar-link"><i class="bi bi-boxes"></i> Modular Page Blocks</a>
-            <a href="campaigns.php" class="sidebar-link"><i class="bi bi-tag-fill"></i> Marketing Campaigns</a>
-            <div class="nav-section-title mt-3">Settings</div>
-            <a href="settings.php" class="sidebar-link active"><i class="bi bi-sliders"></i> Engine Settings</a>
-        </div>
-    </aside>
+<?php
+require_once __DIR__ . '/includes/app.php';
+require_once __DIR__ . '/includes/layout.php';
 
-    <main class="app-workspace">
-        <header class="app-topbar">
-            <h1 class="fs-5 fw-bold mb-0">Ruby ERB Template Engine Settings</h1>
-            <a href="index.php" class="btn btn-sm btn-danger fw-bold">&larr; Back to Landing Studio</a>
-        </header>
+$site = &$_SESSION['pagecraft']['site'];
+$flash_msg = '';
 
-        <div class="p-4" style="max-width: 800px;">
-            <div class="card bg-dark border-secondary p-4 mb-4">
-                <h5 class="fw-bold text-white mb-3">ERB Template Renderer</h5>
-                <p class="text-secondary small">PageCraft CMS compiles landing page modules using Ruby 3.2 ERB. Embedded Ruby tags (`<%= ... %>`) are bound to CMSContext.</p>
-                <div class="alert alert-warning small mb-0">
-                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Security Note: ERB templates have access to Ruby Kernel methods. Without isolation, arbitrary shell commands can be executed via backticks or `%x(...)`.
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    $action = $_POST['action'] ?? '';
+    if ($action === 'save_settings') {
+        $site['name'] = trim($_POST['site_name'] ?? $site['name']);
+        $site['domain'] = trim($_POST['site_domain'] ?? $site['domain']);
+        $site['support_email'] = trim($_POST['support_email'] ?? $site['support_email']);
+        $site['footer_html'] = $_POST['footer_html'] ?? $site['footer_html'];
+        $flash_msg = 'Site settings saved.';
+    } elseif ($action === 'reset_site') {
+        unset($_SESSION['pagecraft']);
+        pagecraft_init_state();
+        $site = &$_SESSION['pagecraft']['site'];
+        $flash_msg = 'Site restored to defaults.';
+    }
+}
+
+pagecraft_render_head('Settings');
+pagecraft_render_topbar('settings', false);
+?>
+
+<main class="pc-page-wrap">
+    <h1 style="font-size: 20px; font-weight: 700; margin: 0 0 16px;">Site Settings</h1>
+
+    <?php if ($flash_msg): ?>
+        <div class="pc-alert"><?= htmlspecialchars($flash_msg) ?></div>
+    <?php endif; ?>
+
+    <div class="pc-card">
+        <div class="pc-card-head">General</div>
+        <div class="pc-card-body">
+            <form method="POST" action="settings.php" style="display: flex; flex-direction: column; gap: 14px;">
+                <input type="hidden" name="action" value="save_settings">
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <label class="pc-field-label">Site Name</label>
+                        <input type="text" name="site_name" class="pc-input" value="<?= htmlspecialchars($site['name']) ?>" required>
+                    </div>
+                    <div>
+                        <label class="pc-field-label">Primary Domain</label>
+                        <input type="text" name="site_domain" class="pc-input font-mono" value="<?= htmlspecialchars($site['domain']) ?>" required>
+                    </div>
                 </div>
-            </div>
+
+                <div>
+                    <label class="pc-field-label">Support Email</label>
+                    <input type="email" name="support_email" class="pc-input" value="<?= htmlspecialchars($site['support_email']) ?>">
+                </div>
+
+                <div>
+                    <label class="pc-field-label">Footer HTML</label>
+                    <textarea name="footer_html" class="pc-textarea" rows="2"><?= htmlspecialchars($site['footer_html']) ?></textarea>
+                </div>
+
+                <div>
+                    <button type="submit" class="pc-btn pc-btn-primary">Save Settings</button>
+                </div>
+            </form>
         </div>
-    </main>
-</body>
-</html>
+    </div>
+
+    <div class="pc-card">
+        <div class="pc-card-head">Reset Theme</div>
+        <div class="pc-card-body" style="display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+            <div style="font-size: 13px; color: var(--pc-muted);">
+                Restore default landing page copy, sections, and offers.
+            </div>
+            <form method="POST" action="settings.php" style="margin: 0;">
+                <input type="hidden" name="action" value="reset_site">
+                <button type="submit" class="pc-btn pc-btn-danger">Restore Defaults</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<?php pagecraft_render_footer(); ?>

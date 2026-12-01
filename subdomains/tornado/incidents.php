@@ -1,1 +1,3 @@
-﻿<?php header("Location: spaces.php"); exit; ?>
+<?php
+header("Location: index.php");
+exit;

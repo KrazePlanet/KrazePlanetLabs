@@ -1,74 +1,122 @@
-﻿<?php
-session_start();
+<?php
+require_once __DIR__ . '/includes/app.php';
+require_once __DIR__ . '/includes/layout.php';
 
-$default_title = 'Production Cluster Ingress Recovery Runbook';
-$default_content = '<div class="wiki-callout info">
-    <div class="callout-title"><i class="bi bi-info-circle-fill me-2"></i> Document Notice</div>
-    <p class="mb-0">Maintained by <strong>{{author["name"]}}</strong> ({{author["role"]}}) for the <strong>{{wiki["space"]}}</strong> team. Version: <code>{{wiki["version"]}}</code>.</p>
-</div>
+$pages = &$_SESSION['devwiki']['pages'];
+$site = $_SESSION['devwiki']['site'];
 
-<h3>1. Architecture Overview</h3>
-<p>When external ingress proxies experience latency degradation exceeding 120ms, automatic failover diverts traffic to the secondary edge cluster in <strong>{{wiki["space"]}}</strong>.</p>
+$slug = $_GET['slug'] ?? $_GET['doc'] ?? ($default_slug ?? 'home');
+if (!isset($pages[$slug])) {
+    $slug = 'home';
+}
 
-<div class="code-block-preview">
-# Verify current ingress connection health
-kubectl get ingress -n production -o wide
-curl -I -s -o /dev/null -w "%{http_code}" https://ingress.edge.internal/healthz
-</div>';
+// Handle posting a comment on this page
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '') === 'add_comment') {
+    $comment_body = trim($_POST['comment_body'] ?? '');
+    if ($comment_body !== '') {
+        $pages[$slug]['comments'][] = [
+            'author' => 'David Miller',
+            'time' => date('M d, Y \a\t H:i'),
+            'body' => $comment_body
+        ];
+    }
+    $redir = ($slug === 'home') ? 'index.php#comments' : 'article.php?slug=' . urlencode($slug) . '#comments';
+    header('Location: ' . $redir);
+    exit;
+}
 
-$title_input = $_GET['title'] ?? $default_title;
-$content_input = $_GET['content'] ?? $default_content;
+$page = $pages[$slug];
+$ctx = devwiki_build_context($page);
 
-$b64_title = base64_encode($title_input);
-$cmd_title = sprintf('python3 %s %s 2>&1', escapeshellarg(__DIR__ . '/evaluator.py'), escapeshellarg($b64_title));
-$rendered_title = shell_exec($cmd_title);
+$title_raw = $_GET['title'] ?? $page['title'];
+$content_raw = $_GET['content'] ?? $page['content'];
 
-$b64_body = base64_encode($content_input);
-$cmd_body = sprintf('python3 %s %s 2>&1', escapeshellarg(__DIR__ . '/evaluator.py'), escapeshellarg($b64_body));
-$rendered_content = shell_exec($cmd_body);
+$rendered_title = runTornadoEvaluator($title_raw, $ctx);
+$rendered_content = runTornadoEvaluator($content_raw, $ctx);
+$rendered_notice = !empty($site['notice_banner']) ? runTornadoEvaluator($site['notice_banner'], $ctx) : '';
+$rendered_footer_note = !empty($site['footer_note']) ? runTornadoEvaluator($site['footer_note'], $ctx) : '';
+
+devwiki_render_head($page['title']);
+devwiki_render_header('home');
+devwiki_render_sidebar($slug);
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title><?= htmlspecialchars($default_title) ?> — DevWiki Documentation</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #050811; color: #f1f5f9; min-height: 100vh; }
-        .doc-navbar { background: #090d16; border-bottom: 1px solid #1e293b; padding: 14px 28px; }
-        .doc-container { max-width: 860px; margin: 40px auto; background: #0a0f1e; border: 1px solid #1a233a; border-radius: 14px; padding: 36px; line-height: 1.7; }
-        .wiki-callout { border-left: 4px solid #818cf8; background: rgba(99, 102, 241, 0.08); border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 18px 0; font-size: 13.5px; }
-        .code-block-preview { background: #03060d; border: 1px solid #1e293b; border-radius: 8px; padding: 14px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #38bdf8; margin: 16px 0; white-space: pre-wrap; }
-    </style>
-</head>
-<body>
-    <header class="doc-navbar d-flex justify-content-between align-items-center">
-        <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-journal-bookmark-fill fs-4" style="color: #818cf8;"></i>
-            <span class="fw-bold fs-5 text-white">DevWiki</span>
-            <span class="text-secondary small ms-2">/ Public Knowledge Base</span>
-        </div>
-        <div>
-            <a href="index.php" class="btn btn-sm text-white" style="background: #6366f1;">
-                <i class="bi bi-pencil-square me-1"></i> Edit in Wiki Studio
-            </a>
-        </div>
-    </header>
 
-    <div class="container">
-        <div class="doc-container">
-            <h1 class="fw-bold text-white mb-2 fs-2"><?= $rendered_title ?></h1>
-            <div class="d-flex align-items-center gap-3 text-secondary small pb-3 mb-4 border-bottom border-secondary border-opacity-25">
-                <div><i class="bi bi-person-fill me-1" style="color: #818cf8;"></i> Elena Rostova</div>
-                <div><i class="bi bi-clock me-1"></i> September 2026</div>
-                <div><span class="badge bg-dark text-muted border border-secondary">Architecture & Runbooks</span></div>
+<main class="wk-main">
+    <div class="wk-page-container">
+        <?php if ($rendered_notice !== ''): ?>
+            <div class="wk-site-notice">
+                <div class="wiki-note"><?= $rendered_notice ?></div>
+            </div>
+        <?php endif; ?>
+
+        <!-- Breadcrumb & Wiki Tabs -->
+        <div class="wk-page-bar">
+            <div class="wk-breadcrumb">
+                <a href="index.php">Wiki</a>
+                <span>/</span>
+                <span><?= htmlspecialchars($page['space']) ?></span>
+                <span>/</span>
+                <span><?= htmlspecialchars($page['title']) ?></span>
+            </div>
+
+            <?php devwiki_render_page_tabs($slug, 'view'); ?>
+        </div>
+
+        <!-- Page Heading -->
+        <div class="wk-title-block">
+            <h1 class="wk-title"><?= $rendered_title ?></h1>
+            <div class="wk-byline">
+                <span>Last edited by <strong><?= htmlspecialchars($page['author']) ?></strong> on <?= htmlspecialchars($page['updated_at']) ?></span>
+                <span>&middot;</span>
+                <span>Revision <?= htmlspecialchars($page['revision']) ?></span>
+                <?php if (!empty($page['tags'])): ?>
+                    <span>&middot;</span>
+                    <?php foreach ($page['tags'] as $tag): ?>
+                        <a href="search.php?q=<?= urlencode($tag) ?>" class="wk-tag"><?= htmlspecialchars($tag) ?></a>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <!-- Rendered Page Content -->
+        <article class="wk-article">
+            <?= $rendered_content ?>
+        </article>
+
+        <!-- Page Footer -->
+        <div class="wk-page-footer">
+            <div>
+                <?= $rendered_footer_note ?>
             </div>
             <div>
-                <?= $rendered_content ?>
+                <a href="editor.php?slug=<?= urlencode($slug) ?>">Improve this page</a>
             </div>
         </div>
+
+        <!-- Team Comments -->
+        <section id="comments" class="wk-comments">
+            <h3 style="font-size: 16px; font-weight: 600; margin: 0 0 14px;">
+                Discussion (<?= count($page['comments']) ?>)
+            </h3>
+
+            <?php foreach ($page['comments'] as $c): ?>
+                <div class="wk-comment-item">
+                    <div class="wk-comment-head">
+                        <strong><?= htmlspecialchars($c['author']) ?></strong> commented on <?= htmlspecialchars($c['time']) ?>
+                    </div>
+                    <div class="wk-comment-body">
+                        <?= nl2br(htmlspecialchars($c['body'])) ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+
+            <form method="POST" action="<?= $slug === 'home' ? 'index.php' : 'article.php?slug=' . urlencode($slug) ?>" style="margin-top: 14px;">
+                <input type="hidden" name="action" value="add_comment">
+                <textarea name="comment_body" class="wk-textarea" rows="3" placeholder="Leave a note or clarification on this page..." style="font-family: var(--wk-font-sans); margin-bottom: 8px;" required></textarea>
+                <button type="submit" class="wk-btn">Comment</button>
+            </form>
+        </section>
     </div>
-</body>
-</html>
+</main>
+
+<?php devwiki_render_footer(); ?>

@@ -1,0 +1,330 @@
+:root {
+    --pf-bg: #f8fafc;
+    --pf-surface: #ffffff;
+    --pf-border: #e2e8f0;
+    --pf-text: #0f172a;
+    --pf-muted: #475569;
+    --pf-dim: #64748b;
+    --pf-blue: #2563eb;
+    --pf-blue-hover: #1d4ed8;
+    --pf-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --pf-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--pf-font-sans);
+    background: var(--pf-bg);
+    color: var(--pf-text);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+.font-mono {
+    font-family: var(--pf-font-mono);
+}
+
+/* Top Navigation Bar (Centered Layout - No Left Sidebar) */
+.pf-header {
+    background: var(--pf-surface);
+    border-bottom: 1px solid var(--pf-border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.pf-header-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    height: 56px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.pf-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: var(--pf-text);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.2px;
+}
+
+.pf-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pf-nav-link {
+    text-decoration: none;
+    color: var(--pf-muted);
+    font-size: 13.5px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: 6px;
+}
+
+.pf-nav-link:hover {
+    color: var(--pf-text);
+    background: #f1f5f9;
+}
+
+.pf-nav-link.active {
+    color: var(--pf-blue);
+    background: #eff6ff;
+    font-weight: 600;
+}
+
+.pf-org-chip {
+    font-size: 12px;
+    color: var(--pf-dim);
+    background: #f1f5f9;
+    padding: 3px 9px;
+    border-radius: 999px;
+}
+
+/* Centered Page Container */
+.pf-container {
+    max-width: 680px;
+    margin: 34px auto 64px;
+    padding: 0 20px;
+}
+
+.pf-container.wide {
+    max-width: 920px;
+}
+
+/* Card */
+.pf-card {
+    background: var(--pf-surface);
+    border: 1px solid var(--pf-border);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    margin-bottom: 18px;
+}
+
+.pf-card-head {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--pf-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.pf-card-body {
+    padding: 24px;
+}
+
+/* Form Controls */
+.pf-field {
+    margin-bottom: 16px;
+}
+
+.pf-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pf-text);
+    margin-bottom: 5px;
+}
+
+.pf-input, .pf-select, .pf-textarea {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 8px 11px;
+    font-size: 14px;
+    color: var(--pf-text);
+    background: #ffffff;
+    font-family: var(--pf-font-sans);
+}
+
+.pf-textarea {
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.pf-input:focus, .pf-select:focus, .pf-textarea:focus {
+    outline: none;
+    border-color: var(--pf-blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+/* NPS Rating Selector */
+.pf-nps-grid {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: 5px;
+}
+
+.pf-nps-btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--pf-text);
+    border-radius: 6px;
+    padding: 8px 0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.12s ease;
+}
+
+.pf-nps-btn:hover {
+    border-color: var(--pf-blue);
+    color: var(--pf-blue);
+}
+
+.pf-nps-btn.active {
+    background: var(--pf-blue);
+    border-color: var(--pf-blue);
+    color: #ffffff;
+}
+
+.pf-nps-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--pf-dim);
+    margin-top: 5px;
+}
+
+/* Buttons */
+.pf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 15px;
+    font-size: 13.5px;
+    font-weight: 500;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--pf-text);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.pf-btn:hover {
+    background: #f8fafc;
+}
+
+.pf-btn-primary {
+    background: var(--pf-blue);
+    border-color: var(--pf-blue);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.pf-btn-primary:hover {
+    background: var(--pf-blue-hover);
+    color: #ffffff;
+}
+
+.pf-btn-danger {
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+.pf-btn-danger:hover {
+    background: #fef2f2;
+}
+
+.pf-alert-ok {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13.5px;
+    margin-bottom: 16px;
+}
+
+/* Receipt View */
+.pf-receipt-top {
+    border-top: 4px solid var(--pf-blue);
+}
+
+.pf-receipt-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--pf-border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin: 16px 0;
+    font-size: 13px;
+}
+
+.pf-receipt-meta-label {
+    font-size: 11.5px;
+    color: var(--pf-dim);
+    margin-bottom: 2px;
+}
+
+.pf-quote-box {
+    border-left: 3px solid #cbd5e1;
+    padding: 6px 14px;
+    margin: 14px 0;
+    color: var(--pf-muted);
+}
+
+/* Table */
+.pf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+}
+
+.pf-table th {
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pf-dim);
+    background: #f8fafc;
+    border-bottom: 1px solid var(--pf-border);
+}
+
+.pf-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--pf-border);
+}
+
+.pf-score-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+@media (max-width: 640px) {
+    .pf-nps-grid {
+        grid-template-columns: repeat(6, 1fr);
+    }
+    .pf-receipt-meta {
+        grid-template-columns: 1fr;
+    }
+    .pf-org-chip {
+        display: none;
+    }
+}

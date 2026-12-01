@@ -1,188 +1,126 @@
 <?php
-ob_start();
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+require_once __DIR__ . '/includes/app.php';
+require_once __DIR__ . '/includes/layout.php';
+
+$ws = &$_SESSION['sendflow']['workspace'];
+$flash_msg = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    if ($action === 'save_workspace') {
+        $ws['name'] = trim($_POST['ws_name'] ?? $ws['name']);
+        $ws['support_email'] = trim($_POST['support_email'] ?? $ws['support_email']);
+        $ws['address'] = trim($_POST['address'] ?? $ws['address']);
+        $ws['footer_template'] = $_POST['footer_template'] ?? $ws['footer_template'];
+        $ws['webhook_url'] = trim($_POST['webhook_url'] ?? $ws['webhook_url']);
+        $flash_msg = 'Workspace branding and notification settings saved.';
+    } elseif ($action === 'reset_demo') {
+        unset($_SESSION['sendflow']);
+        sendflow_init_state();
+        $ws = &$_SESSION['sendflow']['workspace'];
+        $flash_msg = 'Workspace settings and templates restored to defaults.';
+    }
 }
+
+sendflow_render_head('Workspace & API');
+sendflow_render_sidebar('settings');
+sendflow_render_topbar('Workspace & API');
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>API Keys & Webhooks &mdash; SendFlow</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --sidebar-bg: #0b1120;
-            --workspace-bg: #070b14;
-            --surface-bg: #0f172a;
-            --border-color: #1e293b;
-            --text-secondary: #94a3b8;
-            --text-muted: #64748b;
-        }
 
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: var(--workspace-bg);
-            color: #f1f5f9;
-            margin: 0;
-            display: flex;
-            height: 100vh;
-        }
-
-        .app-sidebar {
-            width: 250px;
-            background: var(--sidebar-bg);
-            border-right: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            flex-shrink: 0;
-        }
-
-        .sidebar-brand {
-            padding: 18px 22px;
-            font-size: 18px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border-bottom: 1px solid var(--border-color);
-            color: #ffffff;
-        }
-
-        .brand-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            font-size: 16px;
-        }
-
-        .sidebar-menu {
-            padding: 16px 12px;
-            flex-grow: 1;
-        }
-
-        .nav-header {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--text-muted);
-            padding: 10px 12px 6px;
-        }
-
-        .nav-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 9px 12px;
-            color: var(--text-secondary);
-            text-decoration: none;
-            border-radius: 8px;
-            font-size: 13.5px;
-            font-weight: 500;
-            margin-bottom: 4px;
-        }
-
-        .nav-item:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.04);
-        }
-
-        .nav-item.active {
-            color: #ffffff;
-            background: rgba(2, 132, 199, 0.18);
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            font-weight: 600;
-        }
-
-        .app-workspace {
-            flex-grow: 1;
-            overflow-y: auto;
-            background: var(--workspace-bg);
-        }
-
-        .top-navbar {
-            height: 60px;
-            background: var(--sidebar-bg);
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 24px;
-        }
-
-        .setting-box {
-            background: var(--surface-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 24px;
-            margin-bottom: 20px;
-        }
-    </style>
-</head>
-<body>
-    <aside class="app-sidebar">
-        <div class="sidebar-brand">
-            <div class="brand-icon"><i class="bi bi-send-fill"></i></div>
-            <div>SendFlow</div>
+<main class="sf-content">
+    <?php if ($flash_msg): ?>
+        <div class="alert alert-success alert-dismissible fade show py-2 px-3 mb-3" style="font-size: 13.5px;">
+            <i class="bi bi-check-circle-fill me-2"></i><?= htmlspecialchars($flash_msg) ?>
+            <button type="button" class="btn-close py-2" data-bs-dismiss="alert"></button>
         </div>
-        <div class="sidebar-menu">
-            <div class="nav-header">Communication Engine</div>
-            <a href="index.php" class="nav-item"><i class="bi bi-file-earmark-code"></i> Templates Studio</a>
-            <a href="preview.php" class="nav-item"><i class="bi bi-window-fullscreen"></i> Web Preview</a>
-            <a href="logs.php" class="nav-item"><i class="bi bi-activity"></i> Delivery Logs</a>
-            <div class="nav-header mt-3">Platform & Config</div>
-            <a href="compliance.php" class="nav-item"><i class="bi bi-shield-check"></i> DNS & Deliverability</a>
-            <a href="settings.php" class="nav-item active"><i class="bi bi-key"></i> API Keys & Webhooks</a>
-        </div>
-    </aside>
+    <?php endif; ?>
 
-    <main class="app-workspace">
-        <header class="top-navbar">
-            <div class="d-flex align-items-center gap-2">
-                <i class="bi bi-key text-info"></i>
-                <h1 class="fs-6 fw-bold mb-0">API Credentials & Inbound Webhooks</h1>
-            </div>
-            <a href="index.php" class="btn btn-sm btn-outline-info">&larr; Back to Template Studio</a>
-        </header>
+    <div class="mb-4">
+        <h2 class="h4 fw-bold mb-1">Workspace &amp; API Settings</h2>
+        <p class="text-secondary mb-0" style="font-size: 13.5px;">Configure sender identity, global email footer template, API credentials, and webhooks.</p>
+    </div>
 
-        <div class="p-4" style="max-width: 900px;">
-            <div class="setting-box">
-                <h5 class="fw-bold text-white mb-2">Live REST API Secret Key</h5>
-                <p class="text-secondary small mb-3">Use this secret key to authenticate template compilation and dispatch requests via the SendFlow REST SDK.</p>
-                <div class="input-group">
-                    <input type="password" class="form-control bg-dark text-white border-secondary font-monospace" value="sf_live_948f29c48b2910fae8293d" readonly>
-                    <button class="btn btn-outline-secondary" type="button" onclick="this.previousElementSibling.type = this.previousElementSibling.type === 'password' ? 'text' : 'password';"><i class="bi bi-eye"></i></button>
-                </div>
-            </div>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <form method="POST" action="settings.php" class="sf-card p-4">
+                <input type="hidden" name="action" value="save_workspace">
+                <h3 class="h6 fw-bold mb-3">Branding &amp; Global Email Footer</h3>
 
-            <div class="setting-box">
-                <h5 class="fw-bold text-white mb-2">SMTP Relay Configuration</h5>
-                <p class="text-secondary small mb-3">Authenticate external applications directly over standard SMTP TLS connections.</p>
-                <div class="row g-3">
+                <div class="row g-3 mb-3">
                     <div class="col-md-6">
-                        <label class="form-label small text-muted">SMTP Host</label>
-                        <input type="text" class="form-control bg-dark text-white border-secondary font-monospace" value="smtp.sendflow-internal.net" readonly>
+                        <label class="form-label fw-medium" style="font-size: 13px;">Workspace Name</label>
+                        <input type="text" name="ws_name" class="form-control" value="<?= htmlspecialchars($ws['name']) ?>">
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label small text-muted">TLS Port</label>
-                        <input type="text" class="form-control bg-dark text-white border-secondary font-monospace" value="587" readonly>
+                    <div class="col-md-6">
+                        <label class="form-label fw-medium" style="font-size: 13px;">Support Reply-To Email</label>
+                        <input type="email" name="support_email" class="form-control" value="<?= htmlspecialchars($ws['support_email']) ?>">
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label small text-muted">Username</label>
-                        <input type="text" class="form-control bg-dark text-white border-secondary font-monospace" value="api" readonly>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-medium" style="font-size: 13px;">Physical Mailing Address (CAN-SPAM)</label>
+                    <input type="text" name="address" class="form-control" value="<?= htmlspecialchars($ws['address']) ?>">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-medium" style="font-size: 13px;">Global Email Footer Template</label>
+                    <textarea name="footer_template" rows="3" class="form-control font-mono" style="font-size: 12.5px;"><?= htmlspecialchars($ws['footer_template']) ?></textarea>
+                    <div class="form-text">Automatically rendered and appended to all outgoing transactional emails.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-medium" style="font-size: 13px;">Delivery Webhook Endpoint</label>
+                    <input type="url" name="webhook_url" class="form-control font-mono" style="font-size: 13px;" value="<?= htmlspecialchars($ws['webhook_url']) ?>">
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-sf-primary">Save Settings</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-lg-5 d-flex flex-column gap-4">
+            <div class="sf-card p-4">
+                <h3 class="h6 fw-bold mb-3">API Credentials</h3>
+                <div class="mb-3">
+                    <label class="form-label text-muted mb-1" style="font-size: 12px;">Live Secret Key</label>
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control font-mono bg-light" value="<?= htmlspecialchars($ws['api_key_live']) ?>" readonly>
+                        <span class="input-group-text"><i class="bi bi-key"></i></span>
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label text-muted mb-1" style="font-size: 12px;">Sandbox Key</label>
+                    <div class="input-group input-group-sm">
+                        <input type="text" class="form-control font-mono bg-light" value="<?= htmlspecialchars($ws['api_key_test']) ?>" readonly>
+                        <span class="input-group-text"><i class="bi bi-terminal"></i></span>
                     </div>
                 </div>
             </div>
+
+            <div class="sf-card p-4">
+                <h3 class="h6 fw-bold mb-2">Sending Domain DNS</h3>
+                <p class="text-secondary mb-3" style="font-size: 13px;">Domain <strong class="font-mono"><?= htmlspecialchars($ws['domain']) ?></strong> is verified for DKIM, SPF, and DMARC.</p>
+                <div class="d-flex flex-column gap-2" style="font-size: 12.5px;">
+                    <div class="d-flex justify-content-between p-2 rounded bg-light border">
+                        <span class="font-mono">SPF (TXT)</span>
+                        <span class="sf-badge sf-badge-success">Verified</span>
+                    </div>
+                    <div class="d-flex justify-content-between p-2 rounded bg-light border">
+                        <span class="font-mono">DKIM (CNAME)</span>
+                        <span class="sf-badge sf-badge-success">Verified</span>
+                    </div>
+                </div>
+            </div>
+
+            <form method="POST" action="settings.php" class="sf-card p-4">
+                <input type="hidden" name="action" value="reset_demo">
+                <h3 class="h6 fw-bold mb-1">Reset Workspace</h3>
+                <p class="text-secondary mb-3" style="font-size: 12.5px;">Restore default templates, contacts, and delivery logs.</p>
+                <button type="submit" class="btn btn-sf-outline btn-sm text-danger border-danger-subtle">Restore Default Settings</button>
+            </form>
         </div>
-    </main>
-</body>
-</html>
+    </div>
+</main>
+
+<?php sendflow_render_footer(); ?>
