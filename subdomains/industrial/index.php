@@ -88,9 +88,11 @@ if(preg_match('/[;]/',$offset)){
 $total_entries=count($sitemap_entries);
 $lastmod=date("Y-m-d");
 header("Content-Type: application/xml; charset=UTF-8");
-echo '<?xml version="1.0" encoding="UTF-8"?>';
+echo '<?xml version="1.0" encoding="UTF-8"?>', "\n";
+// Echoed, not written as page text: with short_open_tag on, a literal "<?xml-..." starts PHP code
+echo '<?xml-stylesheet type="text/xsl" href="#acme-stylesheet"?>';
 ?>
-<?xml-stylesheet type="text/xsl" href="#acme-stylesheet"?>
+
 <!--
   ╔═══════════════════════════════════════════════════════════════╗
   ║  ACME Corp — Sitemap Index                                   ║
