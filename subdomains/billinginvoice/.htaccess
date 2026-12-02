@@ -1,0 +1,7 @@
+RewriteEngine On
+# Mirror the real product's API + invoice paths.
+RewriteRule ^api/shopify/ index.php [L,QSA]
+RewriteRule ^invoices/([0-9]+)/download(\.html)?/?$ index.php?view=download&id=$1 [L,QSA]
+RewriteRule ^billing/?$ index.php?view=billing [L,QSA]
+RewriteRule ^signup/?$ index.php?action=register [L,QSA]
+RewriteRule ^login/?$ index.php [L,QSA]

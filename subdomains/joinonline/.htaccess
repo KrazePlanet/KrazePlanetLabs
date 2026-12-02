@@ -1,0 +1,9 @@
+RewriteEngine On
+# Mirror the real board URL structure.
+# /JOINOnline/Board/QuestionCard/<user-id>/<board>/<section>/<bool>
+RewriteRule ^JOINOnline/Board/QuestionCard/([0-9]+)/([0-9]+)/([0-9]+)/([A-Za-z]+)/?$ index.php?view=card&uid=$1&board=$2&section=$3 [L,QSA]
+# /JOINOnline/Board/BoardIntro/<board>/<user-id>/<bool>
+RewriteRule ^JOINOnline/Board/BoardIntro/([0-9]+)/([0-9]+)/([A-Za-z]+)/?$ index.php?view=intro&board=$1&uid=$2 [L,QSA]
+RewriteRule ^JOINOnline/register/?$ index.php?action=register [L,QSA]
+RewriteRule ^JOINOnline/login/?$ index.php [L,QSA]
+RewriteRule ^JOINOnline/?$ index.php [L,QSA]

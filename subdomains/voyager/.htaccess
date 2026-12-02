@@ -1,0 +1,6 @@
+RewriteEngine On
+# Route the Voyager API and pretty profile URLs to the app.
+RewriteRule ^voyager/api/ index.php [L,QSA]
+RewriteRule ^in/([A-Za-z0-9._-]+)/?$ index.php?view=profile&slug=$1 [L,QSA]
+RewriteRule ^signup/?$ index.php?action=register [L,QSA]
+RewriteRule ^login/?$ index.php [L,QSA]

@@ -1,0 +1,5 @@
+RewriteEngine On
+# Pretty paths mirroring the real product.
+RewriteRule ^edit-user-profile/?$ index.php?view=profile [L,QSA]
+RewriteRule ^signup/?$ index.php?action=register [L,QSA]
+RewriteRule ^login/?$ index.php [L,QSA]

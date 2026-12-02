@@ -1345,30 +1345,6 @@
       "access": "/subdomains/experiment"
     },
     {
-      "title": "IDOR to view order information of users and personal information",
-      "difficulty": "Hard",
-      "report": "https://hackerone.com/reports/1323406",
-      "access": "/subdomains/razer"
-    },
-    {
-      "title": "IDOR in \"external status check\" API leaks data about any status check on the instance",
-      "difficulty": "Hard",
-      "report": "https://hackerone.com/reports/1372216",
-      "access": "/subdomains/external"
-    },
-    {
-      "title": "[IDOR] Improper Access Control on Embedded Submission Form",
-      "difficulty": "Hard",
-      "report": "https://hackerone.com/reports/2483666",
-      "access": "/subdomains/pinoywhitehat"
-    },
-    {
-      "title": "IDOR in API applications (able to see any API token, leads to account takeover)",
-      "difficulty": "Hard",
-      "report": "https://hackerone.com/reports/1695454",
-      "access": "/subdomains/pressable"
-    },
-    {
       "title": "IDOR leads to Edit Anyone's Blogs / Websites",
       "difficulty": "Hard",
       "report": "https://hackerone.com/reports/974222",

@@ -1,0 +1,7 @@
+RewriteEngine On
+# Mirror the real lead autocomplete API + registration path.
+# /en-us/api/v1/lead/id:...&token:_mch-...-NNNNN
+RewriteRule ^en-us/api/v1/lead/ index.php [L,QSA]
+RewriteRule ^en-us/partners/registration/?$ index.php?view=registration [L,QSA]
+RewriteRule ^register/?$ index.php?action=register [L,QSA]
+RewriteRule ^login/?$ index.php [L,QSA]

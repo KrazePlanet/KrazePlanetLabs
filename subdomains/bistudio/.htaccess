@@ -1,0 +1,6 @@
+RewriteEngine On
+# Mirror the real store's order endpoint + pretty paths.
+RewriteRule ^order/([0-9]+)/?$ index.php?view=order_api&id=$1 [L,QSA]
+RewriteRule ^account/?$ index.php?view=account [L,QSA]
+RewriteRule ^register/?$ index.php?action=register [L,QSA]
+RewriteRule ^login/?$ index.php [L,QSA]

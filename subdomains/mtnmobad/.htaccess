@@ -1,0 +1,5 @@
+RewriteEngine On
+# Route the profile API + pretty paths to the app.
+RewriteRule ^api/user/([0-9]+)/?$ index.php?view=api_user&id=$1 [L,QSA]
+RewriteRule ^signup/?$ index.php?action=register [L,QSA]
+RewriteRule ^login/?$ index.php [L,QSA]
