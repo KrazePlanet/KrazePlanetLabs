@@ -2,5 +2,11 @@ RewriteEngine On
 # Mirror the real store's order endpoint + pretty paths.
 RewriteRule ^order/([0-9]+)/?$ index.php?view=order_api&id=$1 [L,QSA]
 RewriteRule ^account/?$ index.php?view=account [L,QSA]
+RewriteRule ^account/orders/([0-9]+)/?$ index.php?view=confirm&id=$1 [L,QSA]
+RewriteRule ^account/details/?$ index.php?view=details [L,QSA]
+RewriteRule ^shop/?$ index.php?view=shop [L,QSA]
+RewriteRule ^products/([a-z0-9-]+)/?$ index.php?view=product&slug=$1 [L,QSA]
+RewriteRule ^cart/?$ index.php?view=cart [L,QSA]
+RewriteRule ^checkout/?$ index.php?view=checkout [L,QSA]
 RewriteRule ^register/?$ index.php?action=register [L,QSA]
-RewriteRule ^login/?$ index.php [L,QSA]
+RewriteRule ^login/?$ index.php?action=login [L,QSA]

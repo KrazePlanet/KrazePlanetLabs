@@ -1,6 +1,5 @@
 <?php
 session_start();
-$flag = "flag{idor_banking_support_ticket_disclosure_705}";
 
 $db_host = getenv('DB_HOST') ?: 'localhost';
 $db_username = getenv('DB_USER') ?: 'root';
@@ -24,7 +23,7 @@ function esc($s) {
     return htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 }
 
-function seed705($conn, $flag) {
+function seed705($conn) {
     // Users
     $conn->query("CREATE TABLE IF NOT EXISTS lab705_users (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -102,8 +101,8 @@ function seed705($conn, $flag) {
         ('TXN-10006', '10003455', '10003454', 'David Chen', 'David Chen', 50000.00, 'USD', 'Dividend distribution', 'completed', '2026-05-25 08:30:00'),
         ('TXN-10007', '10003451', '10003454', 'Alice Johnson', 'David Chen', 3200.00, 'USD', 'Freelance payment - Website maintenance', 'pending', '2026-06-01 13:20:00')");
 
-    // Seed support tickets — id=5 contains the flag
-    $flagMessage = 'Our premium account (10003454) has been flagged for suspicious API access patterns. Multiple unauthorized attempts to view account statements and transaction details were detected from IP 203.45.67.89 between 02:00-03:00 UTC. The flag for our security team is: ' . $flag . '. Please escalate to the fraud department immediately and enable additional monitoring on our accounts.';
+    // Seed support tickets
+    $breachMessage = 'Our premium account (10003454) has been flagged for suspicious API access patterns. Multiple unauthorized attempts to view account statements and transaction details were detected from IP 203.45.67.89 between 02:00-03:00 UTC. Please escalate to the fraud department immediately and enable additional monitoring on our accounts.';
     $stmtTicket = $conn->prepare("INSERT INTO lab705_support_tickets (user_id, subject, message, priority, status, created_at) VALUES (?, ?, ?, ?, ?, ?)");
     $stmtTicket->bind_param("isssss", $uid, $subj, $msg, $prio, $stat, $cdate);
 
@@ -119,12 +118,94 @@ function seed705($conn, $flag) {
     $uid = 3; $subj = 'International transfer to Hong Kong'; $msg = 'I need to set up a recurring international wire transfer to a beneficiary in Hong Kong (HSBC account). The monthly amount will be approximately $25,000 HKD. Please advise on fees and processing times.'; $prio = 'normal'; $stat = 'open'; $cdate = '2026-05-27 09:00:00';
     $stmtTicket->execute();
 
-    $uid = 3; $subj = 'URGENT: Security Breach Notification'; $msg = $flagMessage; $prio = 'critical'; $stat = 'open'; $cdate = '2026-06-02 06:30:00';
+    $uid = 3; $subj = 'URGENT: Security Breach Notification'; $msg = $breachMessage; $prio = 'critical'; $stat = 'open'; $cdate = '2026-06-02 06:30:00';
     $stmtTicket->execute();
     $stmtTicket->close();
 }
 
-seed705($conn, $flag);
+seed705($conn);
+
+// Strip the flag sentence left in ticket messages by older seeds
+$conn->query("UPDATE lab705_support_tickets SET message = REGEXP_REPLACE(message, ' ?The flag for our security team is: flag\\\\{[^}]*\\\\}\\\\.', '') WHERE message LIKE '%flag{%'");
+
+// ── Extra customer / account / audit columns ─────────────────────────────────
+$conn->query("ALTER TABLE lab705_users
+    ADD COLUMN IF NOT EXISTS phone VARCHAR(30) NULL,
+    ADD COLUMN IF NOT EXISTS dob DATE NULL,
+    ADD COLUMN IF NOT EXISTS address VARCHAR(255) NULL,
+    ADD COLUMN IF NOT EXISTS ssn VARCHAR(15) NULL");
+$conn->query("ALTER TABLE lab705_accounts
+    ADD COLUMN IF NOT EXISTS routing_number VARCHAR(15) NOT NULL DEFAULT '099100514',
+    ADD COLUMN IF NOT EXISTS swift_code VARCHAR(15) NOT NULL DEFAULT 'SCBKUS33XXX'");
+$conn->query("ALTER TABLE lab705_transactions
+    ADD COLUMN IF NOT EXISTS ip_address VARCHAR(45) NULL,
+    ADD COLUMN IF NOT EXISTS device VARCHAR(120) NULL,
+    ADD COLUMN IF NOT EXISTS auth_code VARCHAR(30) NULL,
+    ADD COLUMN IF NOT EXISTS internal_note TEXT NULL");
+
+$userExtras = [
+    1 => ['(415) 555-0132', '1991-03-14', '2150 Mission St, Apt 4, San Francisco, CA 94110', '912-45-3381'],
+    2 => ['(646) 555-0178', '1983-07-02', '88 Wall St, Suite 1400, New York, NY 10005', '934-12-7745'],
+    3 => ['(206) 555-0119', '1976-11-29', '1201 Lakeview Blvd E, Seattle, WA 98102', '948-66-2091'],
+];
+$st = $conn->prepare("UPDATE lab705_users SET phone = ?, dob = ?, address = ?, ssn = ? WHERE id = ? AND phone IS NULL");
+foreach ($userExtras as $id => [$ph, $dob, $addr, $ssn]) {
+    $st->bind_param('ssssi', $ph, $dob, $addr, $ssn, $id);
+    $st->execute();
+}
+$st->close();
+
+$txnExtras = [
+    'TXN-10001' => ['73.92.14.201',  'Chrome 124 / macOS 14',            'AUTH-58K21Q',  'Internal transfer between own accounts. No review required.'],
+    'TXN-10002' => ['98.116.40.77',  'SecureBank Business App / iOS 17', 'AUTH-77P03X',  'Business invoice verified against vendor record on file.'],
+    'TXN-10003' => ['73.92.14.201',  'Chrome 124 / macOS 14',            'AUTH-13Z88D',  'Refund approved by branch operations (J. Ramirez).'],
+    'TXN-10004' => ['24.18.202.9',   'Safari 17 / macOS 14',             'AUTH-40N55B',  'High-value internal move. Customer identity confirmed by phone callback.'],
+    'TXN-10005' => ['24.18.202.9',   'SecureBank App / Android 14',      'AUTH-92R17M',  'Flagged: amount over $50k. Cleared by compliance, case CMP-2291.'],
+    'TXN-10006' => ['10.20.4.18',    'Internal batch job (div-sweep)',   'AUTH-SYS0061', 'System-generated dividend sweep.'],
+    'TXN-10007' => ['73.92.14.201',  'Chrome 125 / Windows 11',          'AUTH-PND7702', 'On hold: first payment to a premium account. Awaiting fraud desk review.'],
+];
+$st = $conn->prepare("UPDATE lab705_transactions SET ip_address = ?, device = ?, auth_code = ?, internal_note = ? WHERE ref_number = ? AND ip_address IS NULL");
+foreach ($txnExtras as $ref => [$ip, $dev, $auth, $note]) {
+    $st->bind_param('sssss', $ip, $dev, $auth, $note, $ref);
+    $st->execute();
+}
+$st->close();
+
+// Full customer + account record for one account number (used on transfer details)
+function partyInfo($conn, $acctNum) {
+    $st = $conn->prepare("SELECT a.account_number, a.account_type, a.balance, a.currency, a.routing_number, a.swift_code,
+                                 u.id AS customer_id, u.full_name, u.email, u.phone, u.dob, u.address, u.ssn
+                          FROM lab705_accounts a JOIN lab705_users u ON a.user_id = u.id
+                          WHERE a.account_number = ?");
+    $st->bind_param('s', $acctNum);
+    $st->execute();
+    $row = $st->get_result()->fetch_assoc();
+    $st->close();
+    return $row;
+}
+
+function renderParty($title, $name, $acctNum, $p) {
+    $rows = [['Name', esc($name)], ['Account', esc($acctNum)]];
+    if ($p) {
+        $rows = [
+            ['Name', esc($p['full_name']) . ' <span style="color:#6b7280">&middot; Customer #' . (int)$p['customer_id'] . '</span>'],
+            ['Email', esc($p['email'])],
+            ['Phone', esc($p['phone'] ?: '—')],
+            ['Date of Birth', $p['dob'] ? esc(date('F j, Y', strtotime($p['dob']))) : '—'],
+            ['SSN', esc($p['ssn'] ?: '—')],
+            ['Address', esc($p['address'] ?: '—')],
+            ['Account', esc($p['account_number']) . ' <span style="color:#6b7280">(' . esc(ucfirst($p['account_type'])) . ')</span>'],
+            ['Routing Number', esc($p['routing_number'])],
+            ['SWIFT / BIC', esc($p['swift_code'])],
+            ['Available Balance', '$' . esc(number_format($p['balance'], 2)) . ' ' . esc($p['currency'])],
+        ];
+    }
+    echo '<div class="detail-card"><h3>' . esc($title) . '</h3>';
+    foreach ($rows as [$l, $v]) {
+        echo '<div class="detail-row"><span class="label">' . $l . '</span><span class="value">' . $v . '</span></div>';
+    }
+    echo '</div>';
+}
 
 // Handle logout
 if (isset($_GET['action']) && $_GET['action'] === 'logout') {
@@ -154,9 +235,71 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     }
 }
 
-// Require login for all actions except login page
+// Handle signup
+$regError = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
+    $name  = trim($_POST['full_name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $pass  = $_POST['password'] ?? '';
+    $phone = trim($_POST['phone'] ?? '');
+    $dob   = $_POST['dob'] ?? '';
+    $addr  = trim($_POST['address'] ?? '');
+    $ssn   = trim($_POST['ssn'] ?? '');
+
+    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($pass) < 6) {
+        $regError = 'Please enter your name, a valid email and a password of at least 6 characters.';
+    } else {
+        $chk = $conn->prepare("SELECT id FROM lab705_users WHERE email = ?");
+        $chk->bind_param('s', $email);
+        $chk->execute();
+        if ($chk->get_result()->fetch_assoc()) {
+            $regError = 'An account with this email already exists.';
+        }
+        $chk->close();
+    }
+
+    if ($regError === '') {
+        $dobVal = $dob !== '' ? $dob : null;
+        $st = $conn->prepare("INSERT INTO lab705_users (email, password, full_name, account_type, phone, dob, address, ssn) VALUES (?, ?, ?, 'standard', ?, ?, ?, ?)");
+        $st->bind_param('sssssss', $email, $pass, $name, $phone, $dobVal, $addr, $ssn);
+        $st->execute();
+        $newId = $conn->insert_id;
+        $st->close();
+
+        // Open a checking account with the next sequential account number
+        $next = (int)$conn->query("SELECT COALESCE(MAX(CAST(account_number AS UNSIGNED)), 10003450) + 1 AS n FROM lab705_accounts")->fetch_assoc()['n'];
+        $acctNum = (string)$next;
+        $acctName = $name . ' - Checking';
+        $st = $conn->prepare("INSERT INTO lab705_accounts (user_id, account_number, account_name, balance, currency, account_type) VALUES (?, ?, ?, 250.00, 'USD', 'checking')");
+        $st->bind_param('iss', $newId, $acctNum, $acctName);
+        $st->execute();
+        $st->close();
+
+        // Welcome bonus transfer so the new customer has a statement entry
+        $nextTxn = (int)$conn->query("SELECT COALESCE(MAX(id), 0) + 1 AS n FROM lab705_transactions")->fetch_assoc()['n'];
+        $ref = 'TXN-' . (10000 + $nextTxn);
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+        $dev = substr($_SERVER['HTTP_USER_AGENT'] ?? 'Unknown', 0, 120);
+        $auth = 'AUTH-WB' . str_pad((string)$nextTxn, 4, '0', STR_PAD_LEFT);
+        $st = $conn->prepare("INSERT INTO lab705_transactions (ref_number, from_account, to_account, from_name, to_name, amount, currency, description, status, ip_address, device, auth_code, internal_note)
+                              VALUES (?, '10000001', ?, 'SecureBank Promotions', ?, 250.00, 'USD', 'Welcome bonus - new account', 'completed', ?, ?, ?, 'Auto-credited at account opening.')");
+        $st->bind_param('ssssss', $ref, $acctNum, $name, $ip, $dev, $auth);
+        $st->execute();
+        $st->close();
+
+        $_SESSION['user_id'] = $newId;
+        $_SESSION['email'] = $email;
+        $_SESSION['full_name'] = $name;
+        $_SESSION['account_type'] = 'standard';
+        header('Location: index.php?action=dashboard');
+        exit;
+    }
+}
+
+// Require login for all actions except login / signup
 $action = $_GET['action'] ?? 'login';
-if (!isset($_SESSION['user_id']) && $action !== 'login') {
+if (isset($_POST['register'])) $action = 'register';
+if (!isset($_SESSION['user_id']) && !in_array($action, ['login', 'register'], true)) {
     header('Location: index.php');
     exit;
 }
@@ -227,21 +370,22 @@ table .amount.debit { color: #dc2626; }
 .login-box h1 { text-align: center; font-size: 24px; font-weight: 800; color: #065f46; margin-bottom: 4px; }
 .login-box p.tagline { text-align: center; color: #6b7280; font-size: 14px; margin-bottom: 32px; }
 .login-box label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
-.login-box input[type="email"], .login-box input[type="password"] { width: 100%; padding: 12px 16px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 15px; font-family: 'Inter', sans-serif; transition: border-color 0.2s; margin-bottom: 16px; outline: none; }
-.login-box input[type="email"]:focus, .login-box input[type="password"]:focus { border-color: #059669; }
+.login-box input { width: 100%; padding: 12px 16px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 15px; font-family: 'Inter', sans-serif; transition: border-color 0.2s; margin-bottom: 16px; outline: none; }
+.login-box input:focus { border-color: #059669; }
+.login-box .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.login-box .switch { text-align: center; margin-top: 20px; font-size: 14px; color: #6b7280; }
+.login-box .switch a { color: #059669; font-weight: 600; text-decoration: none; }
+.login-box .switch a:hover { text-decoration: underline; }
+.login-box.wide { width: 520px; }
 .login-box button { width: 100%; padding: 14px; background: linear-gradient(135deg, #065f46 0%, #059669 100%); color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
 .login-box button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(5,150,105,0.3); }
 .login-box .error { background: #fef2f2; color: #991b1b; padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 16px; border: 1px solid #fecaca; }
-.login-box .test-accounts { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e7f5e8; }
-.login-box .test-accounts p { font-size: 12px; color: #6b7280; margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-.login-box .test-accounts code { display: block; font-size: 12px; color: #374151; padding: 4px 0; font-family: 'Courier New', monospace; }
 .detail-row { display: flex; padding: 12px 0; border-bottom: 1px solid #e7f5e8; }
 .detail-row:last-child { border-bottom: none; }
 .detail-row .label { font-weight: 600; color: #374151; min-width: 160px; font-size: 14px; }
 .detail-row .value { font-size: 14px; color: #064e3b; }
 .detail-card { background: #f0fdf4; border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid #d1fae5; }
 .detail-card h3 { font-size: 16px; font-weight: 700; color: #065f46; margin-bottom: 12px; }
-.flag-notice { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 2px solid #f59e0b; border-radius: 12px; padding: 16px 20px; margin-top: 16px; font-weight: 600; color: #92400e; text-align: center; font-size: 15px; }
 .back-link { display: inline-flex; align-items: center; gap: 6px; color: #059669; text-decoration: none; font-size: 14px; font-weight: 500; margin-bottom: 20px; }
 .back-link:hover { text-decoration: underline; }
 @media(max-width:700px) {
@@ -260,7 +404,7 @@ table .amount.debit { color: #dc2626; }
 </head>
 <body>
 
-<?php if ($action !== 'login'): ?>
+<?php if (!in_array($action, ['login', 'register'], true)): ?>
 <nav class="topbar">
     <div class="logo">
         <svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="rgba(255,255,255,0.2)"/><path d="M16 6L6 12v2h20v-2L16 6z" fill="#fff" opacity="0.9"/><path d="M8 14v10h4V14H8zm6 0v10h4V14h-4zm6 0v10h4V14h-4z" fill="#fff" opacity="0.7"/></svg>
@@ -300,12 +444,52 @@ switch ($action) {
             <input type="password" name="password" id="password" placeholder="Enter your password" required>
             <button type="submit" name="login">Sign In</button>
         </form>
-        <div class="test-accounts">
-            <p>Test Accounts (Lab)</p>
-            <code>alice@securebank.com / alice123</code>
-            <code>bob@securebank.com / bob123</code>
-            <code>david@securebank.com / david123</code>
+        <div class="switch">New to SecureBank? <a href="index.php?action=register">Open an account</a></div>
+    </div>
+</div>
+<?php
+    break;
+
+    case 'register':
+?>
+<div class="login-page">
+    <div class="login-box wide">
+        <div class="logo-lg">
+            <svg viewBox="0 0 48 48" fill="none" width="48" height="48"><rect width="48" height="48" rx="12" fill="#059669"/><path d="M24 10L10 18v3h28v-3L24 10z" fill="#fff" opacity="0.95"/><path d="M13 21v14h6V21h-6zm8 0v14h6V21h-6zm8 0v14h6V21h-6z" fill="#fff" opacity="0.8"/></svg>
         </div>
+        <h1>Open an Account</h1>
+        <p class="tagline">Get a SecureBank checking account in minutes</p>
+        <?php if ($regError): ?>
+            <div class="error"><?= esc($regError) ?></div>
+        <?php endif; ?>
+        <form method="post" action="index.php?action=register">
+            <label for="full_name">Full Name</label>
+            <input type="text" name="full_name" id="full_name" placeholder="Jane Doe" value="<?= esc($_POST['full_name'] ?? '') ?>" required>
+            <div class="row-2">
+                <div>
+                    <label for="r_email">Email Address</label>
+                    <input type="email" name="email" id="r_email" placeholder="your@email.com" value="<?= esc($_POST['email'] ?? '') ?>" required>
+                </div>
+                <div>
+                    <label for="phone">Phone</label>
+                    <input type="tel" name="phone" id="phone" placeholder="(555) 555-0100" value="<?= esc($_POST['phone'] ?? '') ?>">
+                </div>
+                <div>
+                    <label for="dob">Date of Birth</label>
+                    <input type="date" name="dob" id="dob" value="<?= esc($_POST['dob'] ?? '') ?>">
+                </div>
+                <div>
+                    <label for="ssn">SSN</label>
+                    <input type="text" name="ssn" id="ssn" placeholder="XXX-XX-XXXX" value="<?= esc($_POST['ssn'] ?? '') ?>">
+                </div>
+            </div>
+            <label for="address">Home Address</label>
+            <input type="text" name="address" id="address" placeholder="Street, City, State ZIP" value="<?= esc($_POST['address'] ?? '') ?>">
+            <label for="r_password">Password</label>
+            <input type="password" name="password" id="r_password" placeholder="At least 6 characters" required>
+            <button type="submit" name="register">Create Account</button>
+        </form>
+        <div class="switch">Already a customer? <a href="index.php">Sign in</a></div>
     </div>
 </div>
 <?php
@@ -485,21 +669,22 @@ switch ($action) {
         <div class="detail-row"><span class="label">Transfer Date</span><span class="value"><?= esc(date('F j, Y \a\t g:i A', strtotime($txn['transfer_date']))) ?></span></div>
         <div class="detail-row"><span class="label">Amount</span><span class="value" style="font-weight:700;font-size:18px;color:#059669;">$<?= esc(number_format($txn['amount'], 2)) ?> <?= esc($txn['currency']) ?></span></div>
     </div>
+    <?php $sender = partyInfo($conn, $txn['from_account']); $recipient = partyInfo($conn, $txn['to_account']); ?>
     <div class="grid-2" style="margin-top:16px;">
-        <div class="detail-card">
-            <h3>Sender</h3>
-            <div class="detail-row"><span class="label">Name</span><span class="value"><?= esc($txn['from_name']) ?></span></div>
-            <div class="detail-row"><span class="label">Account</span><span class="value"><?= esc($txn['from_account']) ?></span></div>
-        </div>
-        <div class="detail-card">
-            <h3>Recipient</h3>
-            <div class="detail-row"><span class="label">Name</span><span class="value"><?= esc($txn['to_name']) ?></span></div>
-            <div class="detail-row"><span class="label">Account</span><span class="value"><?= esc($txn['to_account']) ?></span></div>
-        </div>
+        <?php renderParty('Sender', $txn['from_name'], $txn['from_account'], $sender); ?>
+        <?php renderParty('Recipient', $txn['to_name'], $txn['to_account'], $recipient); ?>
     </div>
     <div class="detail-card">
         <h3>Description</h3>
         <p style="color:#374151;font-size:14px;"><?= esc($txn['description']) ?></p>
+    </div>
+    <div class="detail-card">
+        <h3>Security &amp; Audit Log</h3>
+        <div class="detail-row"><span class="label">Initiated From IP</span><span class="value" style="font-family:'Courier New',monospace;"><?= esc($txn['ip_address'] ?: '—') ?></span></div>
+        <div class="detail-row"><span class="label">Device</span><span class="value"><?= esc($txn['device'] ?: '—') ?></span></div>
+        <div class="detail-row"><span class="label">Authorization Code</span><span class="value" style="font-family:'Courier New',monospace;"><?= esc($txn['auth_code'] ?: '—') ?></span></div>
+        <div class="detail-row"><span class="label">2FA Method</span><span class="value"><?= ($sender && $sender['phone']) ? 'SMS one-time code to ' . esc($sender['phone']) : 'Not required' ?></span></div>
+        <div class="detail-row"><span class="label">Internal Note</span><span class="value"><?= esc($txn['internal_note'] ?: '—') ?></span></div>
     </div>
 </div>
 <?php
@@ -559,9 +744,6 @@ switch ($action) {
             echo '<div class="card"><p>Support ticket not found.</p></div>';
             break;
         }
-
-        // Check if message contains the flag
-        $hasFlag = (strpos($ticket['message'], 'flag{') !== false);
 ?>
 <a href="index.php?action=support" class="back-link">← Back to Support Tickets</a>
 <div class="card">
@@ -577,9 +759,6 @@ switch ($action) {
         <h3>Message</h3>
         <p style="color: #374151; font-size: 14px; line-height: 1.7; white-space: pre-wrap;"><?= esc($ticket['message']) ?></p>
     </div>
-    <?php if ($hasFlag): ?>
-        <div class="flag-notice">🎯 FLAG CAPTURED: <?= esc($flag) ?></div>
-    <?php endif; ?>
 </div>
 <?php
     break;

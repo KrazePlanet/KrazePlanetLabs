@@ -10,8 +10,6 @@
 
 session_start();
 
-define('LAB_FLAG', 'flag{idor_healthcare_appointment_disclosure_703}');
-
 // ── Database ──────────────────────────────────────────────────────────────────
 $db_host = getenv('DB_HOST') ?: 'localhost';
 $db_username = getenv('DB_USER') ?: 'root';
@@ -43,6 +41,10 @@ $db->query("CREATE TABLE IF NOT EXISTS lab703_users (
     blood_group VARCHAR(5),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )") or die($db->error);
+
+$db->query("ALTER TABLE lab703_users
+    ADD COLUMN IF NOT EXISTS address VARCHAR(255) NULL,
+    ADD COLUMN IF NOT EXISTS emergency_contact VARCHAR(150) NULL");
 
 $db->query("CREATE TABLE IF NOT EXISTS lab703_appointments (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -118,7 +120,7 @@ function seed703($db) {
          'Streptococcal pharyngitis diagnosed. Prescribed amoxicillin 500mg for 10 days.'),
         (5, 3, 'Dr. Priya Patel',   'Neurology',        '2026-06-01', '08:30 AM', 'Completed',
          'Memory lapses, difficulty concentrating, recurring migraines',
-         'flag{idor_healthcare_appointment_disclosure_703} Patient shows early indicators requiring further neurological evaluation. MRI and cognitive assessment recommended. Confidential — Attorney has been notified of findings.')
+         'Patient shows early indicators requiring further neurological evaluation. MRI and cognitive assessment recommended. Confidential — Attorney has been notified of findings.')
     ") or die($db->error);
 
     // ── Lab Results ───────────────────────────────────────────────────────────
@@ -144,7 +146,43 @@ function seed703($db) {
 }
 seed703($db);
 
+// Fill extra profile details for the seeded patients
+$db->query("UPDATE lab703_users SET address = '742 Evergreen Terrace, Apt 3B, San Francisco, CA 94110', emergency_contact = 'David Johnson (Husband) - (415) 555-0144' WHERE id = 1 AND address IS NULL");
+$db->query("UPDATE lab703_users SET address = '1180 Harbor View Dr, Oakland, CA 94607', emergency_contact = 'Linda Thompson (Mother) - (510) 555-0277' WHERE id = 2 AND address IS NULL");
+$db->query("UPDATE lab703_users SET address = '55 West 81st St, Apt 12C, New York, NY 10024', emergency_contact = 'Karen Wilson (Wife) - (212) 555-0388' WHERE id = 3 AND address IS NULL");
+
+// Strip any flag prefix left in notes by older seeds
+$db->query("UPDATE lab703_appointments SET doctor_notes = TRIM(SUBSTRING(doctor_notes, LOCATE('}', doctor_notes) + 1)) WHERE doctor_notes LIKE 'flag{%'");
+
 function esc($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+
+// Columns pulled from lab703_users for every detail view
+const PATIENT_COLS = 'u.name AS patient_name, u.email AS patient_email, u.dob, u.phone,
+                      u.insurance_id, u.blood_group, u.address, u.emergency_contact';
+
+function renderPatientInfo(array $p): void {
+    $dob = '—';
+    if (!empty($p['dob'])) {
+        $age = (new DateTime($p['dob']))->diff(new DateTime())->y;
+        $dob = esc(date('F j, Y', strtotime($p['dob']))) . ' <span style="color:#94A3B8">(' . (int)$age . ' yrs)</span>';
+    }
+    $fields = [
+        ['Patient Name', esc($p['patient_name']) . ' <span style="color:#94A3B8">&middot; Patient #' . (int)$p['patient_id'] . '</span>', false],
+        ['Date of Birth', $dob, false],
+        ['Email', esc($p['patient_email'] ?: '—'), false],
+        ['Phone', esc($p['phone'] ?: '—'), false],
+        ['Insurance ID', esc($p['insurance_id'] ?: '—'), false],
+        ['Blood Group', esc($p['blood_group'] ?: '—'), false],
+        ['Home Address', esc($p['address'] ?: '—'), true],
+        ['Emergency Contact', esc($p['emergency_contact'] ?: '—'), true],
+    ];
+    echo '<div class="card-title" style="margin-top:8px">Patient Information</div><div class="detail-grid">';
+    foreach ($fields as [$label, $value, $full]) {
+        echo '<div class="detail-field' . ($full ? ' full' : '') . '"><div class="detail-label">' . $label
+           . '</div><div class="detail-value">' . $value . '</div></div>';
+    }
+    echo '</div>';
+}
 
 // ── Action routing ────────────────────────────────────────────────────────────
 $action     = $_GET['action'] ?? '';
@@ -244,7 +282,7 @@ if ($currentUser && !$action && !$isLogout) {
 $apptDetail = null;
 if ($isAppt && isset($_GET['id'])) {
     $apptId = (int)$_GET['id'];
-    $st = $db->prepare('SELECT a.*, u.name AS patient_name, u.dob, u.blood_group
+    $st = $db->prepare('SELECT a.*, ' . PATIENT_COLS . '
                         FROM lab703_appointments a
                         JOIN lab703_users u ON a.patient_id = u.id
                         WHERE a.id = ?');
@@ -259,7 +297,7 @@ if ($isAppt && isset($_GET['id'])) {
 $resultDetail = null;
 if ($isResult && isset($_GET['id'])) {
     $resultId = (int)$_GET['id'];
-    $st = $db->prepare('SELECT r.*, u.name AS patient_name FROM lab703_lab_results r JOIN lab703_users u ON r.patient_id = u.id WHERE r.id = ?');
+    $st = $db->prepare('SELECT r.*, ' . PATIENT_COLS . ' FROM lab703_lab_results r JOIN lab703_users u ON r.patient_id = u.id WHERE r.id = ?');
     $st->bind_param('i', $resultId);
     $st->execute();
     $res = $st->get_result();
@@ -271,7 +309,7 @@ if ($isResult && isset($_GET['id'])) {
 $scriptDetail = null;
 if ($isScript && isset($_GET['id'])) {
     $scriptId = (int)$_GET['id'];
-    $st = $db->prepare('SELECT p.*, u.name AS patient_name FROM lab703_prescriptions p JOIN lab703_users u ON p.patient_id = u.id WHERE p.id = ?');
+    $st = $db->prepare('SELECT p.*, ' . PATIENT_COLS . ' FROM lab703_prescriptions p JOIN lab703_users u ON p.patient_id = u.id WHERE p.id = ?');
     $st->bind_param('i', $scriptId);
     $st->execute();
     $res = $st->get_result();
@@ -344,8 +382,6 @@ a:hover{text-decoration:underline}
 .auth-btn:hover{background:#1D4ED8}
 .auth-switch{text-align:center;margin-top:18px;font-size:.85rem;color:#64748B}
 .error-msg{background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;border-radius:10px;padding:10px 14px;font-size:.85rem;margin-bottom:16px}
-.demo-box{margin-top:20px;padding:16px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;font-size:.78rem;color:#64748B}
-.demo-box strong{color:#475569}
 
 /* ── Layout ──────────────────────────────────────────────────── */
 .app{display:flex;min-height:100vh}
@@ -407,12 +443,6 @@ tr:hover td{background:#F8FAFC}
 .detail-value{font-size:.92rem;color:#1E293B;line-height:1.5;white-space:pre-line}
 .detail-value strong{color:#0F172A}
 
-/* ── Flag banner ──────────────────────────────────────────────── */
-.flag-banner{background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:18px 22px;margin-bottom:20px}
-.flag-banner .flag-label{font-size:.72rem;font-weight:700;color:#DC2626;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
-.flag-banner .flag-text{font-size:.82rem;color:#7F1D1D;margin-bottom:8px}
-.flag-banner .flag-value{font-family:'Courier New',Courier,monospace;font-size:.95rem;font-weight:700;color:#991B1B;background:#FEF2F2;border:1px dashed #FCA5A5;padding:10px 14px;border-radius:6px;word-break:break-all}
-
 /* ── Responsive ────────────────────────────────────────────────── */
 @media(max-width:768px){.sidebar{display:none}.main{padding:20px}}
 </style>
@@ -452,14 +482,6 @@ tr:hover td{background:#F8FAFC}
       <?= $isRegister ? 'Already have an account? <a href="index.php">Sign in</a>' : 'New patient? <a href="index.php?action=register">Create an account</a>' ?>
     </div>
 
-    <?php if (!$isRegister): ?>
-    <div class="demo-box">
-      <strong>Demo Patients:</strong><br>
-      sarah@medicare.com / sarah123<br>
-      mike@medicare.com / mike123<br>
-      robert@medicare.com / robert123
-    </div>
-    <?php endif; ?>
   </div>
 </div>
 
@@ -633,14 +655,6 @@ tr:hover td{background:#F8FAFC}
       <a href="index.php?action=appointments" class="btn btn-ghost" style="padding:6px 12px;font-size:.8rem">&larr; Back to Appointments</a>
     </div>
 
-    <?php if ($apptDetail['doctor_notes'] && str_starts_with($apptDetail['doctor_notes'], 'flag{')): ?>
-    <div class="flag-banner">
-      <div class="flag-label">SENSITIVE MEDICAL RECORD ACCESSED</div>
-      <div class="flag-text">This appointment does not belong to you. The IDOR vulnerability allowed viewing another patient's confidential medical records — including their diagnosis and doctor's notes.</div>
-      <div class="flag-value"><?= esc($apptDetail['doctor_notes']) ?></div>
-    </div>
-    <?php endif; ?>
-
     <div class="card">
       <div class="detail-hdr">
         <div class="detail-hdr-left">
@@ -661,14 +675,12 @@ tr:hover td{background:#F8FAFC}
           <div class="detail-label">Time Slot</div>
           <div class="detail-value"><?= esc($apptDetail['time_slot'] ?? '—') ?></div>
         </div>
-        <div class="detail-field">
-          <div class="detail-label">Patient Name</div>
-          <div class="detail-value"><?= esc($apptDetail['patient_name']) ?></div>
-        </div>
-        <div class="detail-field">
-          <div class="detail-label">Blood Group</div>
-          <div class="detail-value"><?= esc($apptDetail['blood_group'] ?? '—') ?></div>
-        </div>
+      </div>
+
+      <?php renderPatientInfo($apptDetail); ?>
+
+      <div class="card-title" style="margin-top:8px">Visit Details</div>
+      <div class="detail-grid">
         <div class="detail-field full">
           <div class="detail-label">Symptoms / Reason for Visit</div>
           <div class="detail-value"><?= esc($apptDetail['symptoms'] ?? 'Not provided') ?></div>
@@ -728,6 +740,9 @@ tr:hover td{background:#F8FAFC}
         </div>
       </div>
 
+      <?php renderPatientInfo($resultDetail); ?>
+
+      <div class="card-title" style="margin-top:8px">Test Details</div>
       <div class="detail-grid">
         <div class="detail-field">
           <div class="detail-label">Test Date</div>
@@ -798,6 +813,9 @@ tr:hover td{background:#F8FAFC}
         </div>
       </div>
 
+      <?php renderPatientInfo($scriptDetail); ?>
+
+      <div class="card-title" style="margin-top:8px">Prescription Details</div>
       <div class="detail-grid">
         <div class="detail-field">
           <div class="detail-label">Dosage</div>

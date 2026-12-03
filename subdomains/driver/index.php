@@ -9,8 +9,6 @@
 
 session_start();
 
-define('LAB_FLAG', 'flag{idor_uber_driver_earnings_disclosure_150095}');
-
 // ── Database ──────────────────────────────────────────────────────────────────
 $db_host = getenv('DB_HOST') ?: 'localhost';
 $db_username = getenv('DB_USER') ?: 'root';
@@ -83,7 +81,7 @@ function seed702($db) {
     $db->query("INSERT INTO lab702_users (id, name, email, password, driver_uuid, vehicle, rating, city, role) VALUES
         (1, 'James Miller', 'james.miller@driver.com', '$pass1', 'DRV-A1B2-C3D4', 'Toyota Camry 2021', 4.9, 'San Francisco', 'Driver'),
         (2, 'Maria Garcia', 'attacker@driver.com', '$pass2', 'DRV-9E8F-7A6B', 'Honda Civic 2020', 4.7, 'Los Angeles', 'Driver'),
-        (3, 'Uber Fleet Admin', 'fleet@uber.com', '$pass3', 'DRV-FLAG-9999', 'Tesla Model 3 2023', 5.0, 'Austin', 'Admin')
+        (3, 'Uber Fleet Admin', 'fleet@uber.com', '$pass3', 'DRV-7F3A-0E91', 'Tesla Model 3 2023', 5.0, 'Austin', 'Admin')
     ") or die($db->error);
 
     $db->query("INSERT INTO lab702_trips (driver_id, pickup, dropoff, fare, tip, trip_date, status, passenger_name) VALUES
@@ -121,6 +119,104 @@ function seed702($db) {
     ") or die($db->error);
 }
 seed702($db);
+
+// Older seeds gave the admin a UUID that gave the target away
+$db->query("UPDATE lab702_users SET driver_uuid = 'DRV-7F3A-0E91' WHERE driver_uuid = 'DRV-FLAG-9999'");
+
+// ── Extra driver / rider / trip details ──────────────────────────────────────
+$db->query("ALTER TABLE lab702_users
+    ADD COLUMN IF NOT EXISTS phone VARCHAR(30) NULL,
+    ADD COLUMN IF NOT EXISTS dob DATE NULL,
+    ADD COLUMN IF NOT EXISTS home_address VARCHAR(255) NULL,
+    ADD COLUMN IF NOT EXISTS license_number VARCHAR(30) NULL,
+    ADD COLUMN IF NOT EXISTS license_plate VARCHAR(15) NULL,
+    ADD COLUMN IF NOT EXISTS insurance_policy VARCHAR(60) NULL,
+    ADD COLUMN IF NOT EXISTS ssn VARCHAR(15) NULL,
+    ADD COLUMN IF NOT EXISTS bank_account VARCHAR(80) NULL");
+$db->query("ALTER TABLE lab702_trips
+    ADD COLUMN IF NOT EXISTS passenger_phone VARCHAR(30) NULL,
+    ADD COLUMN IF NOT EXISTS passenger_email VARCHAR(120) NULL,
+    ADD COLUMN IF NOT EXISTS passenger_home VARCHAR(255) NULL,
+    ADD COLUMN IF NOT EXISTS payment_card VARCHAR(60) NULL,
+    ADD COLUMN IF NOT EXISTS pickup_address VARCHAR(255) NULL,
+    ADD COLUMN IF NOT EXISTS dropoff_address VARCHAR(255) NULL,
+    ADD COLUMN IF NOT EXISTS pickup_time TIME NULL,
+    ADD COLUMN IF NOT EXISTS dropoff_time TIME NULL,
+    ADD COLUMN IF NOT EXISTS distance_mi DECIMAL(5,1) NULL,
+    ADD COLUMN IF NOT EXISTS duration_min INT NULL,
+    ADD COLUMN IF NOT EXISTS rider_note TEXT NULL");
+
+function fillDetails702($db) {
+    $drivers = [
+        1 => ['(415) 555-0110', '1987-02-18', '742 Fell St, Apt 2, San Francisco, CA 94102', 'CA DL Y4821937', '8KXR214', 'GEICO POL-4412-889-01', '921-55-0417', 'Routing 121000000 · Acct 4400 1873 4521'],
+        2 => ['(323) 555-0134', '1992-08-05', '1144 S Alvarado St, Los Angeles, CA 90006', 'CA DL M7720451', '9BTW553', 'Progressive POL-7781-220-14', '937-40-1182', 'Routing 121000000 · Acct 4400 2291 8823'],
+        3 => ['(512) 555-0190', '1980-01-01', '1515 S Congress Ave, Austin, TX 78704 (Fleet HQ)', 'TX DL 40918822', 'FLT-0007', 'Fleet Master POL-ATX-0001', '900-00-0007', 'Routing 121000000 · Acct 4400 0001 9999'],
+    ];
+    $st = $db->prepare("UPDATE lab702_users SET phone=?, dob=?, home_address=?, license_number=?, license_plate=?, insurance_policy=?, ssn=?, bank_account=? WHERE id=? AND phone IS NULL");
+    foreach ($drivers as $id => $d) {
+        $st->bind_param('ssssssssi', $d[0], $d[1], $d[2], $d[3], $d[4], $d[5], $d[6], $d[7], $id);
+        $st->execute();
+    }
+    $st->close();
+
+    // Drivers who signed up later get generated details
+    $res = $db->query("SELECT id FROM lab702_users WHERE phone IS NULL");
+    $st = $db->prepare("UPDATE lab702_users SET phone=?, dob=?, home_address=?, license_number=?, license_plate=?, insurance_policy=?, ssn=?, bank_account=? WHERE id=?");
+    while ($res && $row = $res->fetch_assoc()) {
+        $id = (int)$row['id'];
+        $n = str_pad((string)($id % 10000), 4, '0', STR_PAD_LEFT);
+        $d = ['(555) 555-' . $n, '1990-01-01', ($id * 37 % 900 + 100) . ' Main St, San Francisco, CA 94103',
+              'CA DL D' . str_pad((string)($id * 7919 % 10000000), 7, '0', STR_PAD_LEFT), '7DRV' . $n,
+              'State Farm POL-' . $n . '-100-01', '900-' . substr($n, 0, 2) . '-' . $n, 'Routing 121000000 · Acct 4400 ' . $n . ' ' . $n];
+        $st->bind_param('ssssssssi', $d[0], $d[1], $d[2], $d[3], $d[4], $d[5], $d[6], $d[7], $id);
+        $st->execute();
+    }
+    $st->close();
+
+    // [phone, email, home, card, pickup address, dropoff address, pickup time, dropoff time, miles, minutes, note]
+    $trips = [
+        1  => ['(415) 555-0161', 'robert.chen88@mail.test', '1450 Clay St, Apt 6, San Francisco, CA 94109', 'Visa •••• 4417 (exp 08/27)', 'SFO Terminal 2, Door 5, San Francisco, CA 94128', '535 Market St, San Francisco, CA 94105', '08:12', '08:41', 14.2, 29, 'Business trip. Expense receipt forwarded to robert.chen@corp-mail.test.'],
+        2  => ['(415) 555-0172', 'lisa.park@mail.test', '2201 Larkin St, San Francisco, CA 94109', 'Mastercard •••• 2290 (exp 11/26)', '335 Powell St, San Francisco, CA 94102', 'Pier 39, Beach St, San Francisco, CA 94133', '11:05', '11:24', 2.4, 19, 'Rider reported a phone charger left in the back seat.'],
+        3  => ['(628) 555-0103', 'ahmed.h@mail.test', '3150 18th St, Apt 210, San Francisco, CA 94110', 'Amex •••• 1009 (exp 02/28)', '2830 Mission St, San Francisco, CA 94110', '501 4th St, San Francisco, CA 94107', '19:40', '19:58', 2.9, 18, null],
+        4  => ['(510) 555-0128', 'sjohnson.cal@mail.test', '2601 Durant Ave, Unit 4B, Berkeley, CA 94704', 'Visa •••• 8832 (exp 05/27)', 'Oakland Intl Airport, 1 Airport Dr, Oakland, CA 94621', 'Sather Gate, Berkeley, CA 94720', '22:15', '22:52', 18.6, 37, 'Rider travelling alone late at night, requested a safety check-in.'],
+        5  => ['(650) 555-0144', 'dlee.stanford@mail.test', '680 Escondido Rd, Stanford, CA 94305', 'Visa •••• 5561 (exp 09/26)', 'Palo Alto Caltrain, 95 University Ave, Palo Alto, CA 94301', '450 Jane Stanford Way, Stanford, CA 94305', '07:50', '08:06', 2.1, 16, null],
+        6  => ['(408) 555-0187', 'nina.patel@mail.test', '88 E San Fernando St, Apt 1502, San Jose, CA 95113', 'Discover •••• 6011 (exp 12/27)', 'SJC Terminal B, 1701 Airport Blvd, San Jose, CA 95110', '150 S 1st St, San Jose, CA 95113', '17:30', '17:47', 3.4, 17, 'No tip. Rider reported the A/C was not working.'],
+        7  => ['(415) 555-0195', 'tom.wilson@mail.test', '3245 Pierce St, San Francisco, CA 94123', 'Visa •••• 3378 (exp 01/27)', '2055 Chestnut St, San Francisco, CA 94123', '75 Hagiwara Tea Garden Dr, San Francisco, CA 94118', '13:10', '13:32', 4.8, 22, null],
+        8  => ['(415) 555-0156', 'amy.zhang@mail.test', '1846 34th Ave, San Francisco, CA 94122', 'Mastercard •••• 7720 (exp 03/28)', '1 Ferry Building, San Francisco, CA 94111', '1846 34th Ave, San Francisco, CA 94122', '21:45', '22:14', 7.3, 29, 'Frequent rider. Same drop-off at home address every Friday night.'],
+        9  => ['(310) 555-0119', 'cmendez@mail.test', '1520 N Cahuenga Blvd, Apt 3, Los Angeles, CA 90028', 'Visa •••• 9014 (exp 06/27)', 'LAX Terminal 4, 1 World Way, Los Angeles, CA 90045', '6801 Hollywood Blvd, Los Angeles, CA 90028', '15:20', '16:05', 15.8, 45, null],
+        10 => ['(424) 555-0163', 'jen.wu@mail.test', '9200 Wilshire Blvd, Apt 701, Beverly Hills, CA 90212', 'Amex •••• 3005 (exp 10/27)', '200 Santa Monica Pier, Santa Monica, CA 90401', '9500 Wilshire Blvd, Beverly Hills, CA 90212', '18:00', '18:31', 8.2, 31, null],
+        11 => ['(213) 555-0148', 'kbrooks@mail.test', '410 S Marengo Ave, Pasadena, CA 91101', 'Mastercard •••• 1184 (exp 04/28)', '700 W 7th St, Los Angeles, CA 90017', '30 E Colorado Blvd, Pasadena, CA 91105', '20:10', '20:44', 11.5, 34, null],
+        12 => ['(512) 555-0100', 'qa-rider@fleet-internal.test', '1515 S Congress Ave, Austin, TX 78704', 'Corporate Card •••• 0007 (exp 12/29)', '3600 Presidential Blvd, Austin, TX 78719', '110 Inner Campus Dr, Austin, TX 78712', '10:00', '10:25', 10.4, 25, 'Internal QA ride. Billed to fleet cost center FLT-ATX-07.'],
+    ];
+    $sql = "UPDATE lab702_trips SET passenger_phone=?, passenger_email=?, passenger_home=?, payment_card=?, pickup_address=?, dropoff_address=?, pickup_time=?, dropoff_time=?, distance_mi=?, duration_min=?, rider_note=? WHERE id=?";
+    $st = $db->prepare($sql . " AND passenger_phone IS NULL");
+    foreach ($trips as $id => $t) {
+        $st->bind_param('ssssssssdisi', $t[0], $t[1], $t[2], $t[3], $t[4], $t[5], $t[6], $t[7], $t[8], $t[9], $t[10], $id);
+        $st->execute();
+    }
+    $st->close();
+
+    // Trips created for drivers who signed up later get generated rider details
+    $streets = ['Oak St', 'Pine St', 'Hayes St', 'Valencia St', 'Geary Blvd', 'Divisadero St', 'Folsom St', 'Irving St'];
+    $cards = ['Visa', 'Mastercard', 'Amex', 'Discover'];
+    $res = $db->query("SELECT id, passenger_name, pickup, dropoff FROM lab702_trips WHERE passenger_phone IS NULL");
+    $st = $db->prepare($sql);
+    while ($res && $row = $res->fetch_assoc()) {
+        $id = (int)$row['id'];
+        $n = str_pad((string)($id % 10000), 4, '0', STR_PAD_LEFT);
+        $home = ($id * 53 % 3800 + 100) . ' ' . $streets[$id % count($streets)] . ', San Francisco, CA 941' . str_pad((string)($id % 30 + 2), 2, '0', STR_PAD_LEFT);
+        $t = ['(555) 555-' . $n, strtolower(str_replace(' ', '.', $row['passenger_name'])) . $id . '@mail.test', $home,
+              $cards[$id % 4] . ' •••• ' . $n . ' (exp 0' . ($id % 9 + 1) . '/28)', $row['pickup'] . ', San Francisco, CA', $home,
+              '', '', (float)(3 + $id % 9), 12 + $id % 25, null];
+        $start = mktime(8 + $id % 12, $id * 7 % 60, 0);
+        $t[6] = date('H:i', $start);
+        $t[7] = date('H:i', $start + $t[9] * 60);
+        $st->bind_param('ssssssssdisi', $t[0], $t[1], $t[2], $t[3], $t[4], $t[5], $t[6], $t[7], $t[8], $t[9], $t[10], $id);
+        $st->execute();
+    }
+    $st->close();
+}
+fillDetails702($db);
 
 function esc($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
@@ -211,7 +307,10 @@ if ($currentUser && !$action && !$isLogout) {
 $tripDetail = null;
 if ($isTrip && isset($_GET['id'])) {
     $tripId = (int)$_GET['id'];
-    $st = $db->prepare('SELECT t.*, u.name AS driver_name, u.driver_uuid, u.vehicle FROM lab702_trips t JOIN lab702_users u ON t.driver_id = u.id WHERE t.id = ?');
+    $st = $db->prepare('SELECT t.*, u.name AS driver_name, u.email AS driver_email, u.driver_uuid, u.vehicle, u.city AS driver_city, u.rating AS driver_rating,
+                               u.phone AS driver_phone, u.dob AS driver_dob, u.home_address AS driver_home, u.license_number, u.license_plate,
+                               u.insurance_policy, u.ssn AS driver_ssn, u.bank_account AS driver_bank
+                        FROM lab702_trips t JOIN lab702_users u ON t.driver_id = u.id WHERE t.id = ?');
     $st->bind_param('i', $tripId);
     $st->execute();
     $res = $st->get_result();
@@ -221,18 +320,14 @@ if ($isTrip && isset($_GET['id'])) {
 
 // ── VULNERABLE: Earnings detail (no ownership check on UUID) ────────────────
 $earningsDetail = null;
-$flagRevealed = false;
 if ($isEarningsDetail && isset($_GET['driver_uuid'])) {
     $uuid = $_GET['driver_uuid'];
-    $st = $db->prepare('SELECT e.*, u.name AS driver_name, u.role FROM lab702_earnings e JOIN lab702_users u ON e.driver_id = u.id WHERE u.driver_uuid = ?');
+    $st = $db->prepare('SELECT e.*, u.name AS driver_name, u.role, u.driver_uuid FROM lab702_earnings e JOIN lab702_users u ON e.driver_id = u.id WHERE u.driver_uuid = ?');
     $st->bind_param('s', $uuid);
     $st->execute();
     $res = $st->get_result();
     $earningsDetail = $res->fetch_assoc();
     $st->close();
-    if ($earningsDetail && $earningsDetail['role'] === 'Admin') {
-        $flagRevealed = true;
-    }
 }
 
 // ── Fetch list data ───────────────────────────────────────────────────────────
@@ -315,6 +410,15 @@ tr:hover td{background:#0f0f0f}
 .route-line::after{content:'';position:absolute;right:0;top:-4px;width:0;height:0;border-left:8px solid #333;border-top:5px solid transparent;border-bottom:5px solid transparent}
 .route-label{font-size:.8rem;color:#888}
 .route-value{font-weight:600}
+.route-addr{font-size:.78rem;color:#888;margin-top:2px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:900px){.info-grid{grid-template-columns:1fr}}
+.info-card{background:#0a0a0a;border:1px solid #1a1a1a;border-radius:8px;padding:16px}
+.info-title{font-size:.75rem;color:#06C167;text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:8px}
+.info-row{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid #161616;font-size:.88rem}
+.info-row:last-child{border-bottom:none}
+.info-label{color:#888;flex-shrink:0}
+.info-value{font-weight:600;text-align:right}
 .earnings-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #1a1a1a}
 .earnings-row:last-child{border-bottom:none}
 .earnings-label{color:#888;font-size:.9rem}
@@ -330,7 +434,6 @@ tr:hover td{background:#0f0f0f}
 .auth-btn:hover{background:#04a155}
 .auth-switch{text-align:center;margin-top:16px;font-size:.85rem;color:#888}
 .error-msg{background:#dc262620;color:#ef4444;border:1px solid #dc262640;padding:10px 14px;border-radius:6px;font-size:.85rem;margin-bottom:16px}
-.flag-banner{background:#06C16715;border:1px solid #06C16740;color:#06C167;padding:16px 20px;border-radius:8px;margin-top:20px;font-weight:600}
 .stars{color:#fbbf24;letter-spacing:2px}
 @media(max-width:768px){.sidebar{display:none}.main{padding:20px}}
 </style>
@@ -364,11 +467,6 @@ tr:hover td{background:#0f0f0f}
         <button class="auth-btn" type="submit">Sign in</button>
       </form>
       <div class="auth-switch">New to Uber? <a href="index.php?action=register">Sign up to drive</a></div>
-      <div style="margin-top:24px;padding-top:16px;border-top:1px solid #222;font-size:.75rem;color:#555">
-        <strong>Demo accounts:</strong><br>
-        james.miller@driver.com / victim123<br>
-        attacker@driver.com / attacker123
-      </div>
     <?php endif; ?>
   </div>
 </div>
@@ -517,8 +615,9 @@ tr:hover td{background:#0f0f0f}
       </div>
       <div class="trip-route">
         <div>
-          <div class="route-label">PICKUP</div>
+          <div class="route-label">PICKUP<?= $tripDetail['pickup_time'] ? ' · ' . esc(date('g:i A', strtotime($tripDetail['pickup_time']))) : '' ?></div>
           <div class="route-value"><?=esc($tripDetail['pickup'])?></div>
+          <div class="route-addr"><?=esc($tripDetail['pickup_address'] ?? '')?></div>
         </div>
         <div style="flex:1;display:flex;align-items:center;gap:8px;padding:0 16px">
           <div class="route-dot"></div>
@@ -526,8 +625,9 @@ tr:hover td{background:#0f0f0f}
           <div class="route-dot" style="background:#ef4444"></div>
         </div>
         <div style="text-align:right">
-          <div class="route-label">DROPOFF</div>
+          <div class="route-label">DROPOFF<?= $tripDetail['dropoff_time'] ? ' · ' . esc(date('g:i A', strtotime($tripDetail['dropoff_time']))) : '' ?></div>
           <div class="route-value"><?=esc($tripDetail['dropoff'])?></div>
+          <div class="route-addr"><?=esc($tripDetail['dropoff_address'] ?? '')?></div>
         </div>
       </div>
       <div class="stats-grid" style="margin-top:16px">
@@ -548,20 +648,94 @@ tr:hover td{background:#0f0f0f}
           <div class="stat-value" style="font-size:1.1rem">$<?=esc(number_format($tripDetail['tip'],2))?></div>
         </div>
       </div>
-      <div style="margin-top:20px;padding:16px;background:#0a0a0a;border-radius:8px">
-        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-          <span style="color:#888">Passenger</span>
-          <span style="font-weight:600"><?=esc($tripDetail['passenger_name'])?></span>
+<?php
+      $td = $tripDetail;
+      $dash = fn($v) => ($v === null || $v === '') ? '—' : esc($v);
+      $fare = (float)$td['fare'];
+      $booking = 2.75;
+      $perMile = $td['distance_mi'] ? round(((float)$td['distance_mi']) * 1.15, 2) : 0;
+      $perMin = $td['duration_min'] ? round(((int)$td['duration_min']) * 0.30, 2) : 0;
+      $base = max(0, round($fare - $booking - $perMile - $perMin, 2));
+      $serviceFee = round($fare * 0.25, 2);
+      $payout = round($fare - $serviceFee + (float)$td['tip'], 2);
+      $infoRows = function (array $rows) {
+          foreach ($rows as [$label, $value]) {
+              echo '<div class="info-row"><span class="info-label">' . $label . '</span><span class="info-value">' . $value . '</span></div>';
+          }
+      };
+?>
+      <div class="stats-grid" style="margin-top:16px">
+        <div class="stat-card">
+          <div class="stat-label">Distance</div>
+          <div class="stat-value" style="font-size:1.1rem"><?= $td['distance_mi'] ? esc($td['distance_mi']) . ' mi' : '—' ?></div>
         </div>
-        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-          <span style="color:#888">Driver</span>
-          <span style="font-weight:600"><?=esc($tripDetail['driver_name'])?></span>
+        <div class="stat-card">
+          <div class="stat-label">Duration</div>
+          <div class="stat-value" style="font-size:1.1rem"><?= $td['duration_min'] ? (int)$td['duration_min'] . ' min' : '—' ?></div>
         </div>
-        <div style="display:flex;justify-content:space-between">
-          <span style="color:#888">Vehicle</span>
-          <span style="font-weight:600"><?=esc($tripDetail['vehicle'])?></span>
+        <div class="stat-card">
+          <div class="stat-label">Service Fee</div>
+          <div class="stat-value" style="font-size:1.1rem;color:#ef4444">-$<?=esc(number_format($serviceFee,2))?></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Driver Payout</div>
+          <div class="stat-value" style="font-size:1.1rem;color:#06C167">$<?=esc(number_format($payout,2))?></div>
         </div>
       </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-title">Rider</div>
+          <?php $infoRows([
+              ['Name', esc($td['passenger_name']) . ' <span style="color:#666">· Rider R-' . str_pad((string)((int)$td['id'] * 7 + 1000), 5, '0', STR_PAD_LEFT) . '</span>'],
+              ['Phone', $dash($td['passenger_phone'])],
+              ['Email', $dash($td['passenger_email'])],
+              ['Home Address', $dash($td['passenger_home'])],
+              ['Payment Method', $dash($td['payment_card'])],
+          ]); ?>
+        </div>
+        <div class="info-card">
+          <div class="info-title">Driver</div>
+          <?php $infoRows([
+              ['Name', esc($td['driver_name'])],
+              ['Driver UUID', '<span style="font-family:monospace">' . esc($td['driver_uuid']) . '</span>'],
+              ['Phone', $dash($td['driver_phone'])],
+              ['Email', esc($td['driver_email'])],
+              ['Date of Birth', $td['driver_dob'] ? esc(date('F j, Y', strtotime($td['driver_dob']))) : '—'],
+              ['SSN', $dash($td['driver_ssn'])],
+              ['Home Address', $dash($td['driver_home'])],
+              ["Driver's License", $dash($td['license_number'])],
+          ]); ?>
+        </div>
+        <div class="info-card">
+          <div class="info-title">Vehicle</div>
+          <?php $infoRows([
+              ['Vehicle', esc($td['vehicle'])],
+              ['License Plate', $dash($td['license_plate'])],
+              ['Insurance Policy', $dash($td['insurance_policy'])],
+              ['Operating City', $dash($td['driver_city'])],
+              ['Driver Rating', esc($td['driver_rating']) . ' ★'],
+          ]); ?>
+        </div>
+        <div class="info-card">
+          <div class="info-title">Fare Breakdown</div>
+          <?php $infoRows([
+              ['Base Fare', '$' . esc(number_format($base, 2))],
+              ['Distance', '$' . esc(number_format($perMile, 2))],
+              ['Time', '$' . esc(number_format($perMin, 2))],
+              ['Booking Fee', '$' . esc(number_format($booking, 2))],
+              ['Rider Charged', '<strong>$' . esc(number_format($fare + (float)$td['tip'], 2)) . '</strong> incl. tip'],
+              ['Payout Account', $dash($td['driver_bank'])],
+          ]); ?>
+        </div>
+      </div>
+
+      <?php if (!empty($td['rider_note'])): ?>
+      <div style="margin-top:16px;padding:12px 16px;background:#0f0f0f;border-radius:8px;border-left:3px solid #06C167">
+        <div style="font-size:.75rem;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Support Notes</div>
+        <div style="font-size:.9rem"><?=esc($td['rider_note'])?></div>
+      </div>
+      <?php endif; ?>
     </div>
     <a href="index.php?action=trips" class="btn btn-ghost">&larr; Back to trips</a>
 
@@ -605,7 +779,7 @@ tr:hover td{background:#0f0f0f}
       <div style="margin-bottom:16px;padding:12px 16px;background:#0a0a0a;border-radius:8px">
         <div style="font-size:.8rem;color:#888">DRIVER</div>
         <div style="font-weight:700;font-size:1.1rem"><?=esc($earningsDetail['driver_name'])?></div>
-        <div style="font-size:.8rem;color:#666">UUID: <?=esc($earningsDetail['role']==='Admin'?'DRV-FLAG-9999':($earningsDetail['driver_id']==$currentUser['id']?$currentUser['driver_uuid']:'[hidden]'))?></div>
+        <div style="font-size:.8rem;color:#666">UUID: <?=esc($earningsDetail['driver_uuid'])?></div>
       </div>
       <div class="earnings-row">
         <span class="earnings-label">Trip Earnings</span>
@@ -638,9 +812,6 @@ tr:hover td{background:#0f0f0f}
         <div style="font-size:.75rem;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Notes</div>
         <div style="font-size:.9rem"><?=nl2br(esc($earningsDetail['special_notes']))?></div>
       </div>
-      <?php endif; ?>
-      <?php if ($flagRevealed): ?>
-      <div class="flag-banner"><?=LAB_FLAG?></div>
       <?php endif; ?>
     </div>
     <a href="index.php?action=earnings" class="btn btn-ghost">&larr; Back to earnings</a>

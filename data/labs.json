@@ -1315,12 +1315,6 @@
       "access": "/subdomains/patient"
     },
     {
-      "title": "FriendZone - Social Media Profile IDOR",
-      "difficulty": "Medium",
-      "report": "",
-      "access": "/subdomains/social"
-    },
-    {
       "title": "SecureBank - Banking Portal Account IDOR",
       "difficulty": "Medium",
       "report": "",
@@ -1363,12 +1357,6 @@
       "access": "/subdomains/voyager"
     },
     {
-      "title": "IDOR Leads To Account Takeover Without User Interaction",
-      "difficulty": "Hard",
-      "report": "https://hackerone.com/reports/1272478",
-      "access": "/subdomains/mtnmobad"
-    },
-    {
       "title": "IDOR leads to view other user Biographical details (Possible PII LEAK)",
       "difficulty": "Hard",
       "report": "https://hackerone.com/reports/2586641",
@@ -1379,12 +1367,6 @@
       "difficulty": "Hard",
       "report": "https://hackerone.com/reports/287789",
       "access": "/subdomains/bistudio"
-    },
-    {
-      "title": "IDOR on Acronis API lead to steal private business user information",
-      "difficulty": "Hard",
-      "report": "https://hackerone.com/reports/1182465",
-      "access": "/subdomains/acronis"
     }
   ],
   "Privilege Escalation": [

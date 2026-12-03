@@ -1,14 +1,15 @@
 <?php
 // Longform CMS — account email-change IDOR leading to account takeover.
 // Ref: HackerOne #950881 (Atavist). The settings "change email" endpoint
-// (POST ?action=update_account) trusts a client-supplied `id` with no ownership
+// (POST ?view=account&save=true) trusts a client-supplied `id` with no ownership
 // check, and accepts an email already in use. An attacker rewrites a victim's
 // email to one they control, then uses forgot-password to seize the account.
 // Black-box: no hints in the UI.
 
 session_start();
 
-define('LAB_FLAG', 'flag{idor_email_change_account_takeover_atavist}');
+// Fictional credential that sits in the editor's private memo (the takeover prize)
+define('BREAK_GLASS_TOKEN', 'lfadm_live_9Xk2pQ7vR4tZ8mW1nC6s');
 
 // ── Database ────────────────────────────────────────────────────────────────
 $db_host = getenv('DB_HOST') ?: 'localhost';
@@ -59,6 +60,14 @@ $db->query("CREATE TABLE IF NOT EXISTS lab_atavist_mail (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )");
 
+// Email verification (OTP) columns. Existing accounts default to verified.
+$db->query("ALTER TABLE lab_atavist_users
+    ADD COLUMN IF NOT EXISTS email_verified TINYINT(1) NOT NULL DEFAULT 1,
+    ADD COLUMN IF NOT EXISTS otp_hash CHAR(64) NULL,
+    ADD COLUMN IF NOT EXISTS otp_expires DATETIME NULL,
+    ADD COLUMN IF NOT EXISTS otp_attempts INT NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS otp_sent_at DATETIME NULL");
+
 // ── Seed editorial team + stories ───────────────────────────────────────────
 $seeded = $db->query("SELECT id FROM lab_atavist_users WHERE email='sarah.mills@longform.studio'");
 if ($seeded && $seeded->num_rows === 0) {
@@ -72,7 +81,7 @@ if ($seeded && $seeded->num_rows === 0) {
     foreach ($rows as $r) { $st->bind_param('sssss',$r[0],$r[1],$r[2],$r[3],$r[4]); $st->execute(); }
     $st->close();
 
-    $flag = LAB_FLAG;
+    $flag = BREAK_GLASS_TOKEN;
     $confidential = "INTERNAL — Editorial Operations Memo (do not publish)\n\n"
         . "Q3 contributor payouts and the FY26 features budget are locked below. "
         . "Circulation of this draft is restricted to the masthead.\n\n"
@@ -95,11 +104,89 @@ if ($seeded && $seeded->num_rows === 0) {
     $sti->close();
 }
 
+// Older seeds put a CTF flag in the memo; swap it for the fictional token
+$fixMemo = $db->prepare("UPDATE lab_atavist_stories SET body = REGEXP_REPLACE(body, 'flag\\\\{[^}]*\\\\}', ?) WHERE body LIKE '%flag{%'");
+$tok = BREAK_GLASS_TOKEN;
+$fixMemo->bind_param('s', $tok); $fixMemo->execute(); $fixMemo->close();
+
+// ── Mailer (shared PHPMailer + config/mail.php SMTP settings) ───────────────
+foreach ([__DIR__ . '/../PHPMailer', __DIR__ . '/PHPMailer', '/opt/lampp/htdocs/subdomains/PHPMailer'] as $pmDir) {
+    if (file_exists($pmDir . '/PHPMailer.php')) {
+        require_once $pmDir . '/Exception.php';
+        require_once $pmDir . '/PHPMailer.php';
+        require_once $pmDir . '/SMTP.php';
+        break;
+    }
+}
+if (file_exists(__DIR__ . '/../../config/mail.php')) {
+    require_once __DIR__ . '/../../config/mail.php';
+}
+
+function send_longform_mail($to, $toName, $subject, $html, $text) {
+    if (!class_exists('PHPMailer\PHPMailer\PHPMailer') || !function_exists('configureKrazeMailer')) {
+        error_log('Longform mail: PHPMailer or config/mail.php not available');
+        return false;
+    }
+    $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+    try {
+        configureKrazeMailer($mail, null, 'Longform');
+        $mail->CharSet = 'UTF-8';
+        $mail->addAddress($to, $toName);
+        $mail->isHTML(true);
+        $mail->Subject = $subject;
+        $mail->Body    = $html;
+        $mail->AltBody = $text;
+        $mail->send();
+        return true;
+    } catch (\Throwable $e) {
+        error_log('Longform mail error: ' . $mail->ErrorInfo);
+        return false;
+    }
+}
+
 // ── Helpers ─────────────────────────────────────────────────────────────────
 function esc($s){ return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+
+const OTP_TTL_MIN = 10;      // code lifetime
+const OTP_MAX_TRIES = 5;     // wrong guesses before a new code is required
+const OTP_RESEND_SEC = 60;   // cooldown between sends
+
+// Generates a 6-digit code, stores only its hash, and emails it.
+function issue_signup_otp($db, array $user) {
+    $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    $hash = hash('sha256', $code);
+    $st = $db->prepare("UPDATE lab_atavist_users SET otp_hash=?, otp_expires=DATE_ADD(NOW(), INTERVAL " . OTP_TTL_MIN . " MINUTE), otp_attempts=0, otp_sent_at=NOW() WHERE id=?");
+    $st->bind_param('si', $hash, $user['id']); $st->execute(); $st->close();
+
+    $html = '<p>Hi ' . esc($user['name']) . ',</p>'
+          . '<p>Use this code to verify your email and finish creating your Longform account:</p>'
+          . '<p style="font-size:30px;font-weight:700;letter-spacing:8px;font-family:Menlo,Consolas,monospace;color:#1A1816;background:#FBFAF7;border:1px solid #EAE5DC;border-radius:10px;padding:14px 18px;display:inline-block;">' . $code . '</p>'
+          . '<p style="font-size:12px;color:#6b7280;">This code expires in ' . OTP_TTL_MIN . ' minutes. If you didn\'t sign up for Longform, you can ignore this email.</p>';
+    $text = "Hi {$user['name']},\n\nYour Longform verification code is: {$code}\n\n"
+          . "It expires in " . OTP_TTL_MIN . " minutes. If you didn't sign up for Longform, you can ignore this email.";
+    return send_longform_mail($user['email'], $user['name'], 'Your Longform verification code: ' . $code, $html, $text);
+}
+
+function load_user($db, $id) {
+    $st = $db->prepare("SELECT *, TIMESTAMPDIFF(SECOND, otp_sent_at, NOW()) AS otp_age, (otp_expires > NOW()) AS otp_live FROM lab_atavist_users WHERE id=?");
+    $st->bind_param('i', $id); $st->execute();
+    $u = $st->get_result()->fetch_assoc(); $st->close();
+    return $u;
+}
+
+// Sends the user to the verify page, issuing a fresh code unless one went out very recently.
+function start_verification($db, array $user) {
+    $_SESSION['atavist_pending'] = (int)$user['id'];
+    $u = load_user($db, $user['id']);
+    if ($u['otp_age'] === null || (int)$u['otp_age'] >= OTP_RESEND_SEC || !$u['otp_live']) {
+        issue_signup_otp($db, $u);
+    }
+    header('Location: index.php?action=verify'); exit;
+}
 function base_url(){
     $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off') ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    // The gateway sends the visitor's Host with its port in X-KP-Host; Host itself loses the port.
+    $host = $_SERVER['HTTP_X_KP_HOST'] ?? ($_SERVER['HTTP_HOST'] ?? 'localhost');
     $path = strtok($_SERVER['REQUEST_URI'] ?? '/index.php', '?');
     return $scheme.'://'.$host.$path;
 }
@@ -117,25 +204,70 @@ if ($action === 'register' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim($_POST['name'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $pass = $_POST['password'] ?? '';
-    if ($name === '' || $email === '' || strlen($pass) < 6) {
+    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($pass) < 6) {
         $error = 'Please enter your name, a valid email, and a password of at least 6 characters.';
     } else {
-        $chk = $db->prepare("SELECT id FROM lab_atavist_users WHERE email=?");
+        $chk = $db->prepare("SELECT id, email_verified FROM lab_atavist_users WHERE email=? ORDER BY id ASC");
         $chk->bind_param('s',$email); $chk->execute();
-        $exists = $chk->get_result()->num_rows > 0; $chk->close();
-        if ($exists) {
+        $existing = $chk->get_result()->fetch_all(MYSQLI_ASSOC); $chk->close();
+        $verified = array_filter($existing, fn($r) => (int)$r['email_verified'] === 1);
+        $h = password_hash($pass, PASSWORD_BCRYPT);
+        if ($verified) {
             $error = 'An account with that email already exists.';
+        } elseif ($existing) {
+            // Unfinished sign-up with this email: take the new details and send a fresh code
+            $uid = (int)$existing[0]['id'];
+            $st = $db->prepare("UPDATE lab_atavist_users SET name=?, password=? WHERE id=?");
+            $st->bind_param('ssi',$name,$h,$uid); $st->execute(); $st->close();
+            $db->query("UPDATE lab_atavist_users SET otp_sent_at=NULL WHERE id=" . $uid);
+            start_verification($db, ['id' => $uid]);
         } else {
-            $h = password_hash($pass, PASSWORD_BCRYPT);
-            $st = $db->prepare("INSERT INTO lab_atavist_users (name,email,password,role,bio) VALUES (?,?,?, 'Contributor','')");
+            $st = $db->prepare("INSERT INTO lab_atavist_users (name,email,password,role,bio,email_verified) VALUES (?,?,?, 'Contributor','', 0)");
             $st->bind_param('sss',$name,$email,$h); $st->execute();
             $uid = $db->insert_id; $st->close();
             // Starter draft so the new contributor's dashboard isn't empty
             $body = "Start writing here. Longform saves your drafts automatically.\n\nEvery great story starts with a single messy sentence.";
             $sd = $db->prepare("INSERT INTO lab_atavist_stories (user_id,title,dek,body,status,is_private,words) VALUES (?, 'Untitled draft','', ?, 'Draft', 0, 24)");
             $sd->bind_param('is',$uid,$body); $sd->execute(); $sd->close();
-            $_SESSION['atavist_uid'] = $uid;
+            start_verification($db, ['id' => $uid]);
+        }
+    }
+}
+
+// ── Verify email (6-digit code) ─────────────────────────────────────────────
+$pending = null;
+if ($action === 'verify') {
+    $pending = !empty($_SESSION['atavist_pending']) ? load_user($db, (int)$_SESSION['atavist_pending']) : null;
+    if (!$pending || (int)$pending['email_verified'] === 1) {
+        unset($_SESSION['atavist_pending']);
+        header('Location: index.php'); exit;
+    }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['resend'])) {
+        if ($pending['otp_age'] !== null && (int)$pending['otp_age'] < OTP_RESEND_SEC) {
+            $error = 'Please wait ' . (OTP_RESEND_SEC - (int)$pending['otp_age']) . ' seconds before requesting another code.';
+        } else {
+            issue_signup_otp($db, $pending);
+            $pending = load_user($db, $pending['id']);
+            $notice = 'We sent a new code to ' . esc($pending['email']) . '.';
+        }
+    } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $code = preg_replace('/\D/', '', $_POST['code'] ?? '');
+        if ((int)$pending['otp_attempts'] >= OTP_MAX_TRIES) {
+            $error = 'Too many incorrect attempts. Request a new code.';
+        } elseif (!$pending['otp_hash'] || !$pending['otp_live']) {
+            $error = 'This code has expired. Request a new code.';
+        } elseif (strlen($code) === 6 && hash_equals($pending['otp_hash'], hash('sha256', $code))) {
+            $st = $db->prepare("UPDATE lab_atavist_users SET email_verified=1, otp_hash=NULL, otp_expires=NULL, otp_attempts=0 WHERE id=?");
+            $st->bind_param('i', $pending['id']); $st->execute(); $st->close();
+            unset($_SESSION['atavist_pending']);
+            session_regenerate_id(true);
+            $_SESSION['atavist_uid'] = (int)$pending['id'];
             header('Location: index.php?view=dashboard'); exit;
+        } else {
+            $db->query("UPDATE lab_atavist_users SET otp_attempts = otp_attempts + 1 WHERE id=" . (int)$pending['id']);
+            $left = OTP_MAX_TRIES - (int)$pending['otp_attempts'] - 1;
+            $error = $left > 0 ? "That code isn't right. {$left} attempt" . ($left === 1 ? '' : 's') . ' left.'
+                               : 'Too many incorrect attempts. Request a new code.';
         }
     }
 }
@@ -153,6 +285,9 @@ if ($action === '' && $view === '' && $_SERVER['REQUEST_METHOD'] === 'POST' && i
     }
     $st->close();
     if ($matched) {
+        if ((int)$matched['email_verified'] !== 1) {
+            start_verification($db, $matched);
+        }
         $_SESSION['atavist_uid'] = $matched['id'];
         header('Location: index.php?view=dashboard'); exit;
     }
@@ -169,22 +304,17 @@ if (!empty($_SESSION['atavist_uid'])) {
 }
 
 // ── Update account — THE BUG: no ownership check on `id`, email not unique ───
-if ($action === 'update_account' && $_SERVER['REQUEST_METHOD'] === 'POST' && $me) {
+// Request shape mirrors the report: POST ?view=account&save=true with
+// MAX_FILE_SIZE, loading_style, editing_began, id, username (the email).
+if ($view === 'account' && ($_GET['save'] ?? '') === 'true' && $_SERVER['REQUEST_METHOD'] === 'POST' && $me) {
     $targetId = (int)($_POST['id'] ?? 0);
-    $name = trim($_POST['name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $bio = trim($_POST['bio'] ?? '');
+    $email = trim($_POST['username'] ?? '');
     if ($email === '') {
         $error = 'Email cannot be empty.';
     } else {
         // Updates whatever id the client sends. No check that it is the session user's.
-        if ($name !== '') {
-            $st = $db->prepare("UPDATE lab_atavist_users SET email=?, name=?, bio=? WHERE id=?");
-            $st->bind_param('sssi',$email,$name,$bio,$targetId);
-        } else {
-            $st = $db->prepare("UPDATE lab_atavist_users SET email=?, bio=? WHERE id=?");
-            $st->bind_param('ssi',$email,$bio,$targetId);
-        }
+        $st = $db->prepare("UPDATE lab_atavist_users SET email=? WHERE id=?");
+        $st->bind_param('si',$email,$targetId);
         $st->execute(); $st->close();
         // Refresh session user in case they edited themselves
         $st = $db->prepare("SELECT * FROM lab_atavist_users WHERE id=?");
@@ -214,6 +344,11 @@ if ($action === 'forgot' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                   . '<p style="font-size:12px;color:#6b7280;">If you didn\'t request this, you can ignore this email.</p>';
             $mi = $db->prepare("INSERT INTO lab_atavist_mail (recipient,subject,body) VALUES (?, 'Reset your Longform password', ?)");
             $mi->bind_param('ss',$email,$html); $mi->execute(); $mi->close();
+
+            $text = "Hi {$acct['name']},\n\nWe received a request to reset the password for your Longform account. "
+                  . "Open this link to choose a new password (it expires in 60 minutes):\n\n{$link}\n\n"
+                  . "If you didn't request this, you can ignore this email.";
+            send_longform_mail($email, $acct['name'], 'Reset your Longform password', $html, $text);
         }
         $notice = 'If an account exists for '.esc($email).', we\'ve emailed a link to reset your password.';
     }
@@ -281,6 +416,7 @@ if ($me && $action === '' && $view === '') { header('Location: index.php?view=da
 $pageTitle = 'Longform';
 if ($action==='register') $pageTitle='Join Longform';
 elseif ($action==='forgot') $pageTitle='Reset password — Longform';
+elseif ($action==='verify') $pageTitle='Verify your email — Longform';
 elseif ($action==='reset') $pageTitle='Choose a new password — Longform';
 elseif ($view==='dashboard') $pageTitle='Your desk — Longform';
 elseif ($view==='account') $pageTitle='Account settings — Longform';
@@ -344,6 +480,9 @@ a{color:#9D2235;text-decoration:none;}a:hover{text-decoration:underline;}
 .tagline{text-align:center;font-size:.82rem;color:#A8A094;margin:-14px 0 24px;}
 .row-split{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
 .forgot{font-size:.8rem;}
+.otp-inp{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:1.4rem;letter-spacing:.5em;text-align:center;}
+.link-btn{background:none;border:none;padding:0;font:inherit;color:#9D2235;cursor:pointer;}
+.link-btn:hover{text-decoration:underline;}
 
 .page-head{margin-bottom:22px;}
 .page-title{font-family:'Fraunces',Georgia,serif;font-size:1.7rem;font-weight:700;color:#1A1816;letter-spacing:-.01em;}
@@ -411,9 +550,32 @@ a{color:#9D2235;text-decoration:none;}a:hover{text-decoration:underline;}
 </head>
 <body>
 
-<?php if (!$me && in_array($action, ['', 'register', 'forgot', 'reset'], true) && $view === ''): ?>
+<?php if (!$me && in_array($action, ['', 'register', 'forgot', 'reset', 'verify'], true) && $view === ''): ?>
 
-<?php if ($action === 'reset'): ?>
+<?php if ($action === 'verify'): ?>
+<div class="wrap-narrow">
+  <div class="auth-head">
+    <div class="auth-logo">Long<b>form</b></div>
+    <div class="auth-sub">Verify your email</div>
+  </div>
+  <div class="card"><div class="card-pad">
+    <?php if ($error): ?><div class="alert alert-err"><?= esc($error) ?></div><?php endif; ?>
+    <?php if ($notice): ?><div class="alert alert-ok"><?= $notice ?></div><?php endif; ?>
+    <p style="font-size:.86rem;color:#6B6358;margin-bottom:18px;">We sent a 6-digit code to <strong><?= esc($pending['email']) ?></strong>. Enter it below to finish creating your account. The code expires in <?= OTP_TTL_MIN ?> minutes.</p>
+    <form method="POST" action="index.php?action=verify">
+      <label class="lbl">Verification code</label>
+      <input type="text" name="code" class="inp otp-inp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" placeholder="000000" required autofocus style="margin-bottom:18px;">
+      <button class="btn btn-primary">Verify email</button>
+    </form>
+    <form method="POST" action="index.php?action=verify" class="auth-foot">
+      Didn't get it? Check spam, or
+      <button type="submit" name="resend" value="1" class="link-btn">send a new code</button>
+    </form>
+  </div></div>
+  <div class="legal"><a href="index.php?action=register">&larr; Use a different email</a></div>
+</div>
+
+<?php elseif ($action === 'reset'): ?>
 <div class="wrap-narrow">
   <div class="auth-head">
     <div class="auth-logo">Long<b>form</b></div>
@@ -598,28 +760,27 @@ a{color:#9D2235;text-decoration:none;}a:hover{text-decoration:underline;}
 <div class="wrap">
   <div class="page-head">
     <div class="page-title">Account settings</div>
-    <div class="page-sub">Manage your public profile and sign-in email.</div>
+    <div class="page-sub">Manage your sign-in email.</div>
   </div>
   <?php if ($notice): ?><div class="alert alert-ok"><?= $notice ?></div><?php endif; ?>
   <?php if ($error): ?><div class="alert alert-err"><?= esc($error) ?></div><?php endif; ?>
 
   <div class="card" style="margin-bottom:20px;"><div class="card-pad">
-    <div class="sec-title">Profile &amp; sign-in</div>
-    <form method="POST" action="index.php?action=update_account">
+    <div class="sec-title">Sign-in email</div>
+    <form method="POST" action="index.php?view=account&amp;save=true">
+      <input type="hidden" name="MAX_FILE_SIZE" value="262144000">
+      <input type="hidden" name="loading_style" value="0">
+      <input type="hidden" name="editing_began" value="<?= time() ?>">
       <input type="hidden" name="id" value="<?= (int)$me['id'] ?>">
-      <input type="hidden" name="_token" value="<?= esc(substr(hash('sha256', session_id().'longform'),0,32)) ?>">
-      <label class="lbl">Display name</label>
-      <input type="text" name="name" class="inp" value="<?= esc($me['name']) ?>" style="margin-bottom:14px;">
       <label class="lbl">Email address</label>
-      <input type="email" name="email" class="inp" value="<?= esc($me['email']) ?>" style="margin-bottom:14px;">
-      <label class="lbl">Short bio</label>
-      <input type="text" name="bio" class="inp" value="<?= esc($me['bio']) ?>" placeholder="A sentence about you" style="margin-bottom:20px;">
+      <input type="email" name="username" class="inp" value="<?= esc($me['email']) ?>" style="margin-bottom:20px;">
       <button class="btn btn-primary" style="width:auto;padding:11px 22px;">Save changes</button>
     </form>
   </div></div>
 
   <div class="card"><div class="card-pad">
     <div class="sec-title">Account</div>
+    <div class="acct-row"><span class="acct-k">Display name</span><span class="acct-v"><?= esc($me['name']) ?></span></div>
     <div class="acct-row"><span class="acct-k">Contributor ID</span><span class="acct-v mono">#<?= (int)$me['id'] ?></span></div>
     <div class="acct-row"><span class="acct-k">Role</span><span class="acct-v"><?= esc($me['role']) ?></span></div>
     <div class="acct-row"><span class="acct-k">Member since</span><span class="acct-v"><?= date('F j, Y', strtotime($me['created_at'])) ?></span></div>
