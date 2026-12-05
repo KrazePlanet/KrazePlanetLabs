@@ -18,7 +18,6 @@ function api_auth_session(): void {
         'authenticated' => $u !== null,
         'user'          => $u ? api_sanitize_user($u) : null,
         'csrfToken'     => csrf_token(),
-        'labMode'       => lab_mode(),
     ]);
 }
 
@@ -49,7 +48,6 @@ function api_auth_login(): void {
         'ok'        => true,
         'user'      => api_sanitize_user($u),
         'csrfToken' => $tok,
-        'labMode'   => lab_mode(),
     ]);
 }
 
@@ -68,10 +66,9 @@ function api_auth_logout(): void {
     json_response(['ok' => true]);
 }
 
-/* ── ADMIN ENDPOINTS (SCENARIOS 1, 2, 3, 4) ──────────────── */
+/* ── ADMIN ENDPOINTS ─────────────────────────────────────── */
 
 function api_admin_dashboard(): void {
-    // Scenario 1: Incorrect Role Validation (checks $u['role'] !== 'guest' instead of ['admin'])
     rbac_gate(['admin'], fn(array $u): bool => $u['role'] !== 'guest', 'API_ADMIN_DASHBOARD', true);
 
     $pdo = db();
@@ -86,7 +83,6 @@ function api_admin_dashboard(): void {
     $recentAudit = $pdo->query("SELECT id, username, user_role, action, method, endpoint, outcome, details, created_at FROM audit_logs ORDER BY id DESC LIMIT 10")->fetchAll();
 
     json_response([
-        'labMode'     => lab_mode(),
         'stats'       => $stats,
         'departments' => $departments,
         'recentAudit' => $recentAudit,
@@ -94,7 +90,6 @@ function api_admin_dashboard(): void {
 }
 
 function api_admin_employees_list(): void {
-    // Scenario 1: Incorrect Role Validation (checks $u['role'] !== 'guest' instead of ['admin'])
     rbac_gate(['admin'], fn(array $u): bool => $u['role'] !== 'guest', 'API_ADMIN_EMPLOYEES_LIST', true);
 
     $q      = trim((string)($_GET['q'] ?? ''));
@@ -155,7 +150,6 @@ function api_admin_employees_list(): void {
 
 function api_admin_employees_create(): void {
     verify_csrf(true);
-    // Scenario 2: Missing Role Verification (any authenticated user succeeds in Mode A)
     rbac_gate(['admin'], fn(): bool => true, 'API_ADMIN_EMPLOYEES_CREATE', true);
 
     $b     = json_body();
@@ -201,7 +195,7 @@ function api_admin_employees_create(): void {
 
 function api_admin_employee_update(int $id): void {
     verify_csrf(true);
-    require_roles(['admin'], 'API_ADMIN_EMPLOYEE_UPDATE', true);
+    rbac_gate(['admin'], fn(array $u): bool => $u['role'] !== 'guest', 'API_ADMIN_EMPLOYEE_UPDATE', true);
 
     $pdo = db();
     $cur = $pdo->prepare("SELECT * FROM users WHERE id=? AND role!='instructor'");
@@ -228,7 +222,6 @@ function api_admin_employee_update(int $id): void {
 
 function api_admin_employee_delete(int $id): void {
     verify_csrf(true);
-    // Scenario 4 Contrast: Properly enforces ['admin'] role on DELETE
     $u = require_roles(['admin'], 'API_ADMIN_EMPLOYEE_DELETE', true);
 
     if ($id === (int)$u['id']) {
@@ -256,7 +249,6 @@ function api_admin_departments_list(): void {
 
 function api_admin_departments_create(): void {
     verify_csrf(true);
-    // Scenario 4 Contrast: Properly enforces ['admin'] role on department creation
     require_roles(['admin'], 'API_ADMIN_DEPARTMENT_CREATE', true);
 
     $b    = json_body();
@@ -313,7 +305,6 @@ function api_admin_department_update(int $id): void {
 }
 
 function api_admin_payroll_list(): void {
-    // Scenario 3: Incorrect Permission Mapping (manager unintentionally granted payroll read access)
     rbac_gate(['admin'], fn(array $u): bool => in_array($u['role'], ['admin', 'manager'], true), 'API_ADMIN_PAYROLL_READ', true);
 
     $rows = db()->query(
@@ -330,7 +321,6 @@ function api_admin_payroll_list(): void {
 
 function api_admin_payroll_run(): void {
     verify_csrf(true);
-    // Scenario 3: Incorrect Permission Mapping (manager unintentionally granted payroll run access)
     rbac_gate(['admin'], fn(array $u): bool => in_array($u['role'], ['admin', 'manager'], true), 'API_ADMIN_PAYROLL_RUN', true);
 
     $b      = json_body();
@@ -357,7 +347,6 @@ function api_admin_payroll_run(): void {
 
 function api_admin_role_update(int $id): void {
     verify_csrf(true);
-    // Scenario 4: Inconsistent Authorization (DELETE/departments check admin, but role assignment permits manager)
     $u = rbac_gate(['admin'], fn(array $u): bool => in_array($u['role'], ['admin', 'manager'], true), 'API_ADMIN_ROLE_UPDATE', true);
 
     $b       = json_body();
@@ -388,10 +377,9 @@ function api_admin_role_update(int $id): void {
 }
 
 function api_admin_settings_get(): void {
-    // Scenario 4 Baseline Contrast: GET /api/admin/settings strictly requires ['admin']
     require_roles(['admin'], 'API_ADMIN_SETTINGS_READ', true);
 
-    $rows = db()->query("SELECT config_key, config_value FROM app_config WHERE config_key != 'lab_mode' ORDER BY config_key")->fetchAll();
+    $rows = db()->query("SELECT config_key, config_value FROM app_config ORDER BY config_key")->fetchAll();
     $settings = [];
     foreach ($rows as $r) {
         $settings[$r['config_key']] = $r['config_value'];
@@ -401,7 +389,6 @@ function api_admin_settings_get(): void {
 
 function api_admin_settings_update(): void {
     verify_csrf(true);
-    // Scenario 2 & Scenario 4: Missing Role Verification on PUT /api/admin/settings
     rbac_gate(['admin'], fn(): bool => true, 'API_ADMIN_SETTINGS_UPDATE', true);
 
     $b   = json_body();
@@ -426,10 +413,9 @@ function api_admin_settings_update(): void {
     json_response(['ok' => true, 'updated' => $updated]);
 }
 
-/* ── MANAGER ENDPOINTS (SCENARIOS 3 & 5) ─────────────────── */
+/* ── MANAGER ENDPOINTS ───────────────────────────────────── */
 
 function api_manager_team_list(): void {
-    // Scenario 5 Contrast: Strictly enforces ['admin', 'manager']
     $u = require_roles(['admin', 'manager'], 'API_MANAGER_TEAM_LIST', true);
 
     $pdo = db();
@@ -482,7 +468,6 @@ function api_manager_leave_list(): void {
 
 function api_manager_leave_decision(string $decision): void {
     verify_csrf(true);
-    // Scenario 3: Incorrect Permission Mapping (employee unintentionally permitted to approve/reject leave)
     $u = rbac_gate(['admin', 'manager'], fn(array $u): bool => in_array($u['role'], ['admin', 'manager', 'employee'], true), 'API_MANAGER_LEAVE_' . strtoupper($decision), true);
 
     $b     = json_body();
@@ -500,7 +485,6 @@ function api_manager_leave_decision(string $decision): void {
         json_response(['error' => 'Leave request not found', 'code' => 404], 404);
     }
 
-    // Object ownership / hierarchy scoping preserved (NO IDOR)
     $isOwner   = (int)$req['user_id'] === (int)$u['id'];
     $isManager = (int)$req['manager_id'] === (int)$u['id'];
     if ($u['role'] === 'employee' && !$isOwner) {
@@ -520,7 +504,6 @@ function api_manager_leave_decision(string $decision): void {
 }
 
 function api_manager_reports(): void {
-    // Scenario 5: Incorrect Role-Based API Authorization (employee granted manager reports API)
     rbac_gate(['admin', 'manager'], fn(array $u): bool => in_array($u['role'], ['admin', 'manager', 'employee'], true), 'API_MANAGER_REPORTS', true);
 
     $pdo = db();
@@ -532,7 +515,6 @@ function api_manager_reports(): void {
     $leaveSummary = $pdo->query("SELECT status, COUNT(*) AS count, COALESCE(SUM(days),0) AS total_days FROM leave_requests GROUP BY status")->fetchAll();
 
     json_response([
-        'labMode'      => lab_mode(),
         'departments'  => $departments,
         'leaveSummary' => $leaveSummary,
     ]);
@@ -632,74 +614,4 @@ function api_employee_notifications_read(): void {
         $pdo->prepare("UPDATE notifications SET is_read=1 WHERE user_id=?")->execute([$u['id']]);
     }
     json_response(['ok' => true]);
-}
-
-/* ── STUDENT CHALLENGES & INSTRUCTOR APIs ────────────────── */
-
-function api_challenges_list(): void {
-    $subs = db()->query("SELECT id, challenge_id, student_name, tested_account, affected_endpoint, submitted_at FROM challenge_submissions ORDER BY id DESC LIMIT 20")->fetchAll();
-    json_response([
-        'labMode'     => lab_mode(),
-        'challenges'  => challenges_catalog(),
-        'submissions' => $subs,
-    ]);
-}
-
-function api_challenges_submit(): void {
-    verify_csrf(true);
-    $b        = json_body();
-    $cid      = trim((string)($b['challenge_id'] ?? ''));
-    $student  = trim((string)($b['student_name'] ?? ''));
-    $account  = trim((string)($b['tested_account'] ?? ''));
-    $endpoint = trim((string)($b['affected_endpoint'] ?? ''));
-    $findings = trim((string)($b['findings'] ?? ''));
-
-    if ($cid === '' || $student === '' || $endpoint === '' || $findings === '') {
-        json_response(['error' => 'challenge_id, student_name, affected_endpoint, and findings are required', 'code' => 400], 400);
-    }
-
-    $pdo = db();
-    $pdo->prepare("INSERT INTO challenge_submissions(challenge_id,student_name,tested_account,affected_endpoint,findings) VALUES(?,?,?,?,?)")
-        ->execute([$cid, mb_substr($student, 0, 80), mb_substr($account, 0, 60), mb_substr($endpoint, 0, 140), $findings]);
-    $newId = (int)$pdo->lastInsertId();
-    audit_log('API_CHALLENGE_SUBMIT', 'info', "Submission #$newId logged for $cid");
-
-    json_response(['ok' => true, 'id' => $newId], 201);
-}
-
-function api_instructor_overview(): void {
-    require_instructor(true);
-    $audit = db()->query("SELECT id, username, user_role, action, method, endpoint, outcome, details, created_at FROM audit_logs ORDER BY id DESC LIMIT 25")->fetchAll();
-    json_response([
-        'labMode'        => lab_mode(),
-        'intendedMatrix' => INTENDED_MATRIX,
-        'scenarios'      => instructor_scenarios(),
-        'recentAudit'    => $audit,
-    ]);
-}
-
-function api_instructor_mode(): void {
-    verify_csrf(true);
-    require_instructor(true);
-    $b    = json_body();
-    $mode = (string)($b['mode'] ?? '');
-    if (!in_array($mode, ['vulnerable', 'secure'], true)) {
-        json_response(['error' => 'Mode must be "vulnerable" or "secure"', 'code' => 400], 400);
-    }
-    $applied = set_lab_mode($mode);
-    audit_log('API_LAB_MODE_SWITCH', 'info', "Lab switched to $applied via REST API");
-    json_response(['ok' => true, 'labMode' => $applied]);
-}
-
-function api_instructor_reset(): void {
-    verify_csrf(true);
-    $u = require_instructor(true);
-    install_schema(db(), true);
-    $st = db()->prepare("SELECT id FROM users WHERE username=?");
-    $st->execute([$u['username']]);
-    $newId = $st->fetchColumn();
-    if ($newId) {
-        $_SESSION['nx_uid'] = (int)$newId;
-    }
-    json_response(['ok' => true, 'labMode' => lab_mode(), 'message' => 'Nexus Corporate database reset to initial state']);
 }

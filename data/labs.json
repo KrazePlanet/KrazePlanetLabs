@@ -153,10 +153,10 @@
   ],
   "Improper Access Control": [
     {
-      "title": "Improper Access Control Allows Unauthorized Profile Picture Takeover",
+      "title": "Broken Role-Based Access Control Lets Any Employee Reach Admin HR, Payroll, and Role Management",
       "difficulty": "Easy",
       "report": "",
-      "access": "/subdomains/pixora"
+      "access": "/subdomains/nexus"
     },
     {
       "title": "Improper Access Control Allows Patients to Access the Clinician Workspace and All Patient Records",
@@ -199,12 +199,6 @@
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/worksphere"
-    },
-    {
-      "title": "Improper Role-Based Access Control (RBAC) in Nexus Corporate Management Portal",
-      "difficulty": "Easy",
-      "report": "",
-      "access": "/subdomains/nexus"
     }
   ],
   "Cross-Site Scripting": [
@@ -1302,6 +1296,12 @@
     }
   ],
   "Insecure Direct Object Reference": [
+    {
+      "title": "IDOR Allows Changing Any User's Profile Picture",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/pixora"
+    },
     {
       "title": "SwiftCart - Insecure Order Invoice Disclosure",
       "difficulty": "Easy",

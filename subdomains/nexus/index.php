@@ -4,7 +4,6 @@ declare(strict_types=1);
 require __DIR__ . '/lib/bootstrap.php';
 require __DIR__ . '/lib/layout.php';
 require __DIR__ . '/lib/pages_portal.php';
-require __DIR__ . '/lib/pages_lab.php';
 require __DIR__ . '/lib/api.php';
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
@@ -49,8 +48,7 @@ function dispatch_ui(string $method, string $path): void {
             '/settings'       => page_settings(),
             '/profile'        => page_profile(),
             '/notifications'  => page_notifications(),
-            '/challenges'     => page_challenges(),
-            '/instructor'     => page_instructor(),
+            '/register'       => page_register(),
             default           => page_404(),
         };
         return;
@@ -59,6 +57,7 @@ function dispatch_ui(string $method, string $path): void {
     if ($method === 'POST') {
         match ($path) {
             '/login'         => action_login(),
+            '/register'      => action_register(),
             '/logout'        => action_logout(),
             '/employees'     => action_employees(),
             '/departments'   => action_departments(),
@@ -68,8 +67,6 @@ function dispatch_ui(string $method, string $path): void {
             '/settings'      => action_settings(),
             '/profile'       => action_profile(),
             '/notifications' => action_notifications(),
-            '/challenges'    => action_challenges_submit(),
-            '/instructor'    => action_instructor(),
             default          => page_404(),
         };
         return;
@@ -128,13 +125,6 @@ function dispatch_api(string $method, string $path): void {
         'POST /api/employee/leave'           => api_employee_leave_create(),
         'GET /api/employee/notifications'    => api_employee_notifications_list(),
         'POST /api/employee/notifications/read' => api_employee_notifications_read(),
-
-        'GET /api/challenges'                => api_challenges_list(),
-        'POST /api/challenges/submit'        => api_challenges_submit(),
-
-        'GET /api/instructor/overview'       => api_instructor_overview(),
-        'POST /api/instructor/mode'          => api_instructor_mode(),
-        'POST /api/instructor/reset'         => api_instructor_reset(),
 
         default => json_response(['error' => 'API endpoint not found', 'path' => $path, 'code' => 404], 404),
     };

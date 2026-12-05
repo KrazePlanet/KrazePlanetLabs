@@ -30,35 +30,26 @@ function flashes(): void {
 
 function layout_open(string $title, string $active = ''): void {
     $u = user();
-    $mode = lab_mode();
     $full = $title === '' ? 'Nexus Corporate Management Portal' : $title . ' | Nexus Corporate';
 
     $nav = [];
     if ($u) {
-        if ($u['role'] === 'instructor') {
-            $nav = [
-                'instructor' => ['shield', 'Instructor Console'],
-                'challenges' => ['flag',   'Student Challenges'],
-            ];
+        $nav[''] = ['home', 'Dashboard'];
+        if ($u['role'] === 'admin') {
+            $nav['employees']   = ['users',    'Employees'];
+            $nav['departments'] = ['building', 'Departments'];
+            $nav['payroll']     = ['dollar',   'Payroll'];
+            $nav['settings']    = ['settings', 'Admin & Roles'];
         } else {
-            $nav[''] = ['home', 'Dashboard'];
-            if ($u['role'] === 'admin') {
-                $nav['employees']   = ['users',    'Employees'];
-                $nav['departments'] = ['building', 'Departments'];
-                $nav['payroll']     = ['dollar',   'Payroll'];
-                $nav['settings']    = ['settings', 'Admin & Roles'];
-            } else {
-                $nav['departments'] = ['building', 'Departments'];
-            }
-            if (in_array($u['role'], ['admin', 'manager'], true)) {
-                $nav['team']    = ['team',  'Team Management'];
-                $nav['reports'] = ['chart', 'Reports'];
-            }
-            $nav['leave']         = ['calendar', 'Leave Requests'];
-            $nav['notifications'] = ['bell',     'Notifications'];
-            $nav['profile']       = ['user',     'My Profile'];
-            $nav['challenges']    = ['flag',     'RBAC Challenges'];
+            $nav['departments'] = ['building', 'Departments'];
         }
+        if (in_array($u['role'], ['admin', 'manager'], true)) {
+            $nav['team']    = ['team',  'Team Management'];
+            $nav['reports'] = ['chart', 'Reports'];
+        }
+        $nav['leave']         = ['calendar', 'Leave Requests'];
+        $nav['notifications'] = ['bell',     'Notifications'];
+        $nav['profile']       = ['user',     'My Profile'];
     }
     ?>
 <!doctype html>
@@ -67,22 +58,15 @@ function layout_open(string $title, string $active = ''): void {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= h($full) ?></title>
-  <link rel="stylesheet" href="<?= h(url('assets/styles.css?v=1.0.0')) ?>">
+  <link rel="stylesheet" href="<?= h(url('assets/styles.css?v=2.1.0')) ?>">
 </head>
 <body>
-<div class="nx-labbar">
-  <span>Educational Security Lab — Intentionally Vulnerable Environment for Local RBAC Training</span>
-  <span class="nx-mode-pill <?= $mode === 'secure' ? 'nx-mode-sec' : 'nx-mode-vuln' ?>">
-    <?= $mode === 'secure' ? 'Mode B: Secure Lab' : 'Mode A: Vulnerable Lab' ?>
-  </span>
-</div>
-
 <header class="nx-header">
   <div style="display:flex;align-items:center;gap:12px">
     <?php if ($u): ?>
       <button type="button" class="nx-menu-btn" data-toggle-rail="1" aria-label="Toggle Menu"><?= icon('menu', 18) ?></button>
     <?php endif; ?>
-    <a href="<?= url($u ? ($u['role'] === 'instructor' ? 'instructor' : '') : 'login') ?>" class="nx-logo">
+    <a href="<?= url($u ? '' : 'login') ?>" class="nx-logo">
       <span class="nx-logo-mark">NX</span>
       <span>Nexus Corporate<small>People &amp; Operations Portal</small></span>
     </a>
@@ -96,7 +80,7 @@ function layout_open(string $title, string $active = ''): void {
         <button type="submit" class="btn btn-o btn-sm"><?= icon('logout', 14) ?> Sign out</button>
       </form>
     <?php else: ?>
-      <a href="<?= url('challenges') ?>" class="btn btn-o btn-sm">Challenges</a>
+      <a href="<?= url('register') ?>" class="btn btn-o btn-sm">Create account</a>
       <a href="<?= url('login') ?>" class="btn btn-p btn-sm">Sign In</a>
     <?php endif; ?>
   </div>
@@ -132,7 +116,7 @@ function layout_close(): void {
 <?php if ($u): ?>
 </div>
 <?php endif; ?>
-<script src="<?= h(url('assets/app.js?v=1.0.0')) ?>"></script>
+<script src="<?= h(url('assets/app.js?v=2.0.0')) ?>"></script>
 </body>
 </html>
 <?php
@@ -159,7 +143,7 @@ function page_403(string $msg = 'You do not have permission to access this resou
   <div class="mono small" style="color:var(--nx-red);font-weight:700;margin-bottom:6px">HTTP 403 · FORBIDDEN</div>
   <h1 style="font-size:1.22rem;margin-bottom:8px">Insufficient Role Privileges</h1>
   <p class="small muted" style="margin-bottom:18px"><?= h($msg) ?></p>
-  <a href="<?= url($u && $u['role'] === 'instructor' ? 'instructor' : '') ?>" class="btn btn-p btn-sm">Return to Dashboard</a>
+  <a href="<?= url('') ?>" class="btn btn-p btn-sm">Return to Dashboard</a>
 </div>
 <?php
     layout_close();

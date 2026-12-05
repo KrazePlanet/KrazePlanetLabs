@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /api/
-Disallow: /instructor
 Disallow: /login
+Disallow: /register

@@ -1,24 +1,47 @@
 <?php
 /* ══════════════ NEXUS CORPORATE HR PORTAL PAGES ══════════════ */
 
+const NX_ROLES = [
+    'employee'   => ['Employee', 'Personal profile, leave requests, payslips, and the staff directory.'],
+    'manager'    => ['Manager', 'Everything an employee has, plus team directory, leave approvals, and reports.'],
+    'admin'      => ['Administrator', 'Full HR, payroll, department, role, and portal settings control.'],
+    'instructor' => ['Instructor', 'Read-only workforce overview and audit history for program leads.'],
+];
+
+function nx_role_picker(string $name, string $selected): string {
+    $out = '<div class="nx-roletabs" role="tablist">';
+    foreach (NX_ROLES as $key => [$label, $desc]) {
+        $on = $selected === $key ? ' checked' : '';
+        $out .= '<label class="nx-roletab">'
+            . '<input type="radio" name="' . h($name) . '" value="' . h($key) . '"' . $on . '>'
+            . '<span>' . h($label) . '</span></label>';
+    }
+    return $out . '</div>';
+}
+
 function page_login(): void {
     $u = user();
     if ($u) {
-        redirect($u['role'] === 'instructor' ? 'instructor' : '');
+        redirect('');
     }
+    $selRole = isset($_GET['as'], NX_ROLES[$_GET['as']]) ? $_GET['as'] : 'employee';
     layout_open('Sign In');
     ?>
-<div class="grid g2" style="max-width:880px;margin:20px auto;align-items:start">
-  <div class="card pad" style="padding:26px">
+<div style="max-width:560px;margin:24px auto">
+  <div class="card pad" style="padding:28px">
     <div class="mono small" style="color:var(--nx-accent);font-weight:600;margin-bottom:4px">CORPORATE SSO</div>
-    <h1 style="font-size:1.3rem;margin-bottom:4px">Sign in to Nexus Portal</h1>
-    <p class="small muted" style="margin-bottom:18px">Access employee services, team leave workflows, and corporate HR administration.</p>
+    <h1 style="font-size:1.35rem;margin-bottom:4px">Sign in to the Nexus Portal</h1>
+    <p class="small muted" style="margin-bottom:20px">Access employee services, team leave workflows, and corporate HR administration.</p>
 
     <form method="POST" action="<?= url('login') ?>">
       <?= csrf_field() ?>
       <div class="form-row">
-        <label class="l" for="nx-username">Username</label>
-        <input id="nx-username" class="in" name="username" required autofocus autocomplete="username" placeholder="e.g. employee1">
+        <label class="l">Sign in as</label>
+        <?= nx_role_picker('role_hint', $selRole) ?>
+      </div>
+      <div class="form-row">
+        <label class="l" for="nx-username">Username or work email</label>
+        <input id="nx-username" class="in" name="username" required autofocus autocomplete="username" placeholder="e.g. jtaylor">
       </div>
       <div class="form-row">
         <label class="l" for="nx-password">Password</label>
@@ -27,31 +50,8 @@ function page_login(): void {
       <button class="btn btn-p btn-block" style="padding:10px">Sign In</button>
     </form>
 
-    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--nx-border);display:flex;justify-content:space-between;align-items:center" class="small">
-      <span class="muted">Exploring lab exercises?</span>
-      <a href="<?= url('challenges') ?>" style="font-weight:600">Open Student Challenges →</a>
-    </div>
-  </div>
-
-  <div class="card pad" style="padding:22px">
-    <h2 style="font-size:0.96rem;margin-bottom:4px">Lab Test Accounts</h2>
-    <p class="small muted" style="margin-bottom:14px">Use these fictional accounts to compare role permissions across the portal and in Burp Suite.</p>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <?php foreach ([
-          ['Employee 1', 'employee1',  'EmployeeLab@123',   'Standard staff role'],
-          ['Employee 2', 'employee2',  'EmployeeLab@123',   'Standard staff role'],
-          ['Manager',    'manager',    'ManagerLab@123',    'Engineering team lead'],
-          ['Admin',      'admin',      'AdminLab@123',      'Corporate HR administrator'],
-          ['Instructor', 'instructor', 'InstructorLab@123', 'Solution & mode console'],
-      ] as [$lbl, $un, $pw, $desc]): ?>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border:1px solid var(--nx-border);border-radius:var(--nx-radius-sm);background:var(--nx-surface-2)">
-        <div>
-          <div style="font-size:0.82rem;font-weight:600"><?= h($lbl) ?> <span class="mono muted" style="font-weight:400">(<?= h($un) ?>)</span></div>
-          <div class="small muted" style="font-size:0.74rem"><?= h($desc) ?> · <span class="mono"><?= h($pw) ?></span></div>
-        </div>
-        <button type="button" class="btn btn-o btn-sm" data-fill-login="1" data-user="<?= h($un) ?>" data-pass="<?= h($pw) ?>">Fill</button>
-      </div>
-      <?php endforeach; ?>
+    <div style="margin-top:18px;padding-top:15px;border-top:1px solid var(--nx-border);text-align:center" class="small muted">
+      New to Nexus? <a href="<?= url('register') ?>" style="font-weight:600">Create your account →</a>
     </div>
   </div>
 </div>
@@ -63,8 +63,8 @@ function action_login(): void {
     verify_csrf();
     $un = trim($_POST['username'] ?? '');
     $pw = (string)($_POST['password'] ?? '');
-    $st = db()->prepare("SELECT * FROM users WHERE username=?");
-    $st->execute([$un]);
+    $st = db()->prepare("SELECT * FROM users WHERE username=? OR email=?");
+    $st->execute([$un, $un]);
     $u = $st->fetch();
 
     if (!$u || $u['status'] !== 'active' || !password_verify($pw, $u['password_hash'])) {
@@ -76,7 +76,93 @@ function action_login(): void {
     session_regenerate_id(true);
     $_SESSION['nx_uid'] = (int)$u['id'];
     audit_log('LOGIN_SUCCESS', 'allowed', "Authenticated as {$u['username']} ({$u['role']})");
-    redirect($u['role'] === 'instructor' ? 'instructor' : '');
+    redirect('');
+}
+
+function page_register(): void {
+    if (user()) redirect('');
+    $selRole = isset($_POST['role'], NX_ROLES[$_POST['role']]) ? $_POST['role'] : 'employee';
+    layout_open('Create Account');
+    $depts = db()->query("SELECT id, name FROM departments ORDER BY name")->fetchAll();
+    ?>
+<div style="max-width:620px;margin:24px auto">
+  <div class="card pad" style="padding:28px">
+    <div class="mono small" style="color:var(--nx-accent);font-weight:600;margin-bottom:4px">NEW ACCOUNT</div>
+    <h1 style="font-size:1.35rem;margin-bottom:4px">Create your Nexus account</h1>
+    <p class="small muted" style="margin-bottom:20px">Register to access the corporate portal. Choose the account type that matches your role.</p>
+
+    <form method="POST" action="<?= url('register') ?>">
+      <?= csrf_field() ?>
+      <div class="form-row">
+        <label class="l">Account type</label>
+        <?= nx_role_picker('role', $selRole) ?>
+      </div>
+      <div class="grid g2" style="gap:12px">
+        <div class="form-row"><label class="l">Full name</label><input class="in" name="name" required value="<?= h($_POST['name'] ?? '') ?>"></div>
+        <div class="form-row"><label class="l">Username</label><input class="in" name="username" required value="<?= h($_POST['username'] ?? '') ?>" placeholder="e.g. jtaylor"></div>
+      </div>
+      <div class="form-row"><label class="l">Work email</label><input class="in" type="email" name="email" required value="<?= h($_POST['email'] ?? '') ?>"></div>
+      <div class="grid g2" style="gap:12px">
+        <div class="form-row"><label class="l">Department</label><select class="in" name="department_id"><?php foreach ($depts as $d): ?><option value="<?= (int)$d['id'] ?>"><?= h($d['name']) ?></option><?php endforeach; ?></select></div>
+        <div class="form-row"><label class="l">Job title</label><input class="in" name="job_title" value="<?= h($_POST['job_title'] ?? '') ?>" placeholder="e.g. Software Engineer"></div>
+      </div>
+      <div class="grid g2" style="gap:12px">
+        <div class="form-row"><label class="l">Password</label><input class="in" type="password" name="password" required minlength="8"></div>
+        <div class="form-row"><label class="l">Confirm password</label><input class="in" type="password" name="password2" required minlength="8"></div>
+      </div>
+      <button class="btn btn-p btn-block" style="padding:10px">Create Account</button>
+    </form>
+
+    <div style="margin-top:18px;padding-top:15px;border-top:1px solid var(--nx-border);text-align:center" class="small muted">
+      Already registered? <a href="<?= url('login') ?>" style="font-weight:600">Sign in →</a>
+    </div>
+  </div>
+</div>
+<?php
+    layout_close();
+}
+
+function action_register(): void {
+    verify_csrf();
+    $role  = isset($_POST['role'], NX_ROLES[$_POST['role']]) ? $_POST['role'] : 'employee';
+    $name  = trim($_POST['name'] ?? '');
+    $un    = strtolower(trim($_POST['username'] ?? ''));
+    $email = strtolower(trim($_POST['email'] ?? ''));
+    $pw    = (string)($_POST['password'] ?? '');
+    $pw2   = (string)($_POST['password2'] ?? '');
+    $dept  = (int)($_POST['department_id'] ?? 0) ?: null;
+    $title = mb_substr(trim($_POST['job_title'] ?? ''), 0, 100) ?: 'Associate';
+
+    if ($name === '' || $un === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        flash('error', 'Please enter a valid name, username, and work email.');
+        redirect('register');
+    }
+    if (strlen($pw) < 8 || $pw !== $pw2) {
+        flash('error', 'Passwords must match and be at least 8 characters.');
+        redirect('register');
+    }
+
+    $exists = db()->prepare("SELECT 1 FROM users WHERE username=? OR email=?");
+    $exists->execute([$un, $email]);
+    if ($exists->fetchColumn()) {
+        flash('error', 'That username or email is already registered.');
+        redirect('register');
+    }
+
+    $code = 'NX-' . mt_rand(1100, 9999);
+    $salaryByRole = ['admin' => 170000, 'manager' => 150000, 'instructor' => 0, 'employee' => 95000];
+    db()->prepare("INSERT INTO users(employee_code,username,name,email,password_hash,role,department_id,job_title,salary) VALUES(?,?,?,?,?,?,?,?,?)")
+        ->execute([$code, $un, $name, $email, password_hash($pw, PASSWORD_DEFAULT), $role, $dept, $title, $salaryByRole[$role]]);
+    $newId = (int)db()->lastInsertId();
+
+    db()->prepare("INSERT INTO notifications(user_id,category,title,message,is_read) VALUES(?,?,?,?,0)")
+        ->execute([$newId, 'system', 'Welcome to Nexus', "Your account ($code) is active. Complete your profile to get started."]);
+    audit_log('ACCOUNT_REGISTERED', 'allowed', "New $role account $un created");
+
+    session_regenerate_id(true);
+    $_SESSION['nx_uid'] = $newId;
+    flash('success', "Welcome, $name. Your account has been created.");
+    redirect('');
 }
 
 function action_logout(): void {
@@ -90,7 +176,6 @@ function action_logout(): void {
 
 function page_dashboard(): void {
     $u = require_login();
-    if ($u['role'] === 'instructor') redirect('instructor');
     $pdo = db();
     $uid = (int)$u['id'];
 
@@ -102,10 +187,12 @@ function page_dashboard(): void {
     $stNotifs->execute([$uid]);
     $notifs = $stNotifs->fetchAll();
 
+    $announcements = $pdo->query("SELECT title, body, author, created_at FROM announcements ORDER BY pinned DESC, id DESC LIMIT 4")->fetchAll();
+
     $adminMetrics = null;
     if ($u['role'] === 'admin') {
         $adminMetrics = [
-            'employees'   => (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role != 'instructor'")->fetchColumn(),
+            'employees'   => (int)$pdo->query("SELECT COUNT(*) FROM users")->fetchColumn(),
             'departments' => (int)$pdo->query("SELECT COUNT(*) FROM departments")->fetchColumn(),
             'pending'     => (int)$pdo->query("SELECT COUNT(*) FROM leave_requests WHERE status='pending'")->fetchColumn(),
             'payroll'     => (float)$pdo->query("SELECT COALESCE(SUM(net_pay),0) FROM payroll_records")->fetchColumn(),
@@ -121,7 +208,7 @@ function page_dashboard(): void {
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <a href="<?= url('leave') ?>" class="btn btn-o btn-sm">Submit Leave</a>
-        <a href="<?= url('challenges') ?>" class="btn btn-p btn-sm">RBAC Challenges</a>
+        <a href="<?= url('profile') ?>" class="btn btn-p btn-sm">My Profile</a>
       </div>
     </div>
 
@@ -169,13 +256,25 @@ function page_dashboard(): void {
         <?php endforeach; endif; ?>
       </div>
     </div>
+
+    <?php if ($announcements): ?>
+    <div class="card" style="margin-top:18px">
+      <div class="card-hdr"><h2>Company Announcements</h2><span class="small muted">People &amp; Operations</span></div>
+      <?php foreach ($announcements as $i => $a): ?>
+      <div style="padding:14px 18px;<?= $i > 0 ? 'border-top:1px solid var(--nx-border);' : '' ?>">
+        <div style="font-weight:600;font-size:0.9rem"><?= h($a['title']) ?></div>
+        <div class="small muted" style="margin:3px 0 6px"><?= h($a['body']) ?></div>
+        <div class="small muted" style="font-size:0.74rem"><?= h($a['author']) ?> · <?= h(date('M j, Y', strtotime($a['created_at']))) ?></div>
+      </div>
+      <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
 <?php
     layout_close();
 }
 
 function page_employees(): void {
-    // Scenario 1: Incorrect Role Validation (checks role !== 'guest' in Mode A)
-    $u = rbac_gate(['admin'], fn($usr) => $usr['role'] !== 'guest', 'SCENARIO_1_EMPLOYEES_PAGE');
+    $u = rbac_gate(['admin'], fn($usr) => $usr['role'] !== 'guest', 'EMPLOYEES_PAGE');
 
     $search = trim($_GET['search'] ?? '');
     $role   = trim($_GET['role'] ?? '');
@@ -305,8 +404,7 @@ function action_employees(): void {
     verify_csrf();
     $act = $_POST['action'] ?? '';
     if ($act === 'create') {
-        // Scenario 2: Missing Role Verification in Mode A
-        rbac_gate(['admin'], fn() => true, 'SCENARIO_2_CREATE_EMPLOYEE');
+        rbac_gate(['admin'], fn() => true, 'CREATE_EMPLOYEE');
         $un    = strtolower(trim($_POST['username'] ?? ''));
         $name  = trim($_POST['name'] ?? '');
         $email = strtolower(trim($_POST['email'] ?? ''));
@@ -332,7 +430,6 @@ function action_employees(): void {
         audit_log('EMPLOYEE_CREATED', 'allowed', "Created $un ($role)");
         flash('success', "Employee $name ($code) created.");
     } elseif ($act === 'deactivate') {
-        // Scenario 4: Consistent strict Admin enforcement on deactivation
         $admin = require_roles(['admin'], 'ADMIN_EMPLOYEE_DELETE');
         $eid = (int)($_POST['emp_id'] ?? 0);
         if ($eid > 0 && $eid !== (int)$admin['id']) {
@@ -573,8 +670,7 @@ function action_leave(): void {
             ->execute([(int)$u['id'], $type, $start, $end, $days, mb_substr($why, 0, 300)]);
         flash('success', 'Leave request submitted.');
     } elseif (in_array($act, ['approve', 'reject'], true)) {
-        // Scenario 3: Incorrect Permission Mapping (Employee granted Manager leave approval in Mode A)
-        $u = rbac_gate(['admin', 'manager'], fn($usr) => in_array($usr['role'], ['admin', 'manager', 'employee'], true), 'SCENARIO_3_LEAVE_DECISION');
+        $u = rbac_gate(['admin', 'manager'], fn($usr) => in_array($usr['role'], ['admin', 'manager', 'employee'], true), 'LEAVE_DECISION');
         $lid = (int)($_POST['leave_id'] ?? 0);
         $st = db()->prepare("SELECT lr.*, u.manager_id FROM leave_requests lr JOIN users u ON u.id=lr.user_id WHERE lr.id=?");
         $st->execute([$lid]);
@@ -599,8 +695,7 @@ function action_leave(): void {
 }
 
 function page_payroll(): void {
-    // Scenario 3: Incorrect Permission Mapping (Manager granted Admin-only Payroll in Mode A)
-    rbac_gate(['admin'], fn($usr) => in_array($usr['role'], ['admin', 'manager'], true), 'SCENARIO_3_PAYROLL');
+    rbac_gate(['admin'], fn($usr) => in_array($usr['role'], ['admin', 'manager'], true), 'PAYROLL_VIEW');
     $rows = db()->query(
         "SELECT pr.*, u.employee_code, u.name AS employee_name, d.name AS department_name
          FROM payroll_records pr
@@ -642,7 +737,7 @@ function page_payroll(): void {
 }
 
 function action_payroll(): void {
-    rbac_gate(['admin'], fn($usr) => in_array($usr['role'], ['admin', 'manager'], true), 'SCENARIO_3_PAYROLL_RUN');
+    rbac_gate(['admin'], fn($usr) => in_array($usr['role'], ['admin', 'manager'], true), 'PAYROLL_RUN');
     verify_csrf();
     $period = mb_substr(trim($_POST['pay_period'] ?? 'December 2026'), 0, 40);
     $pdo = db();
@@ -659,8 +754,7 @@ function action_payroll(): void {
 }
 
 function page_reports(): void {
-    // Scenario 5: Incorrect Role-Based API/Feature Authorization (Employee allowed in Mode A)
-    rbac_gate(['admin', 'manager'], fn($usr) => in_array($usr['role'], ['admin', 'manager', 'employee'], true), 'SCENARIO_5_REPORTS');
+    rbac_gate(['admin', 'manager'], fn($usr) => in_array($usr['role'], ['admin', 'manager', 'employee'], true), 'REPORTS_VIEW');
     $deptStats = db()->query(
         "SELECT d.code, d.name, d.budget, COUNT(u.id) AS headcount, COALESCE(SUM(u.salary),0) AS total_comp, COALESCE(ROUND(AVG(u.salary)),0) AS avg_sal
          FROM departments d
@@ -709,10 +803,9 @@ function page_reports(): void {
 }
 
 function page_settings(): void {
-    // Scenario 4: GET settings strictly enforces Admin
     require_roles(['admin'], 'ADMIN_SETTINGS_READ');
-    $rows = db()->query("SELECT config_key, config_value FROM app_config WHERE config_key != 'lab_mode'")->fetchAll(PDO::FETCH_KEY_PAIR);
-    $users = db()->query("SELECT id, username, name, role FROM users WHERE role != 'instructor' ORDER BY id")->fetchAll();
+    $rows = db()->query("SELECT config_key, config_value FROM app_config")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $users = db()->query("SELECT id, username, name, role FROM users ORDER BY id")->fetchAll();
     $logs = db()->query("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 25")->fetchAll();
 
     layout_open('Admin & Roles', 'settings');
@@ -788,8 +881,7 @@ function action_settings(): void {
     verify_csrf();
     $act = $_POST['action'] ?? '';
     if ($act === 'settings') {
-        // Scenario 2: Missing Role Check on settings mutation in Mode A
-        rbac_gate(['admin'], fn() => true, 'SCENARIO_2_UPDATE_SETTINGS');
+        rbac_gate(['admin'], fn() => true, 'UPDATE_SETTINGS');
         $upd = db()->prepare("INSERT INTO app_config(config_key, config_value) VALUES(?, ?) ON DUPLICATE KEY UPDATE config_value=VALUES(config_value)");
         foreach (['company_name', 'fiscal_year', 'work_week', 'max_auto_leave_days'] as $k) {
             if (isset($_POST[$k])) {
@@ -798,8 +890,7 @@ function action_settings(): void {
         }
         flash('success', 'Application settings updated.');
     } elseif ($act === 'role') {
-        // Scenario 4: Inconsistent Authorization (Manager permitted on role assignment in Mode A)
-        $u = rbac_gate(['admin'], fn($usr) => in_array($usr['role'], ['admin', 'manager'], true), 'SCENARIO_4_ROLE_ASSIGN');
+        $u = rbac_gate(['admin'], fn($usr) => in_array($usr['role'], ['admin', 'manager'], true), 'ROLE_ASSIGN');
         $uid  = (int)($_POST['uid'] ?? 0);
         $role = in_array($_POST['role'] ?? '', ['admin', 'manager', 'employee'], true) ? $_POST['role'] : '';
         if ($uid > 0 && $role !== '' && !($uid === (int)$u['id'] && $role !== 'admin')) {
@@ -825,6 +916,20 @@ function page_profile(): void {
         <div><div class="small muted">Role</div><strong style="text-transform:uppercase"><?= h($u['role']) ?></strong></div>
         <div><div class="small muted">Department</div><strong><?= h($u['department_name'] ?: 'Corporate') ?></strong></div>
         <div><div class="small muted">Reporting Manager</div><strong><?= h($mgrName) ?></strong></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-hdr"><h2>Access Level</h2><span class="small muted">What each account type can do</span></div>
+      <div class="pad">
+        <div class="nx-access-list">
+          <?php foreach (NX_ROLES as $key => [$label, $desc]): ?>
+          <div class="nx-access-row <?= $u['role'] === $key ? 'on' : '' ?>">
+            <div class="nx-access-name"><?= h($label) ?><?php if ($u['role'] === $key): ?> <span class="tag t-indigo" style="margin-left:4px">Your account</span><?php endif; ?></div>
+            <div class="nx-access-desc"><?= h($desc) ?></div>
+          </div>
+          <?php endforeach; ?>
+        </div>
       </div>
     </div>
 
