@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- KPMOB mascot: low-poly chameleon on a branch (mobile apps that adapt and hide) -->
+  <defs>
+    <linearGradient id="tail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="0.5" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <path d="M24,152 C70,146 130,150 178,144" fill="none" stroke="#7c3aed" stroke-width="7" stroke-linecap="round"/>
+  <polyline points="134,116 142,136 150,147" fill="none" stroke="#0d9488" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M148,104 C176,112 180,146 158,152 C144,156 136,144 142,136 C147,130 156,134 153,141" fill="none" stroke="url(#tail)" stroke-width="11" stroke-linecap="round"/>
+  <polygon points="80,70 104,58 108,86" fill="#a3e635"/>
+  <polygon points="104,58 132,62 108,86" fill="#bef264"/>
+  <polygon points="132,62 150,78 132,90" fill="#84cc16"/>
+  <polygon points="132,62 132,90 108,86" fill="#65a30d"/>
+  <polygon points="150,78 154,100 132,90" fill="#34d399"/>
+  <polygon points="154,100 140,118 132,90" fill="#10b981"/>
+  <polygon points="140,118 110,124 132,90" fill="#059669"/>
+  <polygon points="110,124 108,86 132,90" fill="#14b8a6"/>
+  <polygon points="110,124 84,118 108,86" fill="#0d9488"/>
+  <polygon points="84,118 80,70 108,86" fill="#16a34a"/>
+  <polygon points="92,64 96,55 101,61" fill="#ec4899"/>
+  <polygon points="108,58 113,50 118,59" fill="#ec4899"/>
+  <polygon points="123,60 129,53 131,63" fill="#f472b6"/>
+  <polyline points="96,118 90,138 82,149" fill="none" stroke="#16a34a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="44,84 62,68 64,92" fill="#4ade80"/>
+  <polygon points="62,68 80,70 64,92" fill="#22c55e"/>
+  <polygon points="80,70 84,96 64,92" fill="#16a34a"/>
+  <polygon points="84,96 70,114 64,92" fill="#15803d"/>
+  <polygon points="70,114 46,114 64,92" fill="#0d9488"/>
+  <polygon points="46,114 34,104 64,92" fill="#2dd4bf"/>
+  <polygon points="34,104 44,84 64,92" fill="#5eead4"/>
+  <polygon points="62,68 74,52 82,70" fill="#ec4899"/>
+  <polygon points="62,68 70,58 72,68" fill="#f472b6"/>
+  <path d="M36,104 Q52,110 68,105" fill="none" stroke="#064e3b" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="60" cy="90" r="12" fill="#22d3ee" stroke="#0e7490" stroke-width="2"/>
+  <circle cx="60" cy="90" r="8" fill="none" stroke="#67e8f9" stroke-width="1.5"/>
+  <circle cx="58" cy="90" r="4.5" fill="#0f172a"/>
+  <circle cx="56.5" cy="88" r="1.6" fill="#ffffff"/>
+</svg>

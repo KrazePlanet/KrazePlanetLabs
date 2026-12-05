@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- KPEHM mascot: low-poly wolf head (the all-round hunter) -->
+  <defs>
+    <g id="half">
+      <polygon points="46,22 34,72 66,58" fill="#b91c1c"/>
+      <polygon points="46,36 41,64 59,57" fill="#f87171"/>
+      <polygon points="100,48 66,58 78,90 100,92" fill="#ef4444"/>
+      <polygon points="66,58 34,72 30,110" fill="#dc2626"/>
+      <polygon points="66,58 30,110 78,90" fill="#b91c1c"/>
+      <polygon points="30,110 18,134 54,124" fill="#991b1b"/>
+      <polygon points="30,110 54,124 80,128 78,90" fill="#f1f5f9"/>
+      <polygon points="54,124 80,128 70,148" fill="#cbd5e1"/>
+      <polygon points="100,92 78,90 80,128 100,124" fill="#f8fafc"/>
+      <polygon points="80,128 86,150 100,156 100,124" fill="#e2e8f0"/>
+      <polygon points="70,148 86,150 100,156 100,172" fill="#7f1d1d"/>
+      <polygon points="100,124 90,124 94,134 100,136" fill="#111827"/>
+      <polygon points="68,82 86,78 82,90" fill="#fbbf24"/>
+      <polygon points="76,81 81,80 80,87" fill="#111827"/>
+    </g>
+  </defs>
+  <use href="#half"/>
+  <use href="#half" transform="translate(200 0) scale(-1 1)"/>
+</svg>

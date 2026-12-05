@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- KPAPI mascot: low-poly octopus (many arms, like many endpoints) -->
+  <defs>
+    <linearGradient id="tent" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f97316"/>
+      <stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+    <g id="half">
+      <g fill="none" stroke="url(#tent)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M72,100 C50,116 38,138 50,156 C58,168 74,162 68,150" stroke-width="11"/>
+        <path d="M84,108 C74,130 68,154 80,170 C88,180 100,174 94,164" stroke-width="10"/>
+        <path d="M95,112 C93,132 90,150 97,168" stroke-width="8"/>
+      </g>
+      <circle cx="47" cy="142" r="2.2" fill="#fde68a" opacity="0.85"/>
+      <circle cx="54" cy="127" r="2.2" fill="#fde68a" opacity="0.85"/>
+      <circle cx="75" cy="146" r="2" fill="#fde68a" opacity="0.85"/>
+      <polygon points="100,28 72,36 100,72" fill="#fb923c"/>
+      <polygon points="72,36 56,60 100,72" fill="#f97316"/>
+      <polygon points="56,60 54,88 100,72" fill="#ea580c"/>
+      <polygon points="54,88 66,108 100,72" fill="#db2777"/>
+      <polygon points="66,108 100,116 100,72" fill="#be185d"/>
+      <polygon points="100,28 80,34 90,50" fill="#fdba74"/>
+      <ellipse cx="84" cy="82" rx="10" ry="9" fill="#fff7ed"/>
+      <rect x="78" y="80" width="12" height="4.5" rx="2.2" fill="#1e1b4b"/>
+      <circle cx="81" cy="78" r="1.6" fill="#ffffff"/>
+    </g>
+  </defs>
+  <use href="#half"/>
+  <use href="#half" transform="translate(200 0) scale(-1 1)"/>
+</svg>

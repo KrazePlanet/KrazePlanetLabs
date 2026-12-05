@@ -3,7 +3,12 @@
 // Numbers come from data/labs.json, so they never go out of date.
 require_once __DIR__ . '/../config/sso.php';
 require_once __DIR__ . '/../config/labs.php';
+require_once __DIR__ . '/../config/interview.php';
 startKrazeSession();
+
+// Interview Prep: roles, and how many have questions yet.
+$ivRoles = count(krazeIvTracks());
+$ivLive = count(array_filter(array_keys(krazeIvTracks()), fn($s) => krazeIvPaperSize($s) > 0));
 
 $catalog = krazeLabCatalog();
 $labCount = count($catalog['byId']);
@@ -85,6 +90,9 @@ $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
     .ab-point span.c-easy::before { background: #34d399; } .ab-point span.c-medium::before { background: #fbbf24; }
     .ab-point span.c-hard::before { background: #f87171; } .ab-point span.c-secure::before { background: #7dd3fc; }
 
+    .ab-point span.c-plain::before { background: #a78bfa; }
+    .ab-lead { font-size: 0.95rem; line-height: 1.6; color: var(--muted); max-width: 680px; margin: -0.25rem 0 1rem; }
+
     /* Domains */
     .ab-domains { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
     .ab-domains h2 { margin-bottom: 6px; }
@@ -154,6 +162,23 @@ $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
       <div class="ab-point"><span class="c-hard">Hard</span><b>100<small>pts</small></b></div>
       <div class="ab-point"><span class="c-secure">Secure</span><b>150<small>pts</small></b></div>
     </div>
+  </section>
+
+  <section class="ab-section" id="interview-prep">
+    <h2>Interview Prep</h2>
+    <p class="ab-lead">Preparing for a security job interview? Pick the role you're applying for and take a timed quiz on the questions interviewers ask for that role. See your score, the right answers and where you need to improve.</p>
+    <div class="ab-points ab-iv-facts">
+      <div class="ab-point"><span class="c-plain">Roles</span><b><?= $ivRoles ?><small><?= $ivLive ?> live</small></b></div>
+      <div class="ab-point"><span class="c-plain">Time per quiz</span><b><?= KP_IV_DURATION / 60 ?><small>min</small></b></div>
+      <div class="ab-point"><span class="c-plain">Pass mark</span><b><?= KP_IV_PASS_PCT ?>%</b></div>
+      <div class="ab-point"><span class="c-plain">Per correct answer</span><b><?= KP_IV_POINTS ?><small>pts</small></b></div>
+    </div>
+    <ol class="ab-steps mt-3">
+      <li><h3>Pick a role</h3><p>Choose the job you're interviewing for on <a href="/navbar/interview.php">Interview Prep</a>.</p></li>
+      <li><h3>Beat the clock</h3><p><?= KP_IV_DURATION / 60 ?> minutes on the clock. Answers save as you go.</p></li>
+      <li><h3>Earn points</h3><p><strong><?= KP_IV_POINTS ?> points</strong> per correct answer on the <a href="/navbar/scoreboard.php">scoreboard</a>. Your latest attempt counts.</p></li>
+      <li><h3>Earn the badge</h3><p>Score <strong><?= KP_IV_PASS_PCT ?>%</strong> to pass. Otherwise retry after <?= KP_IV_RETRY_DAYS ?> days.</p></li>
+    </ol>
   </section>
 
   <section class="ab-section">
