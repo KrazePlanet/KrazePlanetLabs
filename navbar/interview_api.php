@@ -10,10 +10,9 @@ $isJson = $action === 'save';
 $track = krazeIvTrack($_POST['track'] ?? '');
 
 function ivBack($track, $query = '') {
-    $q = $track ? ['track' => $track['slug']] : [];
     parse_str(ltrim($query, '?'), $extra);
-    $q += $extra;
-    header('Location: /navbar/interview.php' . ($q ? '?' . http_build_query($q) : ''));
+    if ($track) header('Location: ' . krazeIvTrackUrl($track, $extra));
+    else header('Location: /navbar/interview.php' . ($extra ? '?' . http_build_query($extra) : ''));
     exit;
 }
 
@@ -31,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$track) {
 $slug = $track['slug'];
 if (!krazeLoggedIn()) {
     if ($isJson) ivJson(['success' => false, 'requireLogin' => true], 401);
-    header('Location: ' . krazeLoginUrl('/navbar/interview.php?track=' . rawurlencode($slug)));
+    header('Location: ' . krazeLoginUrl(krazeIvTrackUrl($track)));
     exit;
 }
 if (!krazeIvCsrfOk($_POST['csrf'] ?? '')) {

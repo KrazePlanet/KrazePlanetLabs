@@ -1,9 +1,9 @@
 <?php
 // interview.php - Interview Prep. Without ?track: pick a job role; a role's
-// Start quiz button starts the quiz straight away. With ?track=<slug>: the
+// Start quiz button starts the quiz straight away. With ?track=<course code>: the
 // timed MCQ test (one question at a time with a question palette), or the
 // last result, shown the same way.
-// The central login server keeps the clock and the 7-day retry rule; grading
+// The central login server keeps the clock and the retry wait (KP_IV_RETRY_DAYS); grading
 // happens on this server (config/interview.php).
 require_once __DIR__ . '/../config/interview.php';
 startKrazeSession();
@@ -15,7 +15,11 @@ $csrf = $loggedIn ? krazeIvCsrf() : '';
 $err = $_GET['err'] ?? '';
 $track = krazeIvTrack($_GET['track'] ?? '');
 $slug = $track['slug'] ?? '';
-$trackUrl = fn($s) => '/navbar/interview.php?track=' . rawurlencode($s);
+$trackUrl = fn($s) => krazeIvTrackUrl(krazeIvTrack($s));
+// Old links used the slug (?track=web-pentester): send them to the course code.
+if ($track && ($_GET['track'] ?? '') !== $track['course']) {
+    header('Location: ' . krazeIvTrackUrl($track, array_diff_key($_GET, ['track' => 1])), true, 301); exit;
+}
 
 // Dates are shown in the student's own timezone by JS; UTC is the fallback.
 $when = fn($ts) => '<time data-ts="' . (int)$ts . '">' . gmdate('j M Y, H:i', (int)$ts) . ' UTC</time>';
@@ -772,8 +776,11 @@ function ivRing($pct, $color, $size = 150, $label = '', $mark = null) {
 // Show dates in the student's own timezone.
 document.querySelectorAll('time[data-ts]').forEach(t => {
   const d = new Date(Number(t.dataset.ts) * 1000);
+  // 'day': "today 7:05 pm", "tomorrow 9:00 am", or "8 Dec 7:05 pm"
+  const hm = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const dayDiff = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5);
   t.textContent = t.dataset.fmt === 'day'
-    ? d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+    ? (dayDiff === 0 ? 'today' : dayDiff === 1 ? 'tomorrow' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })) + ' ' + hm
     : t.dataset.fmt === 'time'
     ? d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
     :d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });

@@ -1,7 +1,7 @@
 <?php
 // config/interview.php - Interview Prep: timed MCQ tests, one per job role.
 //
-// Each role ("track") has its own question bank in data/interview/<slug>.php,
+// Each role ("track") has its own question bank in data/interview/<COURSE>.php,
 // its own attempts, pass badge and retry lock. The banks stay on this server.
 // The central login server stores each attempt and owns the clock and the
 // retry rule, so a refresh or an edited page cannot reset the timer. Grading
@@ -12,11 +12,12 @@ require_once __DIR__ . '/sso.php';
 const KP_IV_QUESTIONS  = 0;     // questions per attempt (0 = every question in the bank, in random order)
 const KP_IV_DURATION   = 1800;  // 30 minutes
 const KP_IV_PASS_PCT   = 70;    // pass mark, percent
-const KP_IV_RETRY_DAYS = 7;     // wait after a failed attempt
+const KP_IV_RETRY_DAYS = 1;     // wait after a failed attempt, in days (1 = try again the next day)
 const KP_IV_POINTS     = 10;    // scoreboard points per correct answer: display only, the login server's KP_QUIZ_POINTS decides
 
-// The roles students can prepare for. The slug is the bank file name and the
-// test id on the central server: never rename one that has attempts.
+// The roles students can prepare for. The slug is the test id on the central
+// server: never rename one that has attempts. The course code names the bank
+// file and the page URL.
 function krazeIvTracks() {
     return [
         'web-pentester' => [
@@ -83,27 +84,41 @@ function krazeIvTracks() {
     ];
 }
 
-function krazeIvTrack($slug) {
+// Finds a role by its course code (KPWAPT, any case: what page links use) or
+// by its slug (old links, and the forms' hidden field).
+function krazeIvTrack($id) {
+    if (!is_string($id) || $id === '') return null;
     $tracks = krazeIvTracks();
-    return is_string($slug) && isset($tracks[$slug]) ? $tracks[$slug] + ['slug' => $slug] : null;
+    if (isset($tracks[$id])) return $tracks[$id] + ['slug' => $id];
+    foreach ($tracks as $slug => $t) {
+        if (strcasecmp($t['course'] ?? '', $id) === 0) return $t + ['slug' => $slug];
+    }
+    return null;
+}
+
+// A role's page: /navbar/interview.php?track=KPWAPT
+function krazeIvTrackUrl(array $track, array $extra = []) {
+    return '/navbar/interview.php?' . http_build_query(['track' => $track['course'] ?: $track['slug']] + $extra);
 }
 
 // A role's live questions, the ones new papers are drawn from. With
-// $withRetired, also the questions taken out of the bank since
-// (data/interview/<slug>.retired.php), so attempts that used them still show
-// and grade in full. Never delete a retired question that an attempt used.
+// $withRetired, also the questions taken out of the bank since (the file's
+// 'retired' list), so attempts that used them still show and grade in full.
+// Never delete a retired question that an attempt used.
+// Bank files are named by course code (KPWAPT.php); the slug stays the test id.
 function krazeIvBank($slug, $withRetired = false) {
     static $banks = [];
     $key = $slug . ($withRetired ? '+retired' : '');
     if (!isset($banks[$key])) {
         $banks[$key] = [];
-        if (krazeIvTrack($slug)) {
-            $files = [__DIR__ . '/../data/interview/' . $slug . '.php'];
-            if ($withRetired) $files[] = __DIR__ . '/../data/interview/' . $slug . '.retired.php';
-            foreach ($files as $file) {
-                if (!is_file($file)) continue;
-                $data = require $file;
-                foreach ($data['questions'] ?? [] as $q) {
+        $file = ($track = krazeIvTrack($slug))
+            ? __DIR__ . '/../data/interview/' . ($track['course'] ?: $track['slug']) . '.php' : '';
+        if ($file !== '' && is_file($file)) {
+            $data = require $file;
+            $lists = [$data['questions'] ?? []];
+            if ($withRetired) $lists[] = $data['retired'] ?? [];
+            foreach ($lists as $list) {
+                foreach ($list as $q) {
                     if (!empty($q['id']) && !empty($q['q']) && is_array($q['o'] ?? null) && count($q['o']) >= 2) $banks[$key][$q['id']] ??= $q;
                 }
             }

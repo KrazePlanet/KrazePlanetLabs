@@ -177,7 +177,7 @@ $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
       <li><h3>Pick a role</h3><p>Choose the job you're interviewing for on <a href="/navbar/interview.php">Interview Prep</a>.</p></li>
       <li><h3>Beat the clock</h3><p><?= KP_IV_DURATION / 60 ?> minutes on the clock. Answers save as you go.</p></li>
       <li><h3>Earn points</h3><p><strong><?= KP_IV_POINTS ?> points</strong> per correct answer on the <a href="/navbar/scoreboard.php">scoreboard</a>. Your latest attempt counts.</p></li>
-      <li><h3>Earn the badge</h3><p>Score <strong><?= KP_IV_PASS_PCT ?>%</strong> to pass. Otherwise retry after <?= KP_IV_RETRY_DAYS ?> days.</p></li>
+      <li><h3>Earn the badge</h3><p>Score <strong><?= KP_IV_PASS_PCT ?>%</strong> to pass. Otherwise <?= KP_IV_RETRY_DAYS === 1 ? 'try again the next day' : 'retry after ' . KP_IV_RETRY_DAYS . ' days' ?>.</p></li>
     </ol>
   </section>
 
