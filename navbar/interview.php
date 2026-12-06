@@ -1,7 +1,8 @@
 <?php
-// interview.php - Interview Prep. Without ?track: pick a job role. With
-// ?track=<slug>: that role's quiz lobby, the timed MCQ test (one question
-// at a time with a question palette), and the result, shown the same way.
+// interview.php - Interview Prep. Without ?track: pick a job role; a role's
+// Start quiz button starts the quiz straight away. With ?track=<slug>: the
+// timed MCQ test (one question at a time with a question palette), or the
+// last result, shown the same way.
 // The central login server keeps the clock and the 7-day retry rule; grading
 // happens on this server (config/interview.php).
 require_once __DIR__ . '/../config/interview.php';
@@ -35,6 +36,13 @@ if ($track) {
     $total = krazeIvPaperSize($slug);
     $modules = array_values(array_unique(array_filter(array_column($bank, 'module'))));
     $color = $track['color'] ?? '#a78bfa';
+    // There is no separate start page: the role card's Start quiz button starts
+    // the quiz. With no quiz running and no result to show, go back to the cards.
+    if (!$inProgress && !$finished) {
+        $back = ($err !== '' || $serverError) ? ['err' => $serverError ? 'server' : $err] : [];
+        header('Location: /navbar/interview.php' . ($back ? '?' . http_build_query($back) : ''));
+        exit;
+    }
 } else {
     // Role picker: each role's size and, for signed-in students, their status.
     $cards = [];
@@ -170,57 +178,16 @@ function ivRing($pct, $color, $size = 150, $label = '', $mark = null) {
     .iv-role.is-soon:hover { transform: none; box-shadow: none; border-color: var(--line); }
     .iv-role.is-soon .iv-role-icon { filter: grayscale(.4); }
 
-    /* ---------- Lobby ---------- */
-    .iv-lobby { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
-    .iv-lobby-head { --c: #a78bfa; position: relative; overflow: hidden; border-radius: 20px; padding: 32px; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 30%, #0c1426), #0c1426 70%); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); }
-    .iv-lobby-head .iv-role-icon { position: static; box-shadow: 0 10px 24px -8px var(--c); margin-bottom: 18px; }
-    .iv-lobby-head h1 { font-size: 1.85rem; font-weight: 800; letter-spacing: -.5px; line-height: 1.2; margin: 0; }
-    .iv-lobby-top { display: flex; align-items: center; gap: 20px; margin-bottom: 18px; }
+    /* A card that starts the quiz is a form: the whole card is clickable. */
+    form.iv-role { margin: 0; cursor: pointer; }
+    form[data-start].is-starting { pointer-events: none; opacity: .7; }
+
+    /* ---------- Course emblem and code (quiz and result headers) ---------- */
     .iv-lobby-art { flex: none; width: 112px; height: 112px; border-radius: 20px; display: grid; place-items: center; overflow: hidden;
       background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c) 45%, transparent), transparent 70%), linear-gradient(160deg, color-mix(in srgb, var(--c) 45%, #0b1020), color-mix(in srgb, var(--c) 14%, #060912));
       border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
     .iv-lobby-art img { width: 92%; height: 92%; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
     .iv-code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 700; font-size: 0.72rem; color: color-mix(in srgb, var(--c) 45%, white); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); background: rgba(5,8,16,.4); border-radius: 999px; padding: 2px 9px; }
-    @media (max-width: 700px) { .iv-lobby-top { flex-direction: column; align-items: flex-start; } .iv-lobby-art { width: 88px; height: 88px; } }
-    .iv-lobby-head p { color: #c3cddb; line-height: 1.6; margin: 0; }
-    .iv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
-    .iv-chip { font-size: 0.8rem; color: #dbe3ee; background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
-    .iv-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 20px; }
-    .iv-tile { background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
-    .iv-tile i { font-size: 1.3rem; color: var(--c, #a78bfa); }
-    .iv-tile b { display: block; font-family: 'Outfit', sans-serif; font-size: 1.2rem; color: #fff; line-height: 1.1; }
-    .iv-tile small { color: var(--muted); font-size: 0.8rem; }
-    .iv-rules { list-style: none; margin: 0 0 22px; padding: 0; }
-    .iv-rules li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 0.93rem; line-height: 1.5; }
-    .iv-rules li:last-child { border-bottom: 0; }
-    .iv-rules i { color: #a78bfa; font-size: 1.05rem; margin-top: 1px; }
-    .iv-start .iv-btn { width: 100%; }
-    .iv-start h2 { font-size: 1.25rem; margin: 0 0 14px; }
-
-    /* Quiz start page: one calm column, one action. */
-    .iv-go { max-width: 640px; margin: 28px auto; padding: 32px; border-radius: 20px; background: #0c1426; border: 1px solid var(--line); }
-    .iv-go-head { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
-    .iv-go-head .iv-lobby-art { width: 72px; height: 72px; border-radius: 16px; }
-    .iv-go-head h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.3px; line-height: 1.25; margin: 0; }
-    .iv-go-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; color: var(--muted); font-size: 0.85rem; }
-    .iv-go-stats { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 24px; }
-    .iv-go-stats > div { padding: 16px 10px; text-align: center; }
-    .iv-go-stats > div + div { border-left: 1px solid var(--line); }
-    .iv-go-stats b { display: block; font-family: 'Outfit', sans-serif; font-size: 1.35rem; color: #fff; line-height: 1.2; }
-    .iv-go-stats small { color: var(--muted); font-size: 0.8rem; }
-    .iv-go-note { color: #c3cddb; font-size: 0.93rem; line-height: 1.6; margin: 0 0 18px; }
-    .iv-go-rules { margin: 0 0 26px; padding-left: 20px; color: #c3cddb; font-size: 0.93rem; line-height: 1.6; }
-    .iv-go-rules li + li { margin-top: 6px; }
-    .iv-go-rules li::marker { color: var(--muted); }
-    .iv-go .iv-btn { width: 100%; }
-    @media (max-width: 560px) {
-      .iv-go { padding: 22px 18px; margin: 16px auto; }
-      .iv-go-head { gap: 14px; }
-      .iv-go-head .iv-lobby-art { width: 56px; height: 56px; }
-      .iv-go-head h1 { font-size: 1.2rem; }
-      .iv-go-stats b { font-size: 1.1rem; }
-    }
-
     /* ---------- Quiz in progress ---------- */
     .iv-quiz { display: grid; grid-template-columns: minmax(0,1fr) 320px; gap: 20px; align-items: start; }
     .iv-qhead { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
@@ -344,7 +311,7 @@ function ivRing($pct, $color, $size = 150, $label = '', $mark = null) {
 
     @media (max-width: 1000px) {
       .iv-roles { grid-template-columns: 1fr 1fr; }
-      .iv-quiz, .iv-lobby { grid-template-columns: 1fr; }
+      .iv-quiz { grid-template-columns: 1fr; }
       .iv-side { position: static; max-height: none; }
       .iv-mtimer { display: flex; }
       /* Phones: score card, then the question, then the question list */
@@ -372,9 +339,27 @@ function ivRing($pct, $color, $size = 150, $label = '', $mark = null) {
     <p>Pick the role you're interviewing for. <?= KP_IV_POINTS ?> points per correct answer. <a href="/navbar/about.php#interview-prep">How it works</a></p>
   </header>
 
+  <?php if ($err === 'server'): ?>
+    <div class="iv-alert"><i class="bi bi-exclamation-triangle"></i> The KrazePlanet login server is unreachable right now. Please try again in a minute.</div>
+  <?php elseif ($err === 'csrf'): ?>
+    <div class="iv-alert"><i class="bi bi-exclamation-triangle"></i> Your session expired. Please try again.</div>
+  <?php endif; ?>
+
   <div class="iv-roles">
-    <?php foreach ($cards as $c): $soon = $c['status'] === 'soon'; ?>
-      <<?= $soon ? 'div' : 'a href="' . $e($trackUrl($c['slug'])) . '"' ?> class="iv-role<?= $soon ? ' is-soon' : '' ?>" style="--c: <?= $e($c['color'] ?? '#a78bfa') ?>">
+    <?php foreach ($cards as $c):
+      $soon = $c['status'] === 'soon';
+      // Not attempted (or free to try again): the card itself starts the quiz.
+      $starts = $c['status'] === 'open' && $loggedIn;
+      if ($soon) $open = '<div';
+      elseif ($starts) $open = '<form method="post" action="/navbar/interview_api.php" data-start';
+      else $open = '<a href="' . $e($loggedIn ? $trackUrl($c['slug']) : krazeLoginUrl('/navbar/interview.php')) . '"';
+      $close = $soon ? 'div' : ($starts ? 'form' : 'a'); ?>
+      <?= $open ?> class="iv-role<?= $soon ? ' is-soon' : '' ?>" style="--c: <?= $e($c['color'] ?? '#a78bfa') ?>">
+        <?php if ($starts): ?>
+          <input type="hidden" name="action" value="start">
+          <input type="hidden" name="track" value="<?= $e($c['slug']) ?>">
+          <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
+        <?php endif; ?>
         <div class="iv-role-cover">
           <?php if (!empty($c['emblem'])): ?><img class="iv-mascot" src="<?= $e($c['emblem']) ?>" alt="" loading="lazy"><?php endif; ?>
           <?php if ($c['course']): ?><span class="iv-course"><?= $e($c['course']) ?></span><?php endif; ?>
@@ -398,11 +383,13 @@ function ivRing($pct, $color, $size = 150, $label = '', $mark = null) {
           </div>
           <?php if ($soon): ?>
             <span class="iv-btn iv-btn-ghost" style="pointer-events:none"><i class="bi bi-hourglass"></i> Questions coming soon</span>
+          <?php elseif ($starts): ?>
+            <button type="submit" class="iv-btn iv-role-btn"><i class="bi bi-play-fill"></i> Start quiz</button>
           <?php else: ?>
-            <span class="iv-btn iv-role-btn"><?= ['passed' => '<i class="bi bi-arrow-repeat"></i> Result &amp; retake','running' => '<i class="bi bi-play-fill"></i> Resume quiz', 'locked' => '<i class="bi bi-bar-chart"></i> View last result'][$c['status']] ?? '<i class="bi bi-play-fill"></i> Start quiz' ?></span>
+            <span class="iv-btn iv-role-btn"><?= ['passed' => '<i class="bi bi-arrow-repeat"></i> Result &amp; retake','running' => '<i class="bi bi-play-fill"></i> Resume quiz', 'locked' => '<i class="bi bi-bar-chart"></i> View last result'][$c['status']] ?? '<i class="bi bi-box-arrow-in-right"></i> Login to start' ?></span>
           <?php endif; ?>
         </div>
-      </<?= $soon ? 'div' : 'a' ?>>
+      </<?= $close ?>>
     <?php endforeach; ?>
   </div>
 </main>
@@ -656,7 +643,7 @@ function ivRing($pct, $color, $size = 150, $label = '', $mark = null) {
     $took = min($attempt['submitted_at'], $attempt['deadline']) - $attempt['started_at'];
     $ok = (bool)$attempt['passed'];
     $need = krazeIvPassMark($tot);
-    $retake = $canStart && $isRetake;
+    $retake = $canStart; // passed, or the retry wait is over
     $stLabel = ['ok' => ['bi-check-lg', 'Correct'], 'bad' => ['bi-x-lg', 'Wrong'], 'skip' => ['bi-dash-lg', 'Skipped']]; ?>
     <div class="iv-quiz iv-review" id="review">
       <div>
@@ -740,7 +727,14 @@ function ivRing($pct, $color, $size = 150, $label = '', $mark = null) {
             <span><i></i> Skipped</span>
           </div>
         </div>
-        <?php if ($retake): ?><a class="iv-btn iv-btn-primary iv-btn-lg" href="#start"><i class="bi bi-arrow-repeat"></i> Retake quiz</a><?php endif; ?>
+        <?php if ($retake): ?>
+          <form method="post" action="/navbar/interview_api.php" data-start>
+            <input type="hidden" name="action" value="start">
+            <input type="hidden" name="track" value="<?= $e($slug) ?>">
+            <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
+            <button type="submit" class="iv-btn iv-btn-primary iv-btn-lg w-100"><i class="bi bi-arrow-repeat"></i> Retake quiz</button>
+          </form>
+        <?php endif; ?>
         <a class="iv-btn iv-btn-ghost" href="/navbar/interview.php"><i class="bi bi-grid"></i> Other roles</a>
       </aside>
     </div>
@@ -769,60 +763,7 @@ function ivRing($pct, $color, $size = 150, $label = '', $mark = null) {
     </script>
   <?php endif; $resultHtml = ob_get_clean(); ?>
 
-  <?php ob_start(); if (!$finished || $canStart): /* ---- quiz lobby ---- */ ?>
-    <div class="iv-go" id="start" style="--c: <?= $e($color) ?>">
-      <div class="iv-go-head">
-        <?php if (!empty($track['emblem'])): ?>
-          <span class="iv-lobby-art"><img src="<?= $e($track['emblem']) ?>" alt=""></span>
-        <?php else: ?>
-          <span class="iv-role-icon"><i class="bi <?= $e($track['icon']) ?>"></i></span>
-        <?php endif; ?>
-        <div>
-          <div class="iv-go-meta">
-            <?php if ($track['course']): ?><span class="iv-code"><?= $e($track['course']) ?></span><?php endif; ?>
-            <?php if (!empty($track['level'])): ?><span><?= $e($track['level']) ?></span><?php endif; ?>
-          </div>
-          <h1><?= $e($track['course_title'] ?? $track['title'] . ' Interview Quiz') ?></h1>
-        </div>
-      </div>
-
-      <?php if (!$bank): ?>
-        <p class="iv-go-note">Questions for the <?= $e($track['title']) ?> quiz are being prepared. Check back shortly.</p>
-        <a class="iv-btn iv-btn-ghost iv-btn-lg" href="/navbar/interview.php"><i class="bi bi-grid"></i> See other roles</a>
-      <?php else: ?>
-        <div class="iv-go-stats">
-          <div><b><?= $total ?></b><small>Questions</small></div>
-          <div><b><?= KP_IV_DURATION / 60 ?> min</b><small>Time limit</small></div>
-          <div><b><?= KP_IV_PASS_PCT ?>%</b><small>To pass (<?= krazeIvPassMark($total) ?>/<?= $total ?>)</small></div>
-        </div>
-
-        <?php if ($isRetake): ?>
-          <p class="iv-go-note">You get a fresh set of questions. Your pass stays on record, and your points come from this latest attempt.</p>
-        <?php endif; ?>
-
-        <ul class="iv-go-rules">
-          <li>The timer starts when you click <strong><?= $isRetake ? 'Retake quiz' : 'Start quiz' ?></strong> and keeps running if you leave the page.</li>
-          <li>Answers save as you go. When time runs out, the quiz submits itself.</li>
-          <li>Each correct answer is worth <?= KP_IV_POINTS ?> points on the scoreboard.</li>
-          <li>If you don't pass, you can try again after <?= KP_IV_RETRY_DAYS ?> days.</li>
-        </ul>
-
-        <?php if (!$loggedIn): ?>
-          <a class="iv-btn iv-btn-primary iv-btn-lg" href="<?= $e(krazeLoginUrl($trackUrl($slug))) ?>"><i class="bi bi-box-arrow-in-right"></i> Login to start</a>
-        <?php elseif ($canStart): ?>
-          <form method="post" action="/navbar/interview_api.php">
-            <input type="hidden" name="action" value="start">
-            <input type="hidden" name="track" value="<?= $e($slug) ?>">
-            <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
-            <button type="submit" class="iv-btn iv-btn-primary iv-btn-lg"><i class="bi bi-play-fill"></i> <?= $isRetake ? 'Retake quiz' : 'Start quiz' ?></button>
-          </form>
-        <?php endif; ?>
-      <?php endif; ?>
-    </div>
-  <?php endif; $lobbyHtml = ob_get_clean();
-  // A quiz the student can take comes first; their last result follows.
-  // A first quiz (or a retry after a fail) leads; after a pass, the result leads.
-  echo $canStart && !$isRetake ? $lobbyHtml . $resultHtml : $resultHtml . $lobbyHtml; ?>
+  <?php echo $resultHtml; ?>
 
 </main>
 <?php endif; ?>
@@ -837,6 +778,14 @@ document.querySelectorAll('time[data-ts]').forEach(t => {
     ? d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
     :d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   t.title = d.toString();
+});
+// Start quiz: a click anywhere on the card starts it, and only once.
+document.querySelectorAll('form[data-start]').forEach(f => {
+  if (f.classList.contains('iv-role')) f.addEventListener('click', e => { if (!e.target.closest('button, a')) f.requestSubmit(); });
+  f.addEventListener('submit', e => {
+    if (f.classList.contains('is-starting')) { e.preventDefault(); return; }
+    f.classList.add('is-starting');
+  });
 });
 </script>
 
