@@ -150,14 +150,13 @@ if ($view === 'cards') {
 }
 $boardOk = !empty($boards[$first]['success']);
 
-// Totals for the header: the all-time board.
+// Totals for the header: the all-time board on the cards page, the open board
+// (that month, bug type or country) on a full board.
 $totalStudents = $totalLabs = $totalPoints = 0;
-if ($view === 'cards') {
-    foreach ($boards['all']['rankings'] ?? [] as $r) {
-        $totalStudents++;
-        $totalLabs += (int)$r['solved_count'];
-        $totalPoints += (int)$r['reputation_points'];
-    }
+foreach ($boards[$first]['rankings'] ?? [] as $r) {
+    $totalStudents++; // everyone on this board, with or without points
+    $totalLabs += (int)$r['solved_count'];
+    $totalPoints += (int)$r['reputation_points'];
 }
 
 // ---- Full board: one board with search and pages ----------------------------
@@ -176,6 +175,8 @@ if ($myRow) {
 $backUrl = 'scoreboard.php?' . http_build_query(['view' => 'cards'] + boardParams('month') + boardParams('bug') + boardParams('country'));
 // Top 3 with points, above the table on the first page (not while searching).
 $podium = $page === 1 && $search === '' ? array_values(array_filter(array_slice($rankings, 0, 3), fn($r) => (int)$r['reputation_points'] > 0)) : [];
+// The podium shows those students, so the table starts after them (rank 4 on page 1).
+if ($podium) $pageRows = array_slice($pageRows, count($podium));
 $fullTitle = ['all' => 'All-time leaderboard', 'month' => $monthName, 'bug' => $selectedCat, 'country' => $countries[$selectedCountry]][$tab];
 
 // ---- Row pieces ------------------------------------------------------------
@@ -563,12 +564,19 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
       <h1 class="sb-title sb-title-back"><a class="sb-back" href="<?= e($backUrl) ?>" title="All leaderboards" aria-label="Back to all leaderboards"><i class="bi bi-arrow-left"></i></a><?= e($fullTitle) ?></h1>
       <p class="sb-intro"><?= e($boardMeta[$tab]['note']) ?></p>
     </div>
+    <?php if ($boardOk): ?>
+      <div class="sb-stats" aria-label="Totals on this board">
+        <div class="sb-stat"><div class="sb-stat-value"><?= number_format($totalStudents) ?></div><div class="sb-stat-label">Students</div></div>
+        <div class="sb-stat"><div class="sb-stat-value"><?= number_format($totalLabs) ?></div><div class="sb-stat-label">Labs solved</div></div>
+        <div class="sb-stat"><div class="sb-stat-value"><?= number_format($totalPoints) ?></div><div class="sb-stat-label">Points earned</div></div>
+      </div>
+    <?php endif; ?>
   </div>
 
   <?php if ($podium): // top 3: 2nd, 1st, 3rd ?>
     <div class="pd" aria-label="Top 3">
       <?php foreach ([1, 0, 2] as $i): if (!isset($podium[$i])) continue; $r = $podium[$i]; $isMe = $myId && (int)$r['id'] === (int)$myId; ?>
-        <a class="pd-spot pd-<?= $i + 1 ?>" href="<?= e(playerUrl($r['username'])) ?>" title="See <?= e($r['username']) ?>'s profile">
+        <a class="pd-spot pd-<?= $i + 1 ?>"<?= $isMe ? ' id="me-anchor"' : '' ?> href="<?= e(playerUrl($r['username'])) ?>" title="See <?= e($r['username']) ?>'s profile">
           <span class="pd-pic"><img src="<?= e(avatarUrl($r)) ?>" alt=""><span class="pd-n"><?= $i + 1 ?></span></span>
           <span class="pd-name"><?= e($r['username']) ?><?php if ($isMe): ?><span class="you-tag">YOU</span><?php endif; ?></span>
           <dl class="pd-stats">
@@ -614,6 +622,8 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
           <div class="fw-semibold text-light">No student matches “<?= e($search) ?>”</div>
           <div class="small mt-1"><a href="<?= e(sbUrl(['q' => ''])) ?>">Clear search</a></div>
         </div>
+      <?php elseif (!$pageRows && $podium): ?>
+        <div class="sb-empty"><div class="small">Everyone on this board is shown above.</div></div>
       <?php endif; ?>
 
       <?php foreach ($pageRows as $r): $isMe = $myId && (int)$r['id'] === (int)$myId; ?>
@@ -632,8 +642,8 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
     </div>
 
     <?php if ($boardOk && $rankings && ($search === '' || $pageRows)):
-      $from = $pageRows ? ($search === '' ? $pageRows[0]['rank'] : ($page - 1) * $perPage + 1) : 1;
-      $to = $pageRows ? ($search === '' ? end($pageRows)['rank'] : ($page - 1) * $perPage + count($pageRows)) : count($rankings);
+      $from = $podium ? 1 : ($pageRows ? ($search === '' ? $pageRows[0]['rank'] : ($page - 1) * $perPage + 1) : 1);
+      $to = $pageRows ? ($search === '' ? end($pageRows)['rank'] : ($page - 1) * $perPage + count($pageRows)) : ($podium ? count($podium) : count($rankings));
       // Page numbers: first, last, and two either side of the current one, with … for gaps
       $nums = array_unique(array_filter([1, $page - 2, $page - 1, $page, $page + 1, $page + 2, $pages], fn($n) => $n >= 1 && $n <= $pages));
       sort($nums); ?>

@@ -9,7 +9,7 @@
 
 require_once __DIR__ . '/sso.php';
 
-const KP_IV_QUESTIONS  = 50;    // questions per attempt, drawn from the role's bank across all topics (0 = whole bank)
+const KP_IV_QUESTIONS  = 0;     // questions per attempt (0 = every question in the bank, in random order)
 const KP_IV_DURATION   = 1800;  // 30 minutes
 const KP_IV_PASS_PCT   = 70;    // pass mark, percent
 const KP_IV_RETRY_DAYS = 7;     // wait after a failed attempt

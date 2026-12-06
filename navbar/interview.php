@@ -197,6 +197,30 @@ function ivRing($pct, $color, $size = 150, $label = '', $mark = null) {
     .iv-start .iv-btn { width: 100%; }
     .iv-start h2 { font-size: 1.25rem; margin: 0 0 14px; }
 
+    /* Quiz start page: one calm column, one action. */
+    .iv-go { max-width: 640px; margin: 28px auto; padding: 32px; border-radius: 20px; background: #0c1426; border: 1px solid var(--line); }
+    .iv-go-head { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
+    .iv-go-head .iv-lobby-art { width: 72px; height: 72px; border-radius: 16px; }
+    .iv-go-head h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.3px; line-height: 1.25; margin: 0; }
+    .iv-go-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; color: var(--muted); font-size: 0.85rem; }
+    .iv-go-stats { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 24px; }
+    .iv-go-stats > div { padding: 16px 10px; text-align: center; }
+    .iv-go-stats > div + div { border-left: 1px solid var(--line); }
+    .iv-go-stats b { display: block; font-family: 'Outfit', sans-serif; font-size: 1.35rem; color: #fff; line-height: 1.2; }
+    .iv-go-stats small { color: var(--muted); font-size: 0.8rem; }
+    .iv-go-note { color: #c3cddb; font-size: 0.93rem; line-height: 1.6; margin: 0 0 18px; }
+    .iv-go-rules { margin: 0 0 26px; padding-left: 20px; color: #c3cddb; font-size: 0.93rem; line-height: 1.6; }
+    .iv-go-rules li + li { margin-top: 6px; }
+    .iv-go-rules li::marker { color: var(--muted); }
+    .iv-go .iv-btn { width: 100%; }
+    @media (max-width: 560px) {
+      .iv-go { padding: 22px 18px; margin: 16px auto; }
+      .iv-go-head { gap: 14px; }
+      .iv-go-head .iv-lobby-art { width: 56px; height: 56px; }
+      .iv-go-head h1 { font-size: 1.2rem; }
+      .iv-go-stats b { font-size: 1.1rem; }
+    }
+
     /* ---------- Quiz in progress ---------- */
     .iv-quiz { display: grid; grid-template-columns: minmax(0,1fr) 320px; gap: 20px; align-items: start; }
     .iv-qhead { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
@@ -746,66 +770,54 @@ function ivRing($pct, $color, $size = 150, $label = '', $mark = null) {
   <?php endif; $resultHtml = ob_get_clean(); ?>
 
   <?php ob_start(); if (!$finished || $canStart): /* ---- quiz lobby ---- */ ?>
-    <div class="iv-lobby" id="start" style="margin:20px 0">
-      <div class="iv-lobby-head" style="--c: <?= $e($color) ?>">
-        <div class="iv-lobby-top">
-          <?php if (!empty($track['emblem'])): ?>
-            <span class="iv-lobby-art"><img src="<?= $e($track['emblem']) ?>" alt=""></span>
-          <?php else: ?>
-            <span class="iv-role-icon"><i class="bi <?= $e($track['icon']) ?>"></i></span>
-          <?php endif; ?>
-          <div>
-            <div class="iv-role-meta">
-              <?php if ($track['course']): ?><span class="iv-code"><?= $e($track['course']) ?></span><?php endif; ?>
-              <?php if (!empty($track['level'])): ?><span><?= ivLevel($track['level']) ?> <?= $e($track['level']) ?></span><?php endif; ?>
-              <span><i class="bi bi-briefcase"></i> <?= $e($track['title']) ?> interview quiz</span>
-            </div>
-            <h1><?= $e($track['course_title'] ?? $track['title'] . ' Interview Quiz') ?></h1>
-          </div>
-        </div>
-        <p><?= $e($track['blurb']) ?><?php if ($track['course']): ?> Questions come from the <strong><?= $e($track['course']) ?></strong> course syllabus.<?php endif; ?></p>
-        <?php if ($modules): ?>
-          <div class="iv-chips"><span class="iv-chip"><i class="bi bi-collection"></i> <?= count($modules) ?> topic<?= count($modules) === 1 ? '' : 's' ?></span><span class="iv-chip"><i class="bi bi-database"></i> <?= count($bank) ?> questions in the pool</span><span class="iv-chip"><i class="bi bi-shuffle"></i> New mix every attempt</span></div>
+    <div class="iv-go" id="start" style="--c: <?= $e($color) ?>">
+      <div class="iv-go-head">
+        <?php if (!empty($track['emblem'])): ?>
+          <span class="iv-lobby-art"><img src="<?= $e($track['emblem']) ?>" alt=""></span>
+        <?php else: ?>
+          <span class="iv-role-icon"><i class="bi <?= $e($track['icon']) ?>"></i></span>
         <?php endif; ?>
-        <div class="iv-tiles">
-          <div class="iv-tile"><i class="bi bi-list-ol"></i><div><b><?= $total ?: '–' ?></b><small><?= count($bank) > $total ? 'Questions per quiz, picked at random from ' . count($bank) : 'Questions' ?></small></div></div>
-          <div class="iv-tile"><i class="bi bi-stopwatch"></i><div><b><?= KP_IV_DURATION / 60 ?> min</b><small>Time limit</small></div></div>
-          <div class="iv-tile"><i class="bi bi-trophy"></i><div><b><?= KP_IV_PASS_PCT ?>%</b><small>Pass mark<?= $total ? ' (' . krazeIvPassMark($total) . '/' . $total . ')' : '' ?></small></div></div>
-          <div class="iv-tile"><i class="bi bi-arrow-repeat"></i><div><b><?= KP_IV_RETRY_DAYS ?> days</b><small>Wait after a fail</small></div></div>
+        <div>
+          <div class="iv-go-meta">
+            <?php if ($track['course']): ?><span class="iv-code"><?= $e($track['course']) ?></span><?php endif; ?>
+            <?php if (!empty($track['level'])): ?><span><?= $e($track['level']) ?></span><?php endif; ?>
+          </div>
+          <h1><?= $e($track['course_title'] ?? $track['title'] . ' Interview Quiz') ?></h1>
         </div>
       </div>
 
-      <div class="iv-card iv-start">
-        <?php if (!$bank): ?>
-          <h2><i class="bi bi-hourglass-split" style="color:var(--warn)"></i> Coming soon</h2>
-          <p class="mb-3">Questions for the <?= $e($track['title']) ?> quiz are being prepared. Check back shortly.</p>
-          <a class="iv-btn iv-btn-ghost" href="/navbar/interview.php"><i class="bi bi-grid"></i> See other roles</a>
-        <?php else: ?>
-          <?php if ($isRetake): ?>
-            <h2><i class="bi bi-arrow-repeat" style="color:#a78bfa"></i> Practice again</h2>
-            <p class="mb-3" style="font-size:.93rem">Every attempt draws a fresh set of <?= $total ?> questions from all <?= count($bank) ?> in the pool, including ones added since you last took it. Your scoreboard points come from your <strong>latest attempt</strong>, and once you pass, this quiz stays counted in your "Quizzes passed" on the scoreboard whatever you score later. If you don't pass, the <?= KP_IV_RETRY_DAYS ?>-day wait applies.</p>
-          <?php else: ?>
-            <h2>Before you start</h2>
-          <?php endif; ?>
-          <ul class="iv-rules">
-            <li><i class="bi bi-stopwatch"></i><span>The <?= KP_IV_DURATION / 60 ?>-minute timer starts when you click <strong>Start quiz</strong>. Refreshing or closing the page doesn't stop it.</span></li>
-            <li><i class="bi bi-trophy"></i><span>Every correct answer earns <strong><?= KP_IV_POINTS ?> points</strong> on the <a href="/navbar/scoreboard.php">scoreboard</a>. Your latest attempt counts, so a retake can raise or lower them.</span></li>
-            <li><i class="bi bi-cloud-check"></i><span>Answers save automatically. When time runs out, the quiz is submitted for you.</span></li>
-            <li><i class="bi bi-grid-3x3-gap"></i><span>Move freely between questions and change any answer before you submit.</span></li>
-            <li><i class="bi bi-eye"></i><span>After you submit, you'll see your score and which of your answers were right or wrong. Correct answers aren't shown, so the quiz stays fair for everyone.</span></li>
-          </ul>
-          <?php if (!$loggedIn): ?>
-            <a class="iv-btn iv-btn-primary iv-btn-lg" href="<?= $e(krazeLoginUrl($trackUrl($slug))) ?>"><i class="bi bi-box-arrow-in-right"></i> Login to start</a>
-          <?php elseif ($canStart): ?>
-            <form method="post" action="/navbar/interview_api.php">
-              <input type="hidden" name="action" value="start">
-              <input type="hidden" name="track" value="<?= $e($slug) ?>">
-              <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
-              <button type="submit" class="iv-btn iv-btn-primary iv-btn-lg"><i class="bi bi-play-fill"></i> <?= $isRetake ? 'Retake quiz' : 'Start quiz' ?></button>
-            </form>
-          <?php endif; ?>
+      <?php if (!$bank): ?>
+        <p class="iv-go-note">Questions for the <?= $e($track['title']) ?> quiz are being prepared. Check back shortly.</p>
+        <a class="iv-btn iv-btn-ghost iv-btn-lg" href="/navbar/interview.php"><i class="bi bi-grid"></i> See other roles</a>
+      <?php else: ?>
+        <div class="iv-go-stats">
+          <div><b><?= $total ?></b><small>Questions</small></div>
+          <div><b><?= KP_IV_DURATION / 60 ?> min</b><small>Time limit</small></div>
+          <div><b><?= KP_IV_PASS_PCT ?>%</b><small>To pass (<?= krazeIvPassMark($total) ?>/<?= $total ?>)</small></div>
+        </div>
+
+        <?php if ($isRetake): ?>
+          <p class="iv-go-note">You get a fresh set of questions. Your pass stays on record, and your points come from this latest attempt.</p>
         <?php endif; ?>
-      </div>
+
+        <ul class="iv-go-rules">
+          <li>The timer starts when you click <strong><?= $isRetake ? 'Retake quiz' : 'Start quiz' ?></strong> and keeps running if you leave the page.</li>
+          <li>Answers save as you go. When time runs out, the quiz submits itself.</li>
+          <li>Each correct answer is worth <?= KP_IV_POINTS ?> points on the scoreboard.</li>
+          <li>If you don't pass, you can try again after <?= KP_IV_RETRY_DAYS ?> days.</li>
+        </ul>
+
+        <?php if (!$loggedIn): ?>
+          <a class="iv-btn iv-btn-primary iv-btn-lg" href="<?= $e(krazeLoginUrl($trackUrl($slug))) ?>"><i class="bi bi-box-arrow-in-right"></i> Login to start</a>
+        <?php elseif ($canStart): ?>
+          <form method="post" action="/navbar/interview_api.php">
+            <input type="hidden" name="action" value="start">
+            <input type="hidden" name="track" value="<?= $e($slug) ?>">
+            <input type="hidden" name="csrf" value="<?= $e($csrf) ?>">
+            <button type="submit" class="iv-btn iv-btn-primary iv-btn-lg"><i class="bi bi-play-fill"></i> <?= $isRetake ? 'Retake quiz' : 'Start quiz' ?></button>
+          </form>
+        <?php endif; ?>
+      <?php endif; ?>
     </div>
   <?php endif; $lobbyHtml = ob_get_clean();
   // A quiz the student can take comes first; their last result follows.
