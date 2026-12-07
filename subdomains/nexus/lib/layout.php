@@ -31,15 +31,6 @@ function flashes(): void {
 function layout_open(string $title, string $active = ''): void {
     $u = user();
     $full = $title === '' ? 'Nexus Corporate Management Portal' : $title . ' | Nexus Corporate';
-
-    $nav = [];
-    if ($u) {
-        $nav[''] = ['home', 'Dashboard'];
-        // The Admin Console link is only shown to administrators.
-        if ($u['role'] === 'admin') {
-            $nav['admin'] = ['shield', 'Admin Console'];
-        }
-    }
     ?>
 <!doctype html>
 <html lang="en">
@@ -47,9 +38,9 @@ function layout_open(string $title, string $active = ''): void {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= h($full) ?></title>
-  <link rel="stylesheet" href="<?= h(url('assets/styles.css?v=3.0.0')) ?>">
+  <link rel="stylesheet" href="<?= h(url('assets/styles.css?v=4.0.0')) ?>">
 </head>
-<body>
+<body class="nx-role-<?= h($u ? $u['role'] : 'guest') ?>">
 <header class="nx-header">
   <div style="display:flex;align-items:center;gap:12px">
     <?php if ($u): ?>
@@ -83,12 +74,39 @@ function layout_open(string $title, string $active = ''): void {
       <div class="small muted"><?= h($u['job_title']) ?></div>
       <div class="small mono" style="color:var(--nx-accent);margin-top:2px"><?= h($u['employee_code']) ?> · <?= h($u['department'] ?: 'Corporate') ?></div>
     </div>
-    <div class="nx-rail-group">
-      <div class="nx-rail-label">Workspace</div>
-      <?php foreach ($nav as $p => [$ic, $lbl]): ?>
-        <a href="<?= url($p) ?>" class="nx-rail-link <?= $active === $p ? 'on' : '' ?>"><?= icon($ic, 15) ?> <span><?= h($lbl) ?></span></a>
-      <?php endforeach; ?>
-    </div>
+    <?php
+      // Nav is shown per the permission matrix. These classes only HIDE
+      // links in the browser (CSS) — the server does not enforce them.
+      $workspace = [
+          ''        => ['home',     'Dashboard'],
+          'leave'   => ['calendar', 'Submit Leave'],
+          'profile' => ['user',     'My Profile'],
+      ];
+      $management = [
+          'team'      => ['team', 'Team Management'],
+          'approvals' => ['flag', 'Leave Approval'],
+      ];
+      $administration = [
+          'admin'     => ['chart',    'Admin Dashboard'],
+          'employees' => ['users',    'Employee Management'],
+          'payroll'   => ['dollar',   'Payroll Management'],
+          'roles'     => ['lock',     'Role Management'],
+          'settings'  => ['settings', 'Application Settings'],
+      ];
+      $renderGroup = function (string $label, array $items, string $cls) use ($active) {
+          echo '<div class="nx-rail-group' . ($cls ? ' ' . $cls : '') . '">';
+          echo '<div class="nx-rail-label">' . h($label) . '</div>';
+          foreach ($items as $p => [$ic, $lbl]) {
+              echo '<a href="' . url($p) . '" class="nx-rail-link ' . ($active === $p ? 'on' : '') . '">' . icon($ic, 15) . ' <span>' . h($lbl) . '</span></a>';
+          }
+          echo '</div>';
+      };
+      // Management tools are shown to managers and admins only.
+      // Administration tools are shown to admins only.
+      $renderGroup('Workspace', $workspace, '');
+      $renderGroup('Management', $management, 'perm-mgr');
+      $renderGroup('Administration', $administration, 'perm-admin');
+    ?>
   </aside>
   <main class="nx-main">
     <?php flashes(); ?>

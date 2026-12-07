@@ -129,6 +129,12 @@ button, input, select, textarea { font-family: inherit; }
 .nx-rail-link:hover { background: var(--nx-surface-3); color: var(--nx-ink); }
 .nx-rail-link.on { background: var(--nx-accent-soft); color: var(--nx-accent-dark); font-weight: 600; }
 
+/* Nav groups are hidden per the permission matrix — in the UI only. */
+.perm-mgr, .perm-admin { display: none; }
+body.nx-role-manager .perm-mgr { display: block; }
+body.nx-role-admin .perm-mgr,
+body.nx-role-admin .perm-admin { display: block; }
+
 .nx-main {
   padding: 24px 28px 48px;
   max-width: 1320px;

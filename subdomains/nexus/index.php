@@ -21,14 +21,29 @@ if ($method === 'GET') {
         '/login'          => page_login(),
         '/register'       => page_register(),
         '/admin'          => page_admin(),
+        '/employees'      => page_employees(),
+        '/team'           => page_team(),
+        '/approvals'      => page_approvals(),
+        '/leave'          => page_leave(),
+        '/payroll'        => page_payroll(),
+        '/roles'          => page_roles(),
+        '/settings'       => page_settings(),
+        '/profile'        => page_profile(),
         default           => page_404(),
     };
 } elseif ($method === 'POST') {
     match ($path) {
-        '/login'    => action_login(),
-        '/register' => action_register(),
-        '/logout'   => action_logout(),
-        default     => page_404(),
+        '/login'     => action_login(),
+        '/register'  => action_register(),
+        '/logout'    => action_logout(),
+        '/employees' => action_employees(),
+        '/team'      => action_team(),
+        '/approvals' => action_approvals(),
+        '/leave'     => action_leave(),
+        '/roles'     => action_roles(),
+        '/settings'  => action_settings(),
+        '/profile'   => action_profile(),
+        default      => page_404(),
     };
 } else {
     page_404('Unsupported HTTP method.');
