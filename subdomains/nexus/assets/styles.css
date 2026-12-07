@@ -268,6 +268,8 @@ label.l { display: block; font-size: 0.78rem; font-weight: 600; color: var(--nx-
 .nx-roletab:hover span { color: var(--nx-ink); }
 .nx-roletab input:checked + span { background: var(--nx-surface); color: var(--nx-accent-dark); box-shadow: var(--nx-shadow-sm); }
 .nx-roletab input:focus-visible + span { box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.35); }
+.nx-roletab.locked { cursor: not-allowed; }
+.nx-roletab.locked span { opacity: 0.45; }
 
 /* ── ACCESS LEVELS reference (profile) ────────────────────── */
 .nx-access-list { display: grid; gap: 8px; }

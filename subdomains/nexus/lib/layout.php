@@ -35,21 +35,10 @@ function layout_open(string $title, string $active = ''): void {
     $nav = [];
     if ($u) {
         $nav[''] = ['home', 'Dashboard'];
+        // The Admin Console link is only shown to administrators.
         if ($u['role'] === 'admin') {
-            $nav['employees']   = ['users',    'Employees'];
-            $nav['departments'] = ['building', 'Departments'];
-            $nav['payroll']     = ['dollar',   'Payroll'];
-            $nav['settings']    = ['settings', 'Admin & Roles'];
-        } else {
-            $nav['departments'] = ['building', 'Departments'];
+            $nav['admin'] = ['shield', 'Admin Console'];
         }
-        if (in_array($u['role'], ['admin', 'manager'], true)) {
-            $nav['team']    = ['team',  'Team Management'];
-            $nav['reports'] = ['chart', 'Reports'];
-        }
-        $nav['leave']         = ['calendar', 'Leave Requests'];
-        $nav['notifications'] = ['bell',     'Notifications'];
-        $nav['profile']       = ['user',     'My Profile'];
     }
     ?>
 <!doctype html>
@@ -58,7 +47,7 @@ function layout_open(string $title, string $active = ''): void {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= h($full) ?></title>
-  <link rel="stylesheet" href="<?= h(url('assets/styles.css?v=2.1.0')) ?>">
+  <link rel="stylesheet" href="<?= h(url('assets/styles.css?v=3.0.0')) ?>">
 </head>
 <body>
 <header class="nx-header">
@@ -92,7 +81,7 @@ function layout_open(string $title, string $active = ''): void {
     <div class="nx-rail-user">
       <div style="font-weight:700;font-size:0.9rem"><?= h($u['name']) ?></div>
       <div class="small muted"><?= h($u['job_title']) ?></div>
-      <div class="small mono" style="color:var(--nx-accent);margin-top:2px"><?= h($u['employee_code']) ?> · <?= h($u['department_name'] ?: 'Corporate') ?></div>
+      <div class="small mono" style="color:var(--nx-accent);margin-top:2px"><?= h($u['employee_code']) ?> · <?= h($u['department'] ?: 'Corporate') ?></div>
     </div>
     <div class="nx-rail-group">
       <div class="nx-rail-label">Workspace</div>

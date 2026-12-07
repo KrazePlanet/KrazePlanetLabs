@@ -153,7 +153,7 @@
   ],
   "Improper Access Control": [
     {
-      "title": "Broken Role-Based Access Control Lets Any Employee Reach Admin HR, Payroll, and Role Management",
+      "title": "Improper Access Control Lets Any Logged-In Employee Open the Admin Console and Read All Staff Salaries",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/nexus"
