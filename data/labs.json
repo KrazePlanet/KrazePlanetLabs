@@ -159,6 +159,12 @@
       "access": "/subdomains/nexus"
     },
     {
+      "title": "Improper Access Control Lets Limited Store Staff Reach Payouts and Billing and Grant Themselves Any Permission",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/vendly"
+    },
+    {
       "title": "Improper Access Control Allows Patients to Access the Clinician Workspace and All Patient Records",
       "difficulty": "Easy",
       "report": "",
