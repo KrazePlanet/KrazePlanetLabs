@@ -1,8 +1,2 @@
 User-agent: *
-Disallow: /portal/
-Disallow: /portal/clinician/
-Disallow: /portal/admin/
-Disallow: /api/clinician/
-Disallow: /login
-Disallow: /register
-Disallow: /forgot-password
+Disallow: /assets/
