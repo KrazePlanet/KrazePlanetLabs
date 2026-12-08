@@ -801,12 +801,6 @@
       "difficulty": "Hard",
       "report": "https://hackerone.com/reports/1060541",
       "access": "/subdomains/resend"
-    },
-    {
-      "title": "crAPI - Rate Limiting: Contact Mechanic Repeats Amplify One Request (L7 DoS)",
-      "difficulty": "Medium",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-ratelimit"
     }
   ],
   "Race Condition": [
@@ -1267,12 +1261,6 @@
       "difficulty": "Hard",
       "report": "https://hackerone.com/reports/491191",
       "access": "/subdomains/publications"
-    },
-    {
-      "title": "crAPI - SQL Injection: UNION/Error-Based via apply_coupon coupon_code",
-      "difficulty": "Hard",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-coupon-sqli"
     }
   ],
   "Cross-Site Request Forgery": [
@@ -1761,12 +1749,6 @@
       "difficulty": "Hard",
       "report": "https://hackerone.com/reports/2301565",
       "access": "/subdomains/threadcreate"
-    },
-    {
-      "title": "crAPI - SSRF: Contact Mechanic mechanic_api Fetches Any URL",
-      "difficulty": "Medium",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-ssrf"
     }
   ],
   "XML External Entity": [
@@ -1983,6 +1965,30 @@
       "difficulty": "Hard",
       "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
       "access": "/subdomains/crapi-jwt"
+    }
+  ],
+  "Unrestricted Resource Consumption": [
+    {
+      "title": "crAPI - Rate Limiting: Contact Mechanic Repeats Amplify One Request (L7 DoS)",
+      "difficulty": "Medium",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-ratelimit"
+    }
+  ],
+  "Injection Attacks in APIs": [
+    {
+      "title": "crAPI - SQL Injection: UNION/Error-Based via apply_coupon coupon_code",
+      "difficulty": "Hard",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-coupon-sqli"
+    }
+  ],
+  "Server Side Request Forgery": [
+    {
+      "title": "crAPI - SSRF: Contact Mechanic mechanic_api Fetches Any URL",
+      "difficulty": "Medium",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-ssrf"
     }
   ]
 }
