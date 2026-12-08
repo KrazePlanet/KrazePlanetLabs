@@ -1,0 +1,63 @@
+services:
+  mailserver:
+    image: ghcr.io/docker-mailserver/docker-mailserver:15.0.2
+    container_name: mailserver
+    hostname: mail.pwnedbox.site
+    restart: unless-stopped
+    stop_grace_period: 1m
+    # Only outbound submission ports bound to loopback for host-side testing.
+    # Container-to-container submission uses the shared docker networks below.
+    # Host port 25 is intentionally NOT published (tempmail owns it); outbound
+    # delivery uses egress :25 which needs no host publish.
+    ports:
+      - "127.0.0.1:1465:465"
+      - "127.0.0.1:1587:587"
+    environment:
+      - OVERRIDE_HOSTNAME=mail.pwnedbox.site
+      - POSTMASTER_ADDRESS=postmaster@pwnedbox.site
+      - PERMIT_DOCKER=connected-networks
+      - SSL_TYPE=manual
+      - SSL_CERT_PATH=/tmp/docker-mailserver/ssl/cert.pem
+      - SSL_KEY_PATH=/tmp/docker-mailserver/ssl/key.pem
+      - ENABLE_RSPAMD=1
+      - ENABLE_OPENDKIM=0
+      - ENABLE_OPENDMARC=0
+      - ENABLE_POLICYD_SPF=0
+      - ENABLE_CLAMAV=0
+      - ENABLE_AMAVIS=0
+      - ENABLE_SPAMASSASSIN=0
+      - ENABLE_FAIL2BAN=0
+      - SPOOF_PROTECTION=0
+      - LOG_LEVEL=info
+      - POSTSCREEN_ACTION=ignore
+    volumes:
+      - ./dms/mail-data/:/var/mail/
+      - ./dms/mail-state/:/var/mail-state/
+      - ./dms/mail-logs/:/var/log/mail/
+      - ./dms/config/:/tmp/docker-mailserver/
+      - /etc/localtime:/etc/localtime:ro
+    cap_add:
+      - NET_ADMIN
+    healthcheck:
+      test: "ss --listening --tcp | grep -P 'LISTEN.+:smtp' || exit 1"
+      timeout: 3s
+      retries: 0
+    networks:
+      edge-labs:
+        gw_priority: 0
+        aliases: [mailserver, mail.pwnedbox.site]
+      edge-platform:
+        # edge-platform has normal internet egress; edge-labs (kp-labs0) is
+        # firewalled (KP-LABS chain drops all outbound). Make edge-platform the
+        # default gateway so outbound mail delivery works, while edge-labs stays
+        # attached only so sandboxed lab containers can reach this server.
+        gw_priority: 100
+        aliases: [mailserver, mail.pwnedbox.site]
+
+networks:
+  edge-labs:
+    external: true
+    name: krazeplanet_edge-labs
+  edge-platform:
+    external: true
+    name: krazeplanet_edge-platform

@@ -1,0 +1,12 @@
+# Runtime data + secrets — machine-specific, never commit.
+dms/mail-data/
+dms/mail-state/
+dms/mail-logs/
+dms/config/ssl/
+dms/config/postfix-accounts.cf
+dms/config/postfix-*.cf
+dms/config/dovecot-*
+dms/config/rspamd/dkim/
+dms/config/rspamd/override.d/
+# keep: dms/config/user-patches.sh (tracked below)
+!dms/config/user-patches.sh
