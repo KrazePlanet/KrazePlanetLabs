@@ -153,16 +153,16 @@
   ],
   "Improper Access Control": [
     {
-      "title": "Improper Access Control Lets Low-Privilege Staff Reach Admin and Manager Functions Across the Whole Portal",
-      "difficulty": "Easy",
-      "report": "",
-      "access": "/subdomains/nexus"
-    },
-    {
       "title": "Improper Access Control Lets Limited Store Staff Reach Payouts and Billing and Grant Themselves Any Permission",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/vendly"
+    },
+    {
+      "title": "Improper Access Control Lets Low-Privilege Staff Reach Admin and Manager Functions Across the Whole Portal",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/nexus"
     },
     {
       "title": "Improper Access Control Lets Limited Clinic Staff Reach Patient Records, Lab Results and Remittances and Grant Themselves Any Permission",
