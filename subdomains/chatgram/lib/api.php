@@ -75,13 +75,15 @@ function api_auth(): array {
 }
 
 /* ── serializers ──────────────────────────────────────────── */
-function api_user_public(array $u): array {
+/** Public view of a user. Email is PII and is NEVER included here — it is only
+ *  returned to the caller for their OWN record ($self = true), and leaked wholesale
+ *  by the admin-only /api/admin/users endpoint (the mass-assignment payoff). */
+function api_user_public(array $u, bool $self = false): array {
     $full = ($u['full_name'] ?? '') !== '' ? $u['full_name'] : ($u['name'] ?? '');
     $pic  = !empty($u['profile_picture']) ? $u['profile_picture'] : ($u['avatar'] ?? null);
-    return [
+    $out = [
         'id'              => (int)$u['id'],
         'username'        => $u['username'],
-        'email'           => $u['email'],
         'full_name'       => $full,
         'bio'             => $u['bio'] ?? '',
         'website'         => $u['website'] ?? '',
@@ -92,6 +94,8 @@ function api_user_public(array $u): array {
         'is_verified'     => (int)($u['is_verified'] ?? 0) === 1,
         'role'            => $u['role'] ?? 'user',
     ];
+    if ($self) $out['email'] = $u['email'];   // caller sees their own email only
+    return $out;
 }
 
 /** Resolve the caller from the Bearer token WITHOUT failing when absent/invalid. */
@@ -191,7 +195,7 @@ function api_register(): never {
     $id = (int)db()->lastInsertId();
     $u = fresh_user($id);
     $token = jwt_encode(['id' => $id, 'username' => $username, 'iat' => time()]);
-    api_json(['token' => $token, 'user' => api_user_public($u)], 201);
+    api_json(['token' => $token, 'user' => api_user_public($u, true)], 201);
 }
 
 function api_login(): never {
@@ -207,31 +211,28 @@ function api_login(): never {
         api_json(['message' => 'Invalid credentials'], 401);
     }
     $token = jwt_encode(['id' => (int)$u['id'], 'username' => $u['username'], 'iat' => time()]);
-    api_json(['token' => $token, 'user' => api_user_public($u)]);
+    api_json(['token' => $token, 'user' => api_user_public($u, true)]);
 }
 
 function api_me(): never {
     $u = api_auth();
-    api_json(['user' => api_user_public($u)]);
+    api_json(['user' => api_user_public($u, true)]);
 }
 
 function api_get_profile(string $username): never {
+    $viewer = api_auth();   // viewing profiles requires login
     $st = db()->prepare("SELECT * FROM users WHERE username = ?");
     $st->execute([$username]);
     $u = $st->fetch();
     if (!$u) api_json(['message' => 'User not found'], 404);
 
-    $viewer = api_auth_optional();
-    $out = api_user_public($u);
+    $is_me = (int)$viewer['id'] === (int)$u['id'];
+    $out = api_user_public($u, $is_me);
 
-    $is_following = false;
-    if ($viewer) {
-        $f = db()->prepare("SELECT 1 FROM follows WHERE follower_id = ? AND following_id = ?");
-        $f->execute([(int)$viewer['id'], (int)$u['id']]);
-        $is_following = (bool)$f->fetchColumn();
-    }
-    $out['is_following'] = $is_following;
-    $out['is_me'] = $viewer && (int)$viewer['id'] === (int)$u['id'];
+    $f = db()->prepare("SELECT 1 FROM follows WHERE follower_id = ? AND following_id = ?");
+    $f->execute([(int)$viewer['id'], (int)$u['id']]);
+    $out['is_following'] = (bool)$f->fetchColumn();
+    $out['is_me'] = $is_me;
 
     $ps = db()->prepare("SELECT * FROM posts WHERE user_id = ? ORDER BY id DESC");
     $ps->execute([(int)$u['id']]);
@@ -277,13 +278,11 @@ function api_update_profile(): never {
 }
 
 function api_list_posts(): never {
-    $viewer = api_auth_optional();
+    $viewer = api_auth();   // feed requires login
     $liked = [];
-    if ($viewer) {
-        $lq = db()->prepare("SELECT post_id FROM likes WHERE user_id = ?");
-        $lq->execute([(int)$viewer['id']]);
-        foreach ($lq->fetchAll(PDO::FETCH_COLUMN) as $pid) $liked[(int)$pid] = true;
-    }
+    $lq = db()->prepare("SELECT post_id FROM likes WHERE user_id = ?");
+    $lq->execute([(int)$viewer['id']]);
+    foreach ($lq->fetchAll(PDO::FETCH_COLUMN) as $pid) $liked[(int)$pid] = true;
     $rows = db()->query(
         "SELECT p.*, u.username, u.full_name, u.name, u.avatar, u.profile_picture, u.is_verified
          FROM posts p JOIN users u ON u.id = p.user_id
@@ -373,6 +372,7 @@ function api_admin_users(): never {
 
 /* ── discover / search ────────────────────────────────── */
 function api_list_users(): never {
+    api_auth();   // discovery requires login
     $q = trim($_GET['q'] ?? '');
     if ($q !== '') {
         $st = db()->prepare(

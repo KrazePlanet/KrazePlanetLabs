@@ -120,8 +120,18 @@
     media.appendChild(h); setTimeout(function () { h.remove(); }, 900);
   }
 
+  /* ── guest gate (data requires login) ──────────────── */
+  function guestGate(sub) {
+    mount('<div class="cg-guest cg-guest-wall">' +
+      '<div class="cg-guest-brand">ChatGram</div>' +
+      '<div class="cg-guest-title">' + esc(sub || 'Log in to see photos and videos from your friends.') + '</div>' +
+      '<a data-link href="/login" class="btn btn-primary btn-block">Log in</a>' +
+      '<a data-link href="/register" class="btn btn-secondary btn-block" style="margin-top:8px">Create account</a></div>');
+  }
+
   /* ── FEED ──────────────────────────────────────────── */
   function pageFeed() {
+    if (!token) return guestGate();
     Promise.all([api('GET', '/posts'), api('GET', '/users')]).then(function (r) {
       var posts = (r[0].data && r[0].data.posts) || [];
       var creators = (r[1].data && r[1].data.users) || [];
@@ -184,6 +194,7 @@
 
   /* ── EXPLORE ───────────────────────────────────────── */
   function pageExplore() {
+    if (!token) return guestGate('Log in to explore creators and photos.');
     var q = new URLSearchParams(location.search).get('q') || '';
     Promise.all([api('GET', '/posts'), api('GET', '/users' + (q ? '?q=' + encodeURIComponent(q) : ''))]).then(function (r) {
       var posts = (r[0].data && r[0].data.posts) || [];
@@ -239,6 +250,7 @@
 
   /* ── PROFILE ───────────────────────────────────────── */
   function pageProfile(username) {
+    if (!token) return guestGate('Log in to view profiles on ChatGram.');
     api('GET', '/profile/' + encodeURIComponent(username)).then(function (res) {
       if (!res.ok) return mount('<div class="cg-empty">User not found.</div>');
       var u = res.data.user, posts = res.data.posts || [];

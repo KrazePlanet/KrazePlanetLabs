@@ -286,6 +286,9 @@ body { background: var(--cg-bg); color: var(--cg-ink); }
 
 /* ── SPA components ──────────────────────────────────── */
 .cg-feed.cg-wide { max-width: 920px; }
+.cg-guest-wall { max-width: 360px; margin: 48px auto 0; text-align: center; }
+.cg-guest-brand { font-family: 'Grand Hotel', cursive; font-size: 2.6rem; color: var(--cg-ink); margin-bottom: 14px; }
+.cg-guest-wall .cg-guest-title { font-size: .95rem; color: #555; margin-bottom: 18px; }
 .cg-admin th, .cg-admin td { white-space: nowrap; }
 .cg-admin td:nth-child(3), .cg-admin td:nth-child(4) { white-space: normal; }
 .cg-h2 { font-size: 1.15rem; font-weight: 700; margin: 0 0 12px; }
