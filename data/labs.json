@@ -1913,16 +1913,16 @@
   ],
   "Mass Assignment": [
     {
-      "title": "crAPI - Mass Assignment: Negative Order Quantity Increases Your Balance",
-      "difficulty": "Medium",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-shop"
-    },
-    {
       "title": "ChatGram - Mass Assignment: Self-Promote to Admin via Unvalidated Field in Profile Update",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/chatgram"
+    },
+    {
+      "title": "crAPI - Mass Assignment: Negative Order Quantity Increases Your Balance",
+      "difficulty": "Medium",
+      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
+      "access": "/subdomains/crapi-shop"
     }
   ],
   "NoSQL Injection": [
