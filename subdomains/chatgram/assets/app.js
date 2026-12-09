@@ -188,16 +188,18 @@
     Promise.all([api('GET', '/posts'), api('GET', '/users' + (q ? '?q=' + encodeURIComponent(q) : ''))]).then(function (r) {
       var posts = (r[0].data && r[0].data.posts) || [];
       var users = (r[1].data && r[1].data.users) || [];
-      var results = q ? '<div class="cg-card"><div class="cg-card-h">People</div>' +
+      var people = '<div class="cg-card"><div class="cg-card-h">' + (q ? 'Results for “' + esc(q) + '”' : 'Discover creators') + '</div>' +
         (users.map(function (u) {
           return '<a data-link href="/profile/' + esc(u.username) + '" class="cg-creator">' +
-            '<span class="avatar avatar-sm"><img src="' + esc(img(u.profile_picture)) + '" alt=""></span>' +
-            '<span><b>' + esc(u.username) + '</b> ' + verifiedBadge(u.is_verified) + '<br><span style="color:#8e8e8e;font-size:.8rem">' + esc(u.full_name) + ' · ' + nfmt(u.followers) + ' followers</span></span></a>';
-        }).join('') || '<div class="cg-empty">No people found.</div>') + '</div>' : '';
-      var grid = '<div class="cg-grid">' + posts.map(function (p) {
+            '<span class="cg-ring"><span class="avatar avatar-sm"><img src="' + esc(img(u.profile_picture)) + '" alt=""></span></span>' +
+            '<span style="flex:1"><b>' + esc(u.username) + '</b> ' + verifiedBadge(u.is_verified) +
+            '<br><span style="color:#8e8e8e;font-size:.8rem">' + esc(u.full_name) + ' · ' + nfmt(u.followers) + ' followers</span></span>' +
+            '<span class="btn btn-secondary btn-sm">View</span></a>';
+        }).join('') || '<div class="cg-empty">No people found.</div>') + '</div>';
+      var grid = q ? '' : '<div class="cg-card-h" style="margin:4px 2px 8px">Explore photos</div><div class="cg-grid">' + posts.map(function (p) {
         return '<a data-link href="/profile/' + esc(p.username) + '" class="cg-grid-cell"><img src="' + esc(img(p.image_url)) + '" alt=""></a>';
       }).join('') + '</div>';
-      mount('<form id="cg-search" class="cg-searchbar"><input class="px-input" id="sq" placeholder="Search creators…" value="' + esc(q) + '"><button class="btn btn-primary">Search</button></form>' + results + grid);
+      mount('<form id="cg-search" class="cg-searchbar"><input class="px-input" id="sq" placeholder="Search creators…" value="' + esc(q) + '"><button class="btn btn-primary">Search</button></form>' + people + grid);
       document.getElementById('cg-search').addEventListener('submit', function (e) { e.preventDefault(); navigate('/explore?q=' + encodeURIComponent(document.getElementById('sq').value)); });
     });
   }
