@@ -285,6 +285,9 @@ body { background: var(--cg-bg); color: var(--cg-ink); }
 .cg-admin th { color: #8e8e8e; font-weight: 600; }
 
 /* ── SPA components ──────────────────────────────────── */
+.cg-feed.cg-wide { max-width: 920px; }
+.cg-admin th, .cg-admin td { white-space: nowrap; }
+.cg-admin td:nth-child(3), .cg-admin td:nth-child(4) { white-space: normal; }
 .cg-h2 { font-size: 1.15rem; font-weight: 700; margin: 0 0 12px; }
 .cg-mb { margin-bottom: 10px; }
 .cg-err { color: #ed4956; font-size: .85rem; margin: 10px 0 0; }

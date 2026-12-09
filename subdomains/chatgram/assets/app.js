@@ -62,8 +62,8 @@
       '<a data-link href="/" class="px-brand cg-brand"><span>ChatGram</span></a>' +
       '<nav class="px-nav-links">' + links + '</nav></div></header>';
   }
-  function mount(html) {
-    document.getElementById('app').innerHTML = nav() + '<div class="cg-feed">' + html + '</div>';
+  function mount(html, cls) {
+    document.getElementById('app').innerHTML = nav() + '<div class="cg-feed ' + (cls || '') + '">' + html + '</div>';
     var lo = document.getElementById('cg-logout');
     if (lo) lo.addEventListener('click', function (e) { e.preventDefault(); setToken(''); me = null; navigate('/'); });
   }
@@ -333,7 +333,7 @@
         return '<tr><td>' + u.id + '</td><td>@' + esc(u.username) + '</td><td>' + esc(u.full_name) + '</td><td>' + esc(u.email) + '</td><td>' + esc(u.role) + '</td><td>' + btn + '</td></tr>';
       }).join('');
       mount('<h2 class="cg-h2">Moderation Console</h2>' + cards +
-        '<div class="cg-card"><table class="cg-admin"><thead><tr><th>ID</th><th>User</th><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>');
+        '<div class="cg-card"><table class="cg-admin"><thead><tr><th>ID</th><th>User</th><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>', 'cg-wide');
       [].forEach.call(document.querySelectorAll('.cg-role'), function (b) {
         b.addEventListener('click', function () {
           api('PUT', '/admin/users/' + b.getAttribute('data-id') + '/role', { role: b.getAttribute('data-role') }).then(function () { pageAdmin(); });
