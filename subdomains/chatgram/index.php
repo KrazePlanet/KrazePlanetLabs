@@ -10,27 +10,38 @@ if ($rel !== '/' && str_ends_with($rel, '/')) {
 }
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-match (true) {
-    $rel === '/login'          && $method === 'POST' => action_login(),
-    $rel === '/register'       && $method === 'POST' => action_register(),
-    $rel === '/logout'         && $method === 'POST' => action_logout(),
-    $rel === '/profile/avatar' && $method === 'POST' => action_update_avatar(),
-    $rel === '/profile/bio'    && $method === 'POST' => action_update_bio(),
-    $rel === '/post/create'    && $method === 'POST' => action_create_post(),
-    $rel === '/post/like'      && $method === 'POST' => action_toggle_like(),
-    $rel === '/follow'         && $method === 'POST' => action_toggle_follow(),
-    $rel === '/admin/role'     && $method === 'POST' => action_admin_set_role(),
-    $rel === '/admin/post/delete' && $method === 'POST' => action_admin_delete_post(),
+// JSON REST API (JWT Bearer) — handles /api/* and exits before the SPA shell.
+if ($rel === '/api' || str_starts_with($rel, '/api/')) {
+    require_once __DIR__ . '/lib/api.php';
+    api_dispatch($rel, $method);
+}
 
-    $rel === '/'                                         => page_home(),
-    $rel === '/explore'                                  => page_explore(),
-    (bool)preg_match('#^/profile/(\d+)$#', $rel, $m)     => page_profile((int)$m[1]),
-    $rel === '/settings'                                 => page_settings(),
-    $rel === '/admin'                                    => page_admin(),
-    $rel === '/login'                                    => page_login(),
-    $rel === '/register'                                 => page_register(),
-    default                                              => page_404(),
-};
+// Every other route serves the single-page app shell; app.js does the routing
+// and talks to the JSON API. (Server-rendered pages in lib/ are no longer used.)
+render_spa_shell();
+
+function render_spa_shell(): void {
+    $assets = url('assets');
+    header('Content-Type: text/html; charset=UTF-8');
+    ?><!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatGram</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Grand+Hotel&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="<?= h($assets) ?>/styles.css">
+  <link rel="stylesheet" href="<?= h($assets) ?>/chatgram.css">
+</head>
+<body>
+  <div id="app"></div>
+  <script src="<?= h($assets) ?>/app.js"></script>
+</body>
+</html>
+<?php
+}
 
 /* ══════════════════════════════════════════════════════════
    PAGE: HOME / COMMUNITY FEED

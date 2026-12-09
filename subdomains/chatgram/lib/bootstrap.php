@@ -66,14 +66,17 @@ function install_schema(PDO $pdo, bool $reset = false): void {
         username VARCHAR(50) NOT NULL UNIQUE,
         email VARCHAR(190) NOT NULL UNIQUE,
         password_hash VARCHAR(255) NOT NULL,
+        full_name VARCHAR(100) DEFAULT '',
         bio VARCHAR(255) DEFAULT '',
         website VARCHAR(120) DEFAULT '',
         location VARCHAR(100) DEFAULT '',
         avatar VARCHAR(255) DEFAULT 'assets/faces/f06.jpg',
+        profile_picture VARCHAR(255) DEFAULT NULL,
         followers INT DEFAULT 0,
         following INT DEFAULT 0,
         is_admin TINYINT(1) DEFAULT 0,
         is_verified TINYINT(1) DEFAULT 0,
+        role VARCHAR(20) DEFAULT 'user',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )");
 
@@ -130,6 +133,10 @@ function install_schema(PDO $pdo, bool $reset = false): void {
                 $u[4], $u[5], $u[6], $u[7], $u[8], $u[9], $u[10], $u[11],
             ]);
         }
+
+        // Mirror the REST-API field names (full_name / profile_picture / role)
+        // onto the seed rows so the /api layer and the HTML UI share one dataset.
+        $pdo->exec("UPDATE users SET full_name = name, profile_picture = avatar, role = IF(is_admin = 1, 'admin', 'user')");
 
         $ids = [];
         foreach (['team@chatgram.app', 'lena.frost@fastmail.com', 'marco.reyes@gmail.com', 'aisha.khan@outlook.com', 'daniel.ward@proton.me'] as $e) {

@@ -32,6 +32,19 @@ body { background: var(--cg-bg); color: var(--cg-ink); }
   -webkit-text-fill-color: initial;
 }
 
+/* SPA nav: brand on the left, links/actions pushed to the right. */
+.cg-nav .px-nav-links {
+  margin-left: auto;
+  gap: 8px;
+}
+.cg-nav .px-nav-link {
+  font-weight: 600;
+  color: var(--cg-ink);
+}
+.cg-nav .px-nav-link:hover {
+  background: #f0f0f0;
+}
+
 /* primary buttons become Instagram blue */
 .btn-primary {
   background: var(--cg-blue) !important;
@@ -253,6 +266,23 @@ body { background: var(--cg-bg); color: var(--cg-ink); }
 }
 .cg-guest { margin-bottom: 22px; }
 .cg-guest-title { color: var(--cg-ink); font-weight: 600; margin-bottom: 14px; }
+
+/* ── SPA pages ───────────────────────────────────────── */
+.avatar-lg { width: 86px; height: 86px; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.cg-profile-head { display: flex; gap: 22px; align-items: center; background: #fff; border: 1px solid var(--cg-line); border-radius: 12px; padding: 20px; margin-bottom: 18px; }
+.cg-profile-name { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.cg-profile-handle { color: #262626; font-size: .9rem; margin-top: 2px; }
+.cg-profile-email { color: #8e8e8e; font-size: .82rem; margin-top: 2px; }
+.cg-profile-bio { margin: 8px 0 0; font-size: .9rem; }
+.cg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.cg-grid-cell { aspect-ratio: 1/1; background: #000; border-radius: 4px; overflow: hidden; }
+.cg-grid-cell img { width: 100%; height: 100%; object-fit: cover; }
+.cg-like { font-size: 1.5rem; line-height: 1; color: #262626; }
+.cg-like.liked { color: var(--cg-red); }
+.cg-admin { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.cg-admin th, .cg-admin td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--cg-line); }
+.cg-admin th { color: #8e8e8e; font-weight: 600; }
 
 @media (max-width: 560px) {
   .cg-feed { padding: 12px 10px 80px; }
