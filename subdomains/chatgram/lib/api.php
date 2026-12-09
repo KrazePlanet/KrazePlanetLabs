@@ -279,15 +279,27 @@ function api_update_profile(): never {
 
 function api_list_posts(): never {
     $viewer = api_auth();   // feed requires login
+    $vid = (int)$viewer['id'];
     $liked = [];
     $lq = db()->prepare("SELECT post_id FROM likes WHERE user_id = ?");
-    $lq->execute([(int)$viewer['id']]);
+    $lq->execute([$vid]);
     foreach ($lq->fetchAll(PDO::FETCH_COLUMN) as $pid) $liked[(int)$pid] = true;
-    $rows = db()->query(
-        "SELECT p.*, u.username, u.full_name, u.name, u.avatar, u.profile_picture, u.is_verified
-         FROM posts p JOIN users u ON u.id = p.user_id
-         ORDER BY p.id DESC"
-    )->fetchAll();
+    $cols = "p.*, u.username, u.full_name, u.name, u.avatar, u.profile_picture, u.is_verified";
+    if (($_GET['scope'] ?? '') === 'explore') {
+        // Explore: all PUBLIC posts for discovery (no emails/PII, just public content).
+        $rows = db()->query(
+            "SELECT $cols FROM posts p JOIN users u ON u.id = p.user_id ORDER BY p.id DESC"
+        )->fetchAll();
+    } else {
+        // Home timeline: the caller's OWN posts + posts from accounts they follow.
+        $st = db()->prepare(
+            "SELECT $cols FROM posts p JOIN users u ON u.id = p.user_id
+             WHERE p.user_id = ? OR p.user_id IN (SELECT following_id FROM follows WHERE follower_id = ?)
+             ORDER BY p.id DESC"
+        );
+        $st->execute([$vid, $vid]);
+        $rows = $st->fetchAll();
+    }
     $posts = [];
     foreach ($rows as $r) {
         $item = api_post_public($r);

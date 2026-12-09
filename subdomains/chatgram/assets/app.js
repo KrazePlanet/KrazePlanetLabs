@@ -131,17 +131,19 @@
   /* ── FEED ──────────────────────────────────────────── */
   function pageFeed() {
     if (!token) return guestGate();
-    Promise.all([api('GET', '/posts'), api('GET', '/users')]).then(function (r) {
-      var posts = (r[0].data && r[0].data.posts) || [];
-      var creators = (r[1].data && r[1].data.users) || [];
+    api('GET', '/posts').then(function (res) {
+      var posts = (res.data && res.data.posts) || [];
       var filter = new URLSearchParams(location.search).get('filter') || 'all';
       var shown = posts.slice();
       if (filter === 'popular') shown.sort(function (a, b) { return b.likes - a.likes; });
       if (filter === 'featured') shown = shown.filter(function (p) { return p.is_verified; });
 
+      // Stories come from your timeline (you + people you follow), not a global list.
+      var seen = {}, creators = [];
+      posts.forEach(function (p) { if (!me || p.user_id !== me.id) { if (!seen[p.username]) { seen[p.username] = 1; creators.push(p); } } });
       var stories = '<div class="cg-stories">';
-      if (token && me) stories += storyEl('/settings', me.profile_picture, 'Your story', true);
-      creators.forEach(function (c) { if (!me || c.id !== me.id) stories += storyEl('/profile/' + c.username, c.profile_picture, c.username, false); });
+      if (me) stories += storyEl('/settings', me.profile_picture, 'Your story', true);
+      creators.forEach(function (c) { stories += storyEl('/profile/' + c.username, c.profile_picture, c.username, false); });
       stories += '</div>';
 
       var composer = token
@@ -158,7 +160,9 @@
       var tabs = '<div class="cg-tabs">' +
         tabEl('all', filter, 'For you') + tabEl('popular', filter, 'Popular') + tabEl('featured', filter, 'Featured') + '</div>';
 
-      var feed = shown.map(postCard).join('') || '<div class="cg-empty">No posts in this view.</div>';
+      var feed = shown.map(postCard).join('') ||
+        '<div class="cg-empty"><b>Your feed is quiet.</b><br>Follow creators to see their posts here.<br>' +
+        '<a data-link href="/explore" class="btn btn-primary btn-sm" style="margin-top:12px">Explore creators</a></div>';
       mount(stories + composer + tabs + feed);
       bindPostActions();
       bindComposer();
@@ -195,7 +199,7 @@
   function pageExplore() {
     if (!token) return guestGate('Log in to explore creators and photos.');
     var q = new URLSearchParams(location.search).get('q') || '';
-    Promise.all([api('GET', '/posts'), api('GET', '/users' + (q ? '?q=' + encodeURIComponent(q) : ''))]).then(function (r) {
+    Promise.all([api('GET', '/posts?scope=explore'), api('GET', '/users' + (q ? '?q=' + encodeURIComponent(q) : ''))]).then(function (r) {
       var posts = (r[0].data && r[0].data.posts) || [];
       var users = (r[1].data && r[1].data.users) || [];
       var people = '<div class="cg-card"><div class="cg-card-h">' + (q ? 'Results for “' + esc(q) + '”' : 'Discover creators') + '</div>' +
