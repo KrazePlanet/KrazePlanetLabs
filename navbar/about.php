@@ -1,6 +1,6 @@
 <?php
 // about.php - About KrazePlanet Labs. Short, one column, beginner friendly. Public page.
-// Numbers come from data/labs.json, so they never go out of date.
+// Numbers come from data/web.json + data/api.json, so they never go out of date.
 require_once __DIR__ . '/../config/sso.php';
 require_once __DIR__ . '/../config/labs.php';
 require_once __DIR__ . '/../config/interview.php';

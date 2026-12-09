@@ -1,5 +1,5 @@
 <?php
-// config/labs.php - The lab list (data/labs.json) indexed for lookups.
+// config/labs.php - The lab lists (data/web.json, data/api.json) indexed for lookups.
 // A lab's id is its "access" path, e.g. "/subdomains/tutorialrepublic" - the
 // same id the central server stores when a student marks it solved.
 
@@ -12,7 +12,7 @@ function krazeLabSlug($access) {
 }
 
 // "Source code" in a lab's ⋯ menu: the lab's folder in the public KrazePlanetLabs repo,
-// built from its "access" in data/labs.json:
+// built from its "access" in data/web.json or data/api.json:
 //   "/subdomains/tutorialrepublic" -> github.com/KrazePlanet/KrazePlanetLabs/tree/main/subdomains/tutorialrepublic
 // Labs on their own domain ("https://...") have no folder there, so they get no link ('').
 const KRAZE_LAB_CODE_REPO = 'KrazePlanet/KrazePlanetLabs';
@@ -130,7 +130,7 @@ function krazeReadmeUrl($githubUser, $kpUser, $branch = 'main') {
     return 'https://github.com/' . $githubUser . '/' . KRAZE_REPORTS_REPO . '/new/' . rawurlencode($branch) . '?filename=README.md&value=' . rawurlencode(krazeReadmeText($kpUser));
 }
 
-// Reports are grouped in one folder per bug type (the category in data/labs.json):
+// Reports are grouped in one folder per bug type (the category in data/web.json or data/api.json):
 //   "Cross-Site Scripting" + /subdomains/tutorialrepublic -> Cross-Site Scripting/tutorialrepublic.md
 // A "/" in a category would make a sub-folder, so it becomes "-":
 //   "Username/Email Enumeration" -> "Username-Email Enumeration"
@@ -309,12 +309,46 @@ function krazeReportCheck($labId, $repo) {
     return ['ok' => false, 'reason' => $unreachable ? 'unreachable' : 'no_report', 'url' => $pageUrl($paths[0])];
 }
 
+// Two tracks on the home page, picked from the navbar's "Labs" menu. Each track's labs
+// live in their own file, grouped by category:
+//   /               -> Web App Security labs, data/web.json
+//   /?track=api     -> API Security labs,     data/api.json
+// A lab's id is its "access" path, not its file, so moving a lab between files keeps
+// its progress and points.
+const KRAZE_LAB_TRACKS = [
+    'web' => ['name' => 'Web App Security', 'short' => 'web', 'icon' => 'bi-window-stack', 'url' => '/index.php',
+              'desc' => 'XSS, SQLi, SSRF and more', 'file' => 'web.json', 'accent' => '#38bdf8'],
+    'api' => ['name' => 'API Security', 'short' => 'API', 'icon' => 'bi-braces', 'url' => '/index.php?track=api',
+              'desc' => 'BOLA, JWT, mass assignment', 'file' => 'api.json', 'accent' => '#a78bfa'],
+];
+
+// The track the current request asks for ('web' unless ?track=api)
+function krazeCurrentTrack() {
+    return (($_GET['track'] ?? '') === 'api') ? 'api' : 'web';
+}
+
+// Category => labs for one track ('web' / 'api'), or for every track when $track is null.
+function krazeLabCategories($track = null) {
+    static $byTrack = [];
+    $out = [];
+    foreach (KRAZE_LAB_TRACKS as $key => $info) {
+        if ($track !== null && $key !== $track) continue;
+        if (!isset($byTrack[$key])) {
+            $raw = json_decode((string)@file_get_contents(__DIR__ . '/../data/' . $info['file']), true);
+            $byTrack[$key] = is_array($raw) ? $raw : [];
+        }
+        foreach ($byTrack[$key] as $category => $labs) {
+            $out[$category] = array_merge($out[$category] ?? [], (array)$labs);
+        }
+    }
+    return $out;
+}
+
 function krazeLabCatalog() {
     static $cat = null;
     if ($cat !== null) return $cat;
-    $raw = json_decode((string)@file_get_contents(__DIR__ . '/../data/labs.json'), true);
     $cat = ['byId' => [], 'byCategory' => []];
-    foreach (is_array($raw) ? $raw : [] as $category => $labs) {
+    foreach (krazeLabCategories() as $category => $labs) {
         foreach ((array)$labs as $lab) {
             $id = (string)($lab['access'] ?? '');
             if ($id === '') continue;

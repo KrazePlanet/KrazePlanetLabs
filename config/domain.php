@@ -13,7 +13,7 @@ function getKrazeBaseDomain() {
     return $host;
 }
 
-// Maps a labs.json "access" path to the URL students open.
+// Maps a lab's "access" path (data/web.json, data/api.json) to the URL students open.
 // Locally (no LAB_BASE_DOMAIN) labs stay at /subdomains/<lab>.
 // In production LAB_BASE_DOMAIN=pwnedbox.site turns /subdomains/race_condition
 // into https://race-condition.pwnedbox.site/ (underscores are not valid in hostnames).

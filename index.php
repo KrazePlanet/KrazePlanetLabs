@@ -4,8 +4,6 @@ require_once __DIR__ . '/config/sso.php';
 // opens a lab, bookmarks it, marks it solved or writes a report.
 startKrazeSession();
 
-// Shared data for the labs listing
-$categories = json_decode(file_get_contents(__DIR__ . '/data/labs.json'), true) ?: [];
 require __DIR__ . '/includes/category_icons.php';
 $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 
@@ -18,6 +16,11 @@ $blogUrl = fn($name) => 'https://blog.krazeplanet.com/templates/blog-post.html?i
 // "/subdomains/tutorialrepublic" -> "tutorialrepublic"; a full URL -> its first host label.
 require_once __DIR__ . '/config/labs.php';
 $labSlug = fn($access) => krazeLabSlug($access); // same rule the Solved check uses (navbar/portal.php)
+
+// Web App Security (default, data/web.json) or API Security (?track=api, data/api.json)
+$track = krazeCurrentTrack();
+$trackInfo = KRAZE_LAB_TRACKS[$track];
+$categories = krazeLabCategories($track);
 
 // Solution:  blog.krazeplanet.com/templates/blog-post.html?id=<slug>
 // Report:    github.com/<repo>/new/<branch>?filename=<Category>/<slug>.md&value=<template>
@@ -61,14 +64,17 @@ MD,
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KrazePlanet - Web Security Training Platform</title>
   <?php
+    $pageTitle = $track === 'api' ? 'KrazePlanet - API Security Labs' : 'KrazePlanet - Web Security Training Platform';
     $labTotal = 0;
     foreach ($categories as $catLabs) $labTotal += is_array($catLabs) ? count($catLabs) : 0;
-    $metaDesc = "Free hands-on web security labs: {$labTotal} labs across " . count($categories) . " bug types, from XSS and SQL injection to SSRF and request smuggling. Find the vulnerability yourself, then check the solution.";
+    $metaDesc = $track === 'api'
+      ? "Free hands-on API security labs: {$labTotal} labs across " . count($categories) . " bug types, from BOLA and mass assignment to JWT forgery and SSRF. Find the vulnerability yourself, then check the solution."
+      : "Free hands-on web security labs: {$labTotal} labs across " . count($categories) . " bug types, from XSS and SQL injection to SSRF and request smuggling. Find the vulnerability yourself, then check the solution.";
   ?>
+  <title><?= $e($pageTitle) ?></title>
   <meta name="description" content="<?= $e($metaDesc) ?>">
-  <meta property="og:title" content="KrazePlanet - Web Security Training Platform">
+  <meta property="og:title" content="<?= $e($pageTitle) ?>">
   <meta property="og:description" content="<?= $e($metaDesc) ?>">
   <meta property="og:type" content="website">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -1163,7 +1169,7 @@ MD,
     <section class="hero">
       <div class="hero-main">
         <!-- Shown to everyone, so it's clear straight away that the labs are free -->
-        <div class="hero-eyebrow"><span class="dot"></span> Free · Hands-on web security labs</div>
+        <div class="hero-eyebrow"><span class="dot"></span> Free · Hands-on <?= $e($trackInfo['short']) ?> security labs</div>
 <?php if ($signedIn): ?>
         <!-- Returning student: a personal greeting and their next lab, ready to open -->
         <h1 class="hero-title">Welcome back, <?= $e($_SESSION['username'] ?? 'hacker') ?></h1>
@@ -1181,17 +1187,22 @@ MD,
           </div>
         </div>
         <div class="next-card nc-done" id="heroAllDone" hidden>
-          <div class="nc-title">You've solved every lab 🎉</div>
+          <div class="nc-title">You've solved every <?= $e($trackInfo['short']) ?> lab 🎉</div>
           <div class="nc-cat">New labs are added regularly. Check back soon.</div>
         </div>
 <?php else: ?>
+<?php if ($track === 'api'): ?>
+        <h1 class="hero-title">Learn API hacking by breaking real endpoints</h1>
+        <p class="hero-subtitle">Every lab is an API with a real vulnerability. Find it yourself, then check the solution.</p>
+<?php else: ?>
         <h1 class="hero-title">Learn web hacking by finding real bugs</h1>
         <p class="hero-subtitle">Every lab hides a real vulnerability. Find it yourself, then check the solution.</p>
+<?php endif; ?>
         <div class="hero-actions">
           <button type="button" class="hero-btn hero-btn-primary" id="heroStartBtn">
             <i class="bi bi-play-fill"></i> <span>Start your first lab</span>
           </button>
-          <a class="hero-btn hero-btn-ghost" href="<?= $e(krazeLoginUrl('/index.php', 'signup')) ?>">Create free account</a>
+          <a class="hero-btn hero-btn-ghost" href="<?= $e(krazeLoginUrl($trackInfo['url'], 'signup')) ?>">Create free account</a>
         </div>
 <?php endif; ?>
       </div>
@@ -1277,7 +1288,7 @@ MD,
         $isH1 = (bool)preg_match('~hackerone\.com/reports/(\d+)~', $report, $m);
         $reportLabel = $isH1 ? 'HackerOne report' : 'Bug bounty tip';
         $reportTitle = $isH1 ? 'Read the original HackerOne report #' . $m[1] : 'Read the bug bounty tip this lab is based on';
-        // "Source code" in the ⋯ menu, from the lab's "access" in data/labs.json
+        // "Source code" in the ⋯ menu, from the lab's "access" in data/web.json or data/api.json
         $codeUrl = krazeLabCodeUrl($lab['access']);
 ?>
       <div class="lab-card" data-lab-slug="<?= $e($labSlug($lab['access'])) ?>" data-report-path="<?= $e(krazeReportPath($lab['access'])) ?>"<?= $codeUrl !== '' ? ' data-code-url="' . $e($codeUrl) . '"' : '' ?>>
@@ -1326,6 +1337,9 @@ MD,
 
       const allLabCards = document.querySelectorAll('.lab-card');
       const totalLabs = allLabCards.length;
+      // Only this track's labs are on the page (web or API): counts must ignore the other track's
+      const pageLabIds = new Set(Array.from(allLabCards, (c) => c.querySelector('a.btn-ACCESS')?.getAttribute('data-lab-id') || ''));
+      const countOnPage = (ids) => ids.filter((id) => pageLabIds.has(id)).length;
 
       // Number the labs 1..N across the whole list (the number turns into a ✓ once solved)
       allLabCards.forEach((card, idx) => {
@@ -2115,7 +2129,7 @@ MD,
       }
 
       function updateProgressBar() {
-        const solvedCount = solvedLabs.length;
+        const solvedCount = countOnPage(solvedLabs);
         const percent = totalLabs > 0 ? Math.round((solvedCount / totalLabs) * 100) : 0;
 
         if (userProgressBar) {
@@ -2275,7 +2289,7 @@ MD,
       const categorySidebarList = document.getElementById('categorySidebarList');
 
       function updateBookmarkTabCount() {
-        const bCount = bookmarkedLabs.length;
+        const bCount = countOnPage(bookmarkedLabs);
         const sidebarBCount = document.getElementById('sidebarBookmarkCount');
         if (sidebarBCount) {
           sidebarBCount.textContent = bCount;

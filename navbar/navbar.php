@@ -1,9 +1,12 @@
 <?php
 // navbar.php - KrazePlanet header: brand, menu links and the account menu
 require_once __DIR__ . '/../config/sso.php';
+require_once __DIR__ . '/../config/labs.php'; // KRAZE_LAB_TRACKS for the "Labs" menu
 startKrazeSession();
 
 $current_page = basename($_SERVER['PHP_SELF']);
+// Which lab track the home page is showing (highlights it in the "Labs" menu)
+$navTrack = $current_page === 'index.php' ? krazeCurrentTrack() : null;
 
 // Account details come from the session (filled at sign-in from the central login server).
 $user_email_display = $_SESSION['user_email'] ?? 'trainee@krazeplanet.com';
@@ -280,6 +283,55 @@ $baseDomain = getKrazeBaseDomain();
     color: #f87171 !important;
   }
 
+  /* "Labs" menu: Web App Security / API Security */
+  .nav-labs-toggle { background: none; border: none; cursor: pointer; gap: 6px; }
+  .nav-labs-toggle .bi-chevron-down { font-size: 0.7rem; transition: transform 0.2s ease; }
+  .nav-labs-toggle[aria-expanded="true"] .bi-chevron-down { transform: rotate(180deg); }
+  .nav-labs-menu { min-width: 370px !important; padding: 8px !important; }
+  .nav-labs-menu .nl-head { padding: 6px 10px 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; }
+  .nav-labs-menu li + li { margin-top: 4px; }
+  /* Each track has its own accent (--acc), set inline from KRAZE_LAB_TRACKS */
+  .nav-labs-menu .dropdown-item.nl-item {
+    display: flex !important; align-items: center !important; gap: 14px !important;
+    padding: 10px 12px 10px 10px !important; border-radius: 12px !important;
+    border: 1px solid transparent; white-space: normal;
+  }
+  .nav-labs-menu .nl-icon {
+    width: 40px; height: 40px; flex-shrink: 0; border-radius: 11px; display: grid; place-items: center;
+    background: color-mix(in srgb, var(--acc) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--acc) 30%, transparent);
+    transition: background 0.15s ease;
+  }
+  .nav-labs-menu .nl-item .nl-icon i,
+  .nav-labs-menu .nl-item:hover .nl-icon i { color: var(--acc) !important; font-size: 18px !important; width: auto !important; }
+  .nav-labs-menu .nl-text { flex: 1; min-width: 0; }
+  .nav-labs-menu .nl-name { display: block; color: #e2e8f0; font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+  .nav-labs-menu .nl-desc { display: block; color: #7c8798; font-size: 12.5px; font-weight: 400; margin-top: 2px; }
+  .nav-labs-menu .nl-count {
+    flex-shrink: 0; font-size: 11.5px; font-weight: 600; color: #94a3b8; font-variant-numeric: tabular-nums;
+    padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .nav-labs-menu .nl-item:hover { background: rgba(255, 255, 255, 0.045) !important; }
+  .nav-labs-menu .nl-item:hover .nl-name { color: #fff; }
+  .nav-labs-menu .nl-item:hover .nl-icon { background: color-mix(in srgb, var(--acc) 22%, transparent); }
+  /* The track you're on */
+  .nav-labs-menu .nl-item.active,
+  .nav-labs-menu .nl-item.active:hover {
+    background: color-mix(in srgb, var(--acc) 8%, transparent) !important;
+    border-color: color-mix(in srgb, var(--acc) 28%, transparent);
+  }
+  .nav-labs-menu .nl-item.active .nl-name { color: #fff; }
+  .nav-labs-menu .nl-item.active .nl-count {
+    color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, transparent); border-color: color-mix(in srgb, var(--acc) 30%, transparent);
+  }
+  /* Invisible bridge over the gap above the menu, so moving the mouse down to it doesn't close it */
+  .nav-labs-menu::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
+
+  @media (max-width: 1199.98px) {
+    .nav-labs-toggle { width: 100%; justify-content: space-between; }
+    .nav-labs-menu { position: static !important; transform: none !important; margin: 4px 0 6px !important; min-width: 0 !important; box-shadow: none !important; }
+  }
+
   /* Below 1200px the menu is a drawer that slides in from the right */
   .vexium-navbar .navbar-toggler {
     border-radius: 0;
@@ -463,6 +515,25 @@ $baseDomain = getKrazeBaseDomain();
       <!-- Right: Menu links -->
       <div class="nav-links-area ms-xl-auto my-2 my-xl-0">
         <div class="nav-pill-wrapper">
+          <div class="dropdown nav-labs">
+            <button type="button" class="nav-pill-link nav-labs-toggle <?php echo $navTrack ? 'active' : ''; ?>" data-bs-toggle="dropdown" aria-expanded="false">
+              Labs <i class="bi bi-chevron-down"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-dark custom-nav-dropdown nav-labs-menu">
+              <li class="nl-head">Lab tracks</li>
+<?php foreach (KRAZE_LAB_TRACKS as $tk => $t):
+        $tCount = 0;
+        foreach (krazeLabCategories($tk) as $tLabs) $tCount += count((array)$tLabs); ?>
+              <li>
+                <a class="dropdown-item nl-item<?php echo $navTrack === $tk ? ' active' : ''; ?>" style="--acc: <?php echo $t['accent']; ?>" href="<?php echo htmlspecialchars($t['url']); ?>"<?php echo $navTrack === $tk ? ' aria-current="page"' : ''; ?>>
+                  <span class="nl-icon"><i class="bi <?php echo $t['icon']; ?>"></i></span>
+                  <span class="nl-text"><span class="nl-name"><?php echo htmlspecialchars($t['name']); ?></span><span class="nl-desc"><?php echo htmlspecialchars($t['desc']); ?></span></span>
+                  <span class="nl-count" title="<?php echo $tCount; ?> labs"><?php echo $tCount; ?> labs</span>
+                </a>
+              </li>
+<?php endforeach; ?>
+            </ul>
+          </div>
           <a class="nav-pill-link <?php echo ($current_page === 'scoreboard.php') ? 'active' : ''; ?>" href="/navbar/scoreboard.php">Scoreboard</a>
           <a class="nav-pill-link <?php echo ($current_page === 'https://academy.krazeplanet.com') ? 'active' : ''; ?>" href="https://academy.krazeplanet.com" target="_blank" rel="noopener noreferrer">Courses</a>
           <a class="nav-pill-link" href="https://kzctf.com" target="_blank" rel="noopener">CTF</a>
@@ -551,7 +622,7 @@ $baseDomain = getKrazeBaseDomain();
   if (backdrop) backdrop.addEventListener('click', () => setOpen(false));
   if (closeBtn) closeBtn.addEventListener('click', () => setOpen(false));
   drawer.addEventListener('click', (e) => {
-    if (isDrawerMode() && e.target.closest('a.nav-pill-link, a.btn-vexium-login')) setOpen(false);
+    if (isDrawerMode() && e.target.closest('a.nav-pill-link, a.btn-vexium-login, .nav-labs-menu a.dropdown-item')) setOpen(false);
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && drawer.classList.contains('show')) setOpen(false);
@@ -565,6 +636,34 @@ $baseDomain = getKrazeBaseDomain();
   });
 
   window.kpNavDrawer = { open: () => setOpen(true), close: () => setOpen(false), isOpen: () => drawer.classList.contains('show') };
+})();
+
+// "Labs" menu opens on hover on desktop (mouse + wide screen). Touch screens and the
+// mobile drawer keep tap-to-open. Uses Bootstrap's own dropdown, so keyboard and
+// aria-expanded keep working.
+(function () {
+  const wrap = document.querySelector('.nav-labs');
+  const btn = wrap && wrap.querySelector('.nav-labs-toggle');
+  if (!btn) return;
+  const canHover = () => window.matchMedia('(hover: hover) and (min-width: 1200px)').matches;
+  const dropdown = () => window.bootstrap ? bootstrap.Dropdown.getOrCreateInstance(btn) : null;
+  let closeTimer = null;
+  wrap.addEventListener('mouseenter', () => {
+    if (!canHover()) return;
+    clearTimeout(closeTimer);
+    dropdown()?.show();
+    btn.blur(); // show() focuses the button, which draws a focus box on a plain hover
+  });
+  wrap.addEventListener('mouseleave', () => {
+    if (!canHover()) return;
+    closeTimer = setTimeout(() => dropdown()?.hide(), 150); // short grace period for a wobbly mouse
+  });
+  // Already open from hovering: a click shouldn't toggle it shut. Bootstrap handles the
+  // click on document in the capture phase, so this has to catch it earlier, on window.
+  window.addEventListener('click', (e) => {
+    if (canHover() && e.target.closest && e.target.closest('.nav-labs-toggle') === btn
+        && btn.getAttribute('aria-expanded') === 'true') { e.preventDefault(); e.stopPropagation(); }
+  }, true);
 })();
 
 function handleUserLogout(e) {
