@@ -102,6 +102,15 @@ function install_schema(PDO $pdo, bool $reset = false): void {
         FOREIGN KEY(post_id) REFERENCES posts(id)
     )");
 
+    $pdo->exec("CREATE TABLE IF NOT EXISTS follows (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        follower_id INT NOT NULL,
+        following_id INT NOT NULL,
+        UNIQUE KEY uq_ff(follower_id, following_id),
+        FOREIGN KEY(follower_id) REFERENCES users(id),
+        FOREIGN KEY(following_id) REFERENCES users(id)
+    )");
+
     if ((int)$pdo->query("SELECT COUNT(*) FROM users")->fetchColumn() === 0) {
         // name, username, email, password, bio, website, location, avatar, followers, following, is_admin, is_verified
         $seed_users = [

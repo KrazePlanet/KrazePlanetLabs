@@ -84,9 +84,25 @@ function api_user_public(array $u): array {
         'email'           => $u['email'],
         'full_name'       => $full,
         'bio'             => $u['bio'] ?? '',
+        'website'         => $u['website'] ?? '',
+        'location'        => $u['location'] ?? '',
         'profile_picture' => $pic,
+        'followers'       => (int)($u['followers'] ?? 0),
+        'following'       => (int)($u['following'] ?? 0),
+        'is_verified'     => (int)($u['is_verified'] ?? 0) === 1,
         'role'            => $u['role'] ?? 'user',
     ];
+}
+
+/** Resolve the caller from the Bearer token WITHOUT failing when absent/invalid. */
+function api_auth_optional(): ?array {
+    $tok = api_bearer();
+    if (!$tok) return null;
+    $claims = jwt_decode($tok);
+    if (!$claims || empty($claims['id'])) return null;
+    $st = db()->prepare("SELECT * FROM users WHERE id = ?");
+    $st->execute([(int)$claims['id']]);
+    return $st->fetch() ?: null;
 }
 
 function api_post_public(array $p): array {
@@ -118,16 +134,27 @@ function api_dispatch(string $rel, string $method): never {
     // GET  /api/posts   |  POST /api/posts
     if ($rel === '/api/posts' && $method === 'GET')          api_list_posts();
     if ($rel === '/api/posts' && $method === 'POST')         api_create_post();
-    // POST /api/posts/{id}/like
+    // POST /api/posts/{id}/like   (toggle)
     if (preg_match('#^/api/posts/(\d+)/like$#', $rel, $m) && $method === 'POST') api_like_post((int)$m[1]);
     // DELETE /api/posts/{id}
     if (preg_match('#^/api/posts/(\d+)$#', $rel, $m) && $method === 'DELETE')    api_delete_post((int)$m[1]);
+    // GET /api/users  (discover / search ?q=)
+    if ($rel === '/api/users' && $method === 'GET')          api_list_users();
+    // POST|DELETE /api/users/{id}/follow
+    if (preg_match('#^/api/users/(\d+)/follow$#', $rel, $m) && $method === 'POST')   api_follow((int)$m[1]);
+    if (preg_match('#^/api/users/(\d+)/follow$#', $rel, $m) && $method === 'DELETE') api_unfollow((int)$m[1]);
+    // POST /api/upload   (multipart image -> {url})
+    if ($rel === '/api/upload' && $method === 'POST')        api_upload();
     // GET /api/profile/{username}
     if (preg_match('#^/api/profile/([A-Za-z0-9_.]+)$#', $rel, $m) && $method === 'GET') api_get_profile($m[1]);
     // PUT /api/profile   ← MASS ASSIGNMENT
     if ($rel === '/api/profile' && $method === 'PUT')        api_update_profile();
     // GET /api/admin/users  ← admin-only payoff
     if ($rel === '/api/admin/users' && $method === 'GET')    api_admin_users();
+    // GET /api/admin/stats  (admin-only)
+    if ($rel === '/api/admin/stats' && $method === 'GET')    api_admin_stats();
+    // PUT /api/admin/users/{id}/role  (admin-only grant/revoke)
+    if (preg_match('#^/api/admin/users/(\d+)/role$#', $rel, $m) && $method === 'PUT') api_admin_set_role((int)$m[1]);
     // GET /api/me
     if ($rel === '/api/me' && $method === 'GET')             api_me();
 
@@ -194,11 +221,29 @@ function api_get_profile(string $username): never {
     $u = $st->fetch();
     if (!$u) api_json(['message' => 'User not found'], 404);
 
+    $viewer = api_auth_optional();
+    $out = api_user_public($u);
+
+    $is_following = false;
+    if ($viewer) {
+        $f = db()->prepare("SELECT 1 FROM follows WHERE follower_id = ? AND following_id = ?");
+        $f->execute([(int)$viewer['id'], (int)$u['id']]);
+        $is_following = (bool)$f->fetchColumn();
+    }
+    $out['is_following'] = $is_following;
+    $out['is_me'] = $viewer && (int)$viewer['id'] === (int)$u['id'];
+
     $ps = db()->prepare("SELECT * FROM posts WHERE user_id = ? ORDER BY id DESC");
     $ps->execute([(int)$u['id']]);
     $posts = array_map('api_post_public', $ps->fetchAll());
+    $out_posts = [];
+    foreach ($posts as $p) { $p['likes'] = post_like_count($p['id']); $out_posts[] = $p; }
 
-    api_json(['user' => api_user_public($u), 'posts' => $posts]);
+    api_json(['user' => $out, 'posts' => $out_posts]);
+}
+
+function post_like_count(int $id): int {
+    return (int)db()->query("SELECT COUNT(*) FROM likes WHERE post_id = $id")->fetchColumn();
 }
 
 /**
@@ -232,8 +277,15 @@ function api_update_profile(): never {
 }
 
 function api_list_posts(): never {
+    $viewer = api_auth_optional();
+    $liked = [];
+    if ($viewer) {
+        $lq = db()->prepare("SELECT post_id FROM likes WHERE user_id = ?");
+        $lq->execute([(int)$viewer['id']]);
+        foreach ($lq->fetchAll(PDO::FETCH_COLUMN) as $pid) $liked[(int)$pid] = true;
+    }
     $rows = db()->query(
-        "SELECT p.*, u.username, u.full_name, u.name, u.avatar, u.profile_picture
+        "SELECT p.*, u.username, u.full_name, u.name, u.avatar, u.profile_picture, u.is_verified
          FROM posts p JOIN users u ON u.id = p.user_id
          ORDER BY p.id DESC"
     )->fetchAll();
@@ -243,7 +295,10 @@ function api_list_posts(): never {
         $item['username'] = $r['username'];
         $item['full_name'] = ($r['full_name'] ?? '') !== '' ? $r['full_name'] : ($r['name'] ?? '');
         $item['profile_picture'] = !empty($r['profile_picture']) ? $r['profile_picture'] : ($r['avatar'] ?? null);
+        $item['location'] = $r['location'] ?? '';
+        $item['is_verified'] = (int)($r['is_verified'] ?? 0) === 1;
         $item['likes'] = (int)$r['likes'];
+        $item['liked'] = isset($liked[(int)$r['id']]);
         $posts[] = $item;
     }
     api_json(['posts' => $posts]);
@@ -270,10 +325,18 @@ function api_like_post(int $id): never {
     $st->execute([$id]);
     if (!$st->fetch()) api_json(['message' => 'Post not found'], 404);
 
-    db()->prepare("INSERT IGNORE INTO likes(user_id, post_id) VALUES(?,?)")->execute([(int)$me['id'], $id]);
+    $ex = db()->prepare("SELECT 1 FROM likes WHERE user_id = ? AND post_id = ?");
+    $ex->execute([(int)$me['id'], $id]);
+    if ($ex->fetchColumn()) {
+        db()->prepare("DELETE FROM likes WHERE user_id = ? AND post_id = ?")->execute([(int)$me['id'], $id]);
+        $liked = false;
+    } else {
+        db()->prepare("INSERT IGNORE INTO likes(user_id, post_id) VALUES(?,?)")->execute([(int)$me['id'], $id]);
+        $liked = true;
+    }
     $count = (int)db()->query("SELECT COUNT(*) FROM likes WHERE post_id = $id")->fetchColumn();
     db()->prepare("UPDATE posts SET likes = ? WHERE id = ?")->execute([$count, $id]);
-    api_json(['message' => 'Post liked', 'likes' => $count]);
+    api_json(['liked' => $liked, 'likes' => $count]);
 }
 
 function api_delete_post(int $id): never {
@@ -306,4 +369,81 @@ function api_admin_users(): never {
         'role'      => $r['role'],
     ], $rows);
     api_json(['users' => $users]);
+}
+
+/* ── discover / search ────────────────────────────────── */
+function api_list_users(): never {
+    $q = trim($_GET['q'] ?? '');
+    if ($q !== '') {
+        $st = db()->prepare(
+            "SELECT * FROM users WHERE username LIKE ? OR full_name LIKE ? OR name LIKE ? ORDER BY followers DESC LIMIT 30"
+        );
+        $like = '%' . $q . '%';
+        $st->execute([$like, $like, $like]);
+        $rows = $st->fetchAll();
+    } else {
+        $rows = db()->query("SELECT * FROM users ORDER BY followers DESC LIMIT 30")->fetchAll();
+    }
+    api_json(['users' => array_map('api_user_public', $rows)]);
+}
+
+/* ── follow / unfollow ────────────────────────────────── */
+function api_follow(int $target): never {
+    $me = api_auth();
+    if ($target === (int)$me['id']) api_json(['message' => 'You cannot follow yourself'], 400);
+    $st = db()->prepare("SELECT id FROM users WHERE id = ?");
+    $st->execute([$target]);
+    if (!$st->fetch()) api_json(['message' => 'User not found'], 404);
+
+    $ins = db()->prepare("INSERT IGNORE INTO follows(follower_id, following_id) VALUES(?,?)");
+    $ins->execute([(int)$me['id'], $target]);
+    if ($ins->rowCount() > 0) {
+        db()->prepare("UPDATE users SET followers = followers + 1 WHERE id = ?")->execute([$target]);
+        db()->prepare("UPDATE users SET following = following + 1 WHERE id = ?")->execute([(int)$me['id']]);
+    }
+    $c = (int)db()->query("SELECT followers FROM users WHERE id = $target")->fetchColumn();
+    api_json(['following' => true, 'followers' => $c]);
+}
+
+function api_unfollow(int $target): never {
+    $me = api_auth();
+    $del = db()->prepare("DELETE FROM follows WHERE follower_id = ? AND following_id = ?");
+    $del->execute([(int)$me['id'], $target]);
+    if ($del->rowCount() > 0) {
+        db()->prepare("UPDATE users SET followers = GREATEST(0, followers - 1) WHERE id = ?")->execute([$target]);
+        db()->prepare("UPDATE users SET following = GREATEST(0, following - 1) WHERE id = ?")->execute([(int)$me['id']]);
+    }
+    $c = (int)db()->query("SELECT followers FROM users WHERE id = $target")->fetchColumn();
+    api_json(['following' => false, 'followers' => $c]);
+}
+
+/* ── image upload (multipart) ─────────────────────────── */
+function api_upload(): never {
+    $me = api_auth();
+    $f = $_FILES['image'] ?? $_FILES['photo'] ?? $_FILES['file'] ?? null;
+    if (!$f) api_json(['message' => 'No file uploaded (field "image")'], 400);
+    $url = save_upload($f, 6 * 1024 * 1024);
+    if ($url === '') api_json(['message' => 'Only image files up to 6 MB are allowed'], 400);
+    api_json(['url' => '/' . ltrim($url, '/')], 201);
+}
+
+/* ── admin: stats & role management ───────────────────── */
+function api_admin_stats(): never {
+    $me = api_auth();
+    if (($me['role'] ?? 'user') !== 'admin') api_json(['message' => 'Admin access required'], 403);
+    api_json(['stats' => [
+        'users'  => (int)db()->query("SELECT COUNT(*) FROM users")->fetchColumn(),
+        'posts'  => (int)db()->query("SELECT COUNT(*) FROM posts")->fetchColumn(),
+        'admins' => (int)db()->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn(),
+        'likes'  => (int)db()->query("SELECT COUNT(*) FROM likes")->fetchColumn(),
+    ]]);
+}
+
+function api_admin_set_role(int $id): never {
+    $me = api_auth();
+    if (($me['role'] ?? 'user') !== 'admin') api_json(['message' => 'Admin access required'], 403);
+    $b = api_body();
+    $role = ($b['role'] ?? '') === 'admin' ? 'admin' : 'user';
+    db()->prepare("UPDATE users SET role = ?, is_admin = ? WHERE id = ?")->execute([$role, $role === 'admin' ? 1 : 0, $id]);
+    api_json(['message' => 'Role updated', 'id' => $id, 'role' => $role]);
 }
