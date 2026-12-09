@@ -51,6 +51,12 @@
       "access": "/subdomains/chatgram"
     },
     {
+      "title": "Tasklane - Mass Assignment: Self-Register as Staff Admin via Unvalidated role Field in Signup",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/tasklane"
+    },
+    {
       "title": "crAPI - Mass Assignment: Negative Order Quantity Increases Your Balance",
       "difficulty": "Medium",
       "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
