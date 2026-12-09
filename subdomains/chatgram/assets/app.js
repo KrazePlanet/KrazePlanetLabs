@@ -35,15 +35,14 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function img(src) { src = src || ''; if (!src) return '/assets/faces/f06.jpg'; if (/^https?:|^\//.test(src)) return src; return '/' + src; }
   function nfmt(n) { n = +n || 0; return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : '' + n; }
-  function navigate(path) { history.pushState({}, '', path); render(); }
+  // Real page navigation (full request to the server) so every page URL —
+  // /, /explore, /login, /register, /profile/x, /settings, /admin — shows up as
+  // its own GET in proxies like Burp. Data still flows through /api/* via fetch.
+  function navigate(path) { window.location.assign(path); }
   function setToken(t) { token = t || ''; if (t) localStorage.setItem('cg_token', t); else localStorage.removeItem('cg_token'); }
   function verifiedBadge(on) { return on ? '<span class="cg-verified" title="Verified">' + ICON.check + '</span>' : ''; }
 
-  document.addEventListener('click', function (e) {
-    var a = e.target.closest ? e.target.closest('a[data-link]') : null;
-    if (!a) return; e.preventDefault(); navigate(a.getAttribute('href'));
-  });
-  window.addEventListener('popstate', render);
+  // data-link anchors navigate natively (no pushState interception).
 
   /* ── nav ───────────────────────────────────────────── */
   function nav() {
