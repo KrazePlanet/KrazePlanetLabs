@@ -25,6 +25,27 @@ x-defaults: &defaults
       max-size: "10m"
       max-file: "3"
 
+# Node.js API labs (apilabs/<lab>): one small container per lab, all built from
+# apilabs/Dockerfile with LAB=<folder>. The gateway sends <lab>.pwnedbox.site to
+# service apilab-<lab>. They share one PostgreSQL server (apilabs-db) on an
+# internal-only network; each lab creates and seeds its own database on start.
+x-apilab: &apilab
+  <<: *defaults
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs:
+    - /tmp
+  environment:
+    PGHOST: apilabs-db
+    PGUSER: postgres
+    PGPASSWORD: ${APILABS_DB_PASSWORD:-apilabs}
+  networks: [edge-labs, apilabs-internal]
+  depends_on:
+    apilabs-db:
+      condition: service_healthy
+  mem_limit: 160m
+  pids_limit: 64
+
 services:
   gateway:
     <<: *defaults
@@ -327,6 +348,85 @@ services:
     mem_limit: 512m
     pids_limit: 128
 
+  # ---- Node.js API labs (OWASP API Top 10) -------------------------------------
+
+  apilabs-db:
+    <<: *defaults
+    image: postgres:17-alpine
+    command: ["postgres", "-c", "max_connections=200", "-c", "shared_buffers=64MB"]
+    environment:
+      POSTGRES_PASSWORD: ${APILABS_DB_PASSWORD:-apilabs}
+    volumes:
+      # Anonymous volume: wiped by host/reset-labs.sh (labs re-seed themselves).
+      - /var/lib/postgresql/data
+    networks: [apilabs-internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 384m
+    pids_limit: 256
+
+  apilab-chatgram:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: chatgram }
+    image: krazeplanet/apilab-chatgram:latest
+    tmpfs:
+      - /tmp
+      - /app/lab/uploads:uid=1000,gid=1000,mode=0755,size=64m
+
+  apilab-tasklane:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: tasklane }
+    image: krazeplanet/apilab-tasklane:latest
+
+  apilab-parkly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: parkly }
+    image: krazeplanet/apilab-parkly:latest
+
+  apilab-hirely:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: hirely }
+    image: krazeplanet/apilab-hirely:latest
+
+  apilab-codeforge:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: codeforge }
+    image: krazeplanet/apilab-codeforge:latest
+
+  apilab-cartly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: cartly }
+    image: krazeplanet/apilab-cartly:latest
+
+  apilab-feastly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: feastly }
+    image: krazeplanet/apilab-feastly:latest
+
+  apilab-streamly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: streamly }
+    image: krazeplanet/apilab-streamly:latest
+
   labs-db:
     <<: *defaults
     image: mariadb:11.4
@@ -355,6 +455,9 @@ networks:
     driver_opts:
       # Fixed bridge name so host/firewall.sh can fence the labs in.
       com.docker.network.bridge.name: kp-labs0
+  # API labs <-> their PostgreSQL only; no route out.
+  apilabs-internal:
+    internal: true
 
 volumes:
   platform-sessions: {}
