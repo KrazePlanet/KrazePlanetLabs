@@ -1,0 +1,13 @@
+RewriteEngine On
+Options -Indexes
+
+# Pass the Authorization header through to PHP (Apache strips it otherwise)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Every path that is not a real file goes to index.php (pages + /api/v1/... JSON routes).
+# index.php rebuilds the path from REQUEST_URI, so this works at the host root
+# and under /subdomains/cartly/ alike.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L,QSA]
