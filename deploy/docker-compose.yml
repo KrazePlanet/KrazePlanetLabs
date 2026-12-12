@@ -441,6 +441,20 @@ services:
       args: { LAB: dropkart }
     image: krazeplanet/apilab-dropkart:latest
 
+  apilab-inkwell:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: inkwell }
+    image: krazeplanet/apilab-inkwell:latest
+
+  apilab-pillora:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: pillora }
+    image: krazeplanet/apilab-pillora:latest
+
   labs-db:
     <<: *defaults
     image: mariadb:11.4

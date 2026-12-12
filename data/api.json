@@ -1,6 +1,30 @@
 {
   "Broken Object Level Authorization": [
     {
+      "title": "Peoplify - BOLA: Read Any Employee's HR Record by Changing the User ID in /users/{id}/profile",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/peoplify"
+    },
+    {
+      "title": "Dropkart - BOLA: Edit Another Customer's Delivery Address via address_id in the JSON Body",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/dropkart"
+    },
+    {
+      "title": "Inkwell - BOLA: GET Is Blocked but PATCH and DELETE on the Same Note Are Not",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/inkwell"
+    },
+    {
+      "title": "Pillora - BOLA: v3 Checks Ownership but the Legacy /api/v1 Orders Endpoint Does Not",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/pillora"
+    },
+    {
       "title": "mobileapi.veltra.io - BOLA via Numeric Account ID in API URL Path",
       "difficulty": "Easy",
       "report": "",
@@ -41,18 +65,6 @@
       "difficulty": "Medium",
       "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
       "access": "/subdomains/crapi-mechanic"
-    },
-    {
-      "title": "Peoplify - BOLA: Read Any Employee's HR Record by Changing the User ID in /users/{id}/profile",
-      "difficulty": "Easy",
-      "report": "",
-      "access": "/subdomains/peoplify"
-    },
-    {
-      "title": "Dropkart - BOLA: Edit Another Customer's Delivery Address via address_id in the JSON Body",
-      "difficulty": "Easy",
-      "report": "",
-      "access": "/subdomains/dropkart"
     }
   ],
   "Mass Assignment": [
