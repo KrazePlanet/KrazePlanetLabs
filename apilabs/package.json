@@ -3,10 +3,13 @@
   "private": true,
   "description": "KrazePlanet vulnerable REST API labs (Node.js + Express + PostgreSQL). One container per lab.",
   "license": "UNLICENSED",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "express": "^5.1.0",
+    "graphql": "^16.15.0",
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.2",
     "pg": "^8.13.1",

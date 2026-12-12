@@ -25,6 +25,36 @@
       "access": "/subdomains/pillora"
     },
     {
+      "title": "Murmur - BOLA: Single Messages Are Protected but POST /messages/batch Returns Anyone's",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/murmur"
+    },
+    {
+      "title": "Folio - BOLA: Download Other Users' Files by Changing the User Folder in ?path=",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/folio"
+    },
+    {
+      "title": "Tallybook - BOLA: Bulk Invoice Export Only Authorizes the First ID in invoice_ids",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/tallybook"
+    },
+    {
+      "title": "Roamly - BOLA: The Trip Is Checked but the Receipt ID Under It Is Not",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/roamly"
+    },
+    {
+      "title": "Shopnest - BOLA: Decode the GraphQL Base64 Node ID, Change the Number, Read Anyone's Order",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/shopnest"
+    },
+    {
       "title": "mobileapi.veltra.io - BOLA via Numeric Account ID in API URL Path",
       "difficulty": "Easy",
       "report": "",

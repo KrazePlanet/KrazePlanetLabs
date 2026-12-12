@@ -455,6 +455,41 @@ services:
       args: { LAB: pillora }
     image: krazeplanet/apilab-pillora:latest
 
+  apilab-murmur:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: murmur }
+    image: krazeplanet/apilab-murmur:latest
+
+  apilab-folio:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: folio }
+    image: krazeplanet/apilab-folio:latest
+
+  apilab-tallybook:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: tallybook }
+    image: krazeplanet/apilab-tallybook:latest
+
+  apilab-roamly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: roamly }
+    image: krazeplanet/apilab-roamly:latest
+
+  apilab-shopnest:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: shopnest }
+    image: krazeplanet/apilab-shopnest:latest
+
   labs-db:
     <<: *defaults
     image: mariadb:11.4
