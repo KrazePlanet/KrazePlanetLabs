@@ -41,6 +41,18 @@
       "difficulty": "Medium",
       "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
       "access": "/subdomains/crapi-mechanic"
+    },
+    {
+      "title": "Peoplify - BOLA: Read Any Employee's HR Record by Changing the User ID in /users/{id}/profile",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/peoplify"
+    },
+    {
+      "title": "Dropkart - BOLA: Edit Another Customer's Delivery Address via address_id in the JSON Body",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/dropkart"
     }
   ],
   "Mass Assignment": [

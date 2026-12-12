@@ -427,6 +427,20 @@ services:
       args: { LAB: streamly }
     image: krazeplanet/apilab-streamly:latest
 
+  apilab-peoplify:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: peoplify }
+    image: krazeplanet/apilab-peoplify:latest
+
+  apilab-dropkart:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: dropkart }
+    image: krazeplanet/apilab-dropkart:latest
+
   labs-db:
     <<: *defaults
     image: mariadb:11.4
