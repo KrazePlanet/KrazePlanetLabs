@@ -193,6 +193,80 @@
       "difficulty": "Medium",
       "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
       "access": "/subdomains/crapi-video-bfla"
+    },
+    {
+      "title": "Adminly - BFLA: Delete Any User Without Admin Role",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/adminly"
+    },
+    {
+      "title": "Togglex - BFLA: Toggle Critical Production Feature Flags as a Regular User",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/togglex"
+    },
+    {
+      "title": "Patchwork - BFLA: Delete Issues via X-HTTP-Method-Override Header Bypass",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/patchwork"
+    },
+    {
+      "title": "Vendora - BFLA: Approve Invoices Without Finance Role",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/vendora"
+    },
+    {
+      "title": "Gridlock - BFLA: Access Undocumented Admin Endpoint to Harvest All API Keys",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/gridlock"
+    },
+    {
+      "title": "Deploybot - BFLA: Promote Any Pipeline to Production Without Ownership",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/deploybot"
+    }
+  ],
+  "Unrestricted Access to Sensitive Business Flows": [
+    {
+      "title": "Stockrun - API6: Buy Unlimited Flash Sale Items Without Per-User Limit",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/stockrun"
+    },
+    {
+      "title": "VoucherX - API6: Race-Condition Coupon Over-Redemption",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/voucherx"
+    },
+    {
+      "title": "Referly - API6: Referral Farming via Mass Throwaway Account Signups",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/referly"
+    },
+    {
+      "title": "LootBox - API6: Race-Condition Daily Free Box — Open Multiple Times per Day",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/lootbox"
+    },
+    {
+      "title": "TicketFly - API6: Seat-Hoard Entire Event Venue With No Per-User Reservation Cap",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/ticketfly"
+    },
+    {
+      "title": "TradeLoop - API6: TOCTOU Double-Spend — Accept Same Trade Twice With Insufficient Funds",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/tradeloop"
     }
   ],
   "Broken Authentication": [
@@ -313,6 +387,36 @@
       "difficulty": "Medium",
       "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
       "access": "/subdomains/crapi-ssrf"
+    },
+    {
+      "title": "Webhookr - API7: Blind SSRF via Payment Webhook URL (Port-Scan Oracle)",
+      "difficulty": "Easy",
+      "access": "/subdomains/webhookr"
+    },
+    {
+      "title": "LinkPeek - API7: Full-Read SSRF via URL Preview (body_preview Leaks Internal Response)",
+      "difficulty": "Easy",
+      "access": "/subdomains/linkpeek"
+    },
+    {
+      "title": "Importly - API7: Full-Read SSRF via Remote CSV Import (raw_preview Leaks Fetched Content)",
+      "difficulty": "Medium",
+      "access": "/subdomains/importly"
+    },
+    {
+      "title": "PdfCraft - API7: Full-Read SSRF via PDF Cover Image URL (cover.data Returns Base64 Body)",
+      "difficulty": "Medium",
+      "access": "/subdomains/pdfcraft"
+    },
+    {
+      "title": "Alertify - API7: Blind SSRF via Uptime Monitor Check URL (4-State Error Code Oracle)",
+      "difficulty": "Medium",
+      "access": "/subdomains/alertify"
+    },
+    {
+      "title": "RenderX - API7: Full-Read SSRF via Decimal IP Bypass (2130706433 = 127.0.0.1)",
+      "difficulty": "Hard",
+      "access": "/subdomains/renderx"
     }
   ]
 }

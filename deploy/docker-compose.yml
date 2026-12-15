@@ -609,6 +609,133 @@ services:
       args: { LAB: storehaus }
     image: krazeplanet/apilab-storehaus:latest
 
+  # ---- API5: Broken Function Level Authorization -------------------------------
+  apilab-adminly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: adminly }
+    image: krazeplanet/apilab-adminly:latest
+
+  apilab-togglex:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: togglex }
+    image: krazeplanet/apilab-togglex:latest
+
+  apilab-patchwork:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: patchwork }
+    image: krazeplanet/apilab-patchwork:latest
+
+  apilab-vendora:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: vendora }
+    image: krazeplanet/apilab-vendora:latest
+
+  apilab-gridlock:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: gridlock }
+    image: krazeplanet/apilab-gridlock:latest
+
+  apilab-deploybot:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: deploybot }
+    image: krazeplanet/apilab-deploybot:latest
+
+  apilab-stockrun:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: stockrun }
+    image: krazeplanet/apilab-stockrun:latest
+
+  apilab-voucherx:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: voucherx }
+    image: krazeplanet/apilab-voucherx:latest
+
+  apilab-referly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: referly }
+    image: krazeplanet/apilab-referly:latest
+
+  apilab-lootbox:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: lootbox }
+    image: krazeplanet/apilab-lootbox:latest
+
+  apilab-ticketfly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: ticketfly }
+    image: krazeplanet/apilab-ticketfly:latest
+
+  apilab-tradeloop:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: tradeloop }
+    image: krazeplanet/apilab-tradeloop:latest
+
+  apilab-webhookr:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: webhookr }
+    image: krazeplanet/apilab-webhookr:latest
+
+  apilab-linkpeek:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: linkpeek }
+    image: krazeplanet/apilab-linkpeek:latest
+
+  apilab-importly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: importly }
+    image: krazeplanet/apilab-importly:latest
+
+  apilab-pdfcraft:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: pdfcraft }
+    image: krazeplanet/apilab-pdfcraft:latest
+
+  apilab-alertify:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: alertify }
+    image: krazeplanet/apilab-alertify:latest
+
+  apilab-renderx:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: renderx }
+    image: krazeplanet/apilab-renderx:latest
+
   labs-db:
     <<: *defaults
     image: mariadb:11.4
