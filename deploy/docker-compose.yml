@@ -1,8 +1,8 @@
-# KrazePlanet production stack.
+﻿# KrazePlanet production stack.
 #
-#   Cloudflare ──> host nginx :443 ──> gateway (127.0.0.1:8080)
-#                                        ├─ pwnedbox.site, www  ──> platform ──> central login server (HTTPS API)
-#                                        └─ <lab>.pwnedbox.site ──> labs     ──> labs-db (same netns, loopback only)
+#   Cloudflare â”€â”€> host nginx :443 â”€â”€> gateway (127.0.0.1:8080)
+#                                        â”œâ”€ pwnedbox.site, www  â”€â”€> platform â”€â”€> central login server (HTTPS API)
+#                                        â””â”€ <lab>.pwnedbox.site â”€â”€> labs     â”€â”€> labs-db (same netns, loopback only)
 #
 # Student accounts and progress live on the central login server
 # (login.krazeplanetsecurity.com), shared by every KrazePlanet site, so this
@@ -255,7 +255,7 @@ services:
       dockerfile: Dockerfile
     image: krazeplanet/activemq:latest
     networks: [edge-labs]
-    # Port 61616 (OpenWire) is published directly to the host — it bypasses the
+    # Port 61616 (OpenWire) is published directly to the host â€” it bypasses the
     # gateway because nginx cannot proxy raw TCP, and Cloudflare doesn't forward
     # this port anyway, so the student connects to it directly via IP/hostname.
     ports:
@@ -490,6 +490,125 @@ services:
       args: { LAB: shopnest }
     image: krazeplanet/apilab-shopnest:latest
 
+  apilab-chirpy:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: chirpy }
+    image: krazeplanet/apilab-chirpy:latest
+
+  apilab-huddle:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: huddle }
+    image: krazeplanet/apilab-huddle:latest
+
+  apilab-quizly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: quizly }
+    image: krazeplanet/apilab-quizly:latest
+
+  apilab-ridely:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: ridely }
+    image: krazeplanet/apilab-ridely:latest
+
+  apilab-vaultly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: vaultly }
+    image: krazeplanet/apilab-vaultly:latest
+
+  apilab-keysmith:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: keysmith }
+    image: krazeplanet/apilab-keysmith:latest
+    environment:
+      PGHOST: apilabs-db
+      PGUSER: postgres
+      PGPASSWORD: ${APILABS_DB_PASSWORD:-apilabs}
+      JWT_SECRET: password123
+
+  apilab-pingboard:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: pingboard }
+    image: krazeplanet/apilab-pingboard:latest
+
+  apilab-resetly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: resetly }
+    image: krazeplanet/apilab-resetly:latest
+
+  apilab-authy:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: authy }
+    image: krazeplanet/apilab-authy:latest
+
+  apilab-stashly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: stashly }
+    image: krazeplanet/apilab-stashly:latest
+
+  # ---- API4: Unrestricted Resource Consumption ---------------------------------
+
+  apilab-textblast:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: textblast }
+    image: krazeplanet/apilab-textblast:latest
+
+  apilab-proxify:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: proxify }
+    image: krazeplanet/apilab-proxify:latest
+
+  apilab-dumpster:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: dumpster }
+    image: krazeplanet/apilab-dumpster:latest
+
+  apilab-renderfly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: renderfly }
+    image: krazeplanet/apilab-renderfly:latest
+
+  apilab-graphload:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: graphload }
+    image: krazeplanet/apilab-graphload:latest
+
+  apilab-storehaus:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: storehaus }
+    image: krazeplanet/apilab-storehaus:latest
+
   labs-db:
     <<: *defaults
     image: mariadb:11.4
@@ -528,3 +647,4 @@ volumes:
   jenkins-home: {}
   grafana-data: {}
   grafana-dc-data: {}
+

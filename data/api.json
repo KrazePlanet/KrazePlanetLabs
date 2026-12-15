@@ -1,4 +1,4 @@
-{
+﻿{
   "Broken Object Level Authorization": [
     {
       "title": "Peoplify - BOLA: Read Any Employee's HR Record by Changing the User ID in /users/{id}/profile",
@@ -145,6 +145,30 @@
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/streamly"
+    },
+    {
+      "title": "Chirpy - Sensitive Data Exposure: The Comments Feed Returns Each Author's Full Account Record",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/chirpy"
+    },
+    {
+      "title": "Huddle - Sensitive Data Exposure: @Mention Search Ignores Privacy Settings and Returns Private Phone Numbers",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/huddle"
+    },
+    {
+      "title": "Quizly - Sensitive Data Exposure: The Exam API Sends the Answer Key with the Questions",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/quizly"
+    },
+    {
+      "title": "Ridely - Sensitive Data Exposure: Live Ride Tracking Leaks the Driver's Private Record",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/ridely"
     }
   ],
   "NoSQL Injection": [
@@ -172,6 +196,42 @@
     }
   ],
   "Broken Authentication": [
+    {
+      "title": "Vaultly - Broken Auth: Forge an Admin JWT Using the alg:none Attack",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/vaultly"
+    },
+    {
+      "title": "Keysmith - Broken Auth: Brute-Force the Weak JWT Secret to Sign Your Own Token",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/keysmith"
+    },
+    {
+      "title": "Pingboard - Broken Auth: Brute-Force a 4-Digit PIN with No Lockout",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/pingboard"
+    },
+    {
+      "title": "Resetly - Broken Auth: Predict the Unix-Timestamp Password Reset Token",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/resetly"
+    },
+    {
+      "title": "Authy - Broken Auth: Brute-Force a 4-Digit 2FA OTP with No Attempt Limit",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/authy"
+    },
+    {
+      "title": "Stashly - Broken Auth: Use a Revoked Token After POST /auth/revoke",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/stashly"
+    },
     {
       "title": "crAPI - Broken Auth: Reset Another User's Password via Unthrottled OTP Brute-Force",
       "difficulty": "Medium",
@@ -201,6 +261,42 @@
       "difficulty": "Medium",
       "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
       "access": "/subdomains/crapi-ratelimit"
+    },
+    {
+      "title": "Textblast - Unrestricted Resource Consumption: Flood SMS Notifications with No Rate Limit",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/textblast"
+    },
+    {
+      "title": "Proxify - Unrestricted Resource Consumption: Bypass Login Rate Limit via X-Forwarded-For Spoofing",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/proxify"
+    },
+    {
+      "title": "Dumpster - Unrestricted Resource Consumption: Dump All 500 Employee Records via Uncapped ?limit=",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/dumpster"
+    },
+    {
+      "title": "Renderfly - Unrestricted Resource Consumption: Drain Shared Credit Pool via Unlimited PDF Renders",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/renderfly"
+    },
+    {
+      "title": "Graphload - Unrestricted Resource Consumption: Bypass GraphQL Rate Limit via Operation Batching",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/graphload"
+    },
+    {
+      "title": "Storehaus - Unrestricted Resource Consumption: Upload Files Beyond the Documented 5 MB Quota",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/storehaus"
     }
   ],
   "Injection Attacks in APIs": [
@@ -220,3 +316,4 @@
     }
   ]
 }
+
