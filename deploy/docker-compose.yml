@@ -736,6 +736,132 @@ services:
       args: { LAB: renderx }
     image: krazeplanet/apilab-renderx:latest
 
+  apilab-corsify:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: corsify }
+    image: krazeplanet/apilab-corsify:latest
+
+  apilab-tracely:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: tracely }
+    image: krazeplanet/apilab-tracely:latest
+
+  apilab-envault:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: envault }
+    image: krazeplanet/apilab-envault:latest
+
+  apilab-debugly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: debugly }
+    image: krazeplanet/apilab-debugly:latest
+
+  apilab-swaggerly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: swaggerly }
+    image: krazeplanet/apilab-swaggerly:latest
+
+  apilab-originfuse:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: originfuse }
+    image: krazeplanet/apilab-originfuse:latest
+
+  apilab-versionly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: versionly }
+    image: krazeplanet/apilab-versionly:latest
+
+  apilab-stagegate:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: stagegate }
+    image: krazeplanet/apilab-stagegate:latest
+
+  apilab-legacyapi:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: legacyapi }
+    image: krazeplanet/apilab-legacyapi:latest
+
+  apilab-shadowroute:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: shadowroute }
+    image: krazeplanet/apilab-shadowroute:latest
+
+  apilab-betaboard:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: betaboard }
+    image: krazeplanet/apilab-betaboard:latest
+
+  apilab-deprecly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: deprecly }
+    image: krazeplanet/apilab-deprecly:latest
+
+  apilab-pricefeed:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: pricefeed }
+    image: krazeplanet/apilab-pricefeed:latest
+
+  apilab-payhook:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: payhook }
+    image: krazeplanet/apilab-payhook:latest
+
+  apilab-syncly:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: syncly }
+    image: krazeplanet/apilab-syncly:latest
+
+  apilab-exrate:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: exrate }
+    image: krazeplanet/apilab-exrate:latest
+
+  apilab-importleak:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: importleak }
+    image: krazeplanet/apilab-importleak:latest
+
+  apilab-trustlink:
+    <<: *apilab
+    build:
+      context: ../apilabs
+      args: { LAB: trustlink }
+    image: krazeplanet/apilab-trustlink:latest
+
   labs-db:
     <<: *defaults
     image: mariadb:11.4
@@ -774,4 +900,6 @@ volumes:
   jenkins-home: {}
   grafana-data: {}
   grafana-dc-data: {}
+
+
 

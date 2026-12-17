@@ -415,9 +415,105 @@
     },
     {
       "title": "RenderX - API7: Full-Read SSRF via Decimal IP Bypass (2130706433 = 127.0.0.1)",
+      "difficulty": "Hard",    },
+    {
+      "title": "Corsify - API8: CORS Origin Reflection + credentials:true (Any Origin Reads Authenticated Data)",
+      "difficulty": "Easy",
+      "access": "/subdomains/corsify"
+    },
+    {
+      "title": "Tracely - API8: Verbose Error Messages Leak Stack Trace, DB Credentials, and JWT Secret",
+      "difficulty": "Easy",
+      "access": "/subdomains/tracely"
+    },
+    {
+      "title": "Envault - API8: Spring-Style /actuator/env Exposes JWT Secret and Database Password",
+      "difficulty": "Easy",
+      "access": "/subdomains/envault"
+    },
+    {
+      "title": "Debugly - API8: Debug Endpoints Left On (/debug/config Returns JWT Secret and DB Credentials)",
+      "difficulty": "Medium",
+      "access": "/subdomains/debugly"
+    },
+    {
+      "title": "Swaggerly - API8: Swagger UI Exposes Admin Endpoints with Hardcoded Token in Example Values",
+      "difficulty": "Medium",
+      "access": "/subdomains/swaggerly"
+    },
+    {
+      "title": "Originfuse - API8: Broken CORS Whitelist (startsWith Bypass Leaks Balances and Session Token)",
       "difficulty": "Hard",
-      "access": "/subdomains/renderx"
+      "access": "/subdomains/originfuse"
+    },
+    {
+      "title": "Versionly - API9: Deprecated v1 User Endpoint Skips Ownership Check (Any User Reads Any Profile)",
+      "difficulty": "Easy",
+      "access": "/subdomains/versionly"
+    },
+    {
+      "title": "Stagegate - API9: Dev Login Shortcut Left in Production (?debug=1 Issues JWT Without Password)",
+      "difficulty": "Easy",
+      "access": "/subdomains/stagegate"
+    },
+    {
+      "title": "LegacyAPI - API9: Legacy v0 Admin Route Returns All Users Including Password Hashes (No Role Check)",
+      "difficulty": "Medium",
+      "access": "/subdomains/legacyapi"
+    },
+    {
+      "title": "Shadowroute - API9: Internal /ms/ Routes Exposed Publicly; Default Service Token Leaked via /ms/health",
+      "difficulty": "Medium",
+      "access": "/subdomains/shadowroute"
+    },
+    {
+      "title": "Betaboard - API9: Beta Invoice Endpoint Has No BOLA Check and Returns PCI Fields (card_last4, processor_ref)",
+      "difficulty": "Medium",
+      "access": "/subdomains/betaboard"
+    },
+    {
+      "title": "Deprecly - API9: Deprecated v1 Reports Endpoint Skips Role Check and Leaks Internal Margin and Vendor Rates",
+      "difficulty": "Hard",
+      "access": "/subdomains/deprecly"
+    },
+    {
+      "title": "Pricefeed - API10: Partner Sync Stores Promo Labels Raw; Product Page Renders Them as innerHTML (Stored XSS)",
+      "category": "Unsafe Consumption of APIs",
+      "difficulty": "Easy",
+      "access": "/subdomains/pricefeed"
+    },
+    {
+      "title": "Payhook - API10: Webhook Receiver Has No HMAC Verification; customer_name Stored Raw and Rendered as innerHTML (Stored XSS)",
+      "category": "Unsafe Consumption of APIs",
+      "difficulty": "Easy",
+      "access": "/subdomains/payhook"
+    },
+    {
+      "title": "Syncly - API10: Partner Contacts Synced Safely But Report Query Uses Stored Names via String Interpolation (Second-Order SQLi)",
+      "category": "Unsafe Consumption of APIs",
+      "difficulty": "Medium",
+      "access": "/subdomains/syncly"
+    },
+    {
+      "title": "Exrate - API10: Partner Rates Synced Safely But Analyze Endpoint Uses Stored base_currency via String Interpolation (Second-Order SQLi)",
+      "category": "Unsafe Consumption of APIs",
+      "difficulty": "Medium",
+      "access": "/subdomains/exrate"
+    },
+    {
+      "title": "Importleak - API10: Partner Order Ref Stored Safely But Used as Filename in fs.readFileSync Without Validation (Path Traversal)",
+      "category": "Unsafe Consumption of APIs",
+      "difficulty": "Medium",
+      "access": "/subdomains/importleak"
+    },
+    {
+      "title": "Trustlink - API10: App Trusts role Returned by Attacker-Controlled partner_url Without Domain Whitelist or Signing (Identity/Role Escalation)",
+      "category": "Unsafe Consumption of APIs",
+      "difficulty": "Hard",
+      "access": "/subdomains/trustlink"
     }
   ]
 }
+
+
 
