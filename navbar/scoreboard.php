@@ -1,166 +1,86 @@
 <?php
-// scoreboard.php - Who has the most points. Four leaderboard cards (top 5 each):
-// all time, a month, a bug type, a country; each opens in full with search and pages.
+// scoreboard.php - Who has the most points. One leaderboard: top-3 podium, then a
+// table with search and pages, for all time or one month (picked in the toolbar).
 // Rows stay simple: rank, student, labs solved, quiz, points. Everything
 // else about a student (streak, skills, activity, recent solves) lives on
 // their profile (profile.php?user=NAME), which every row links to.
 require_once __DIR__ . '/../config/sso.php';
 require_once __DIR__ . '/../config/labs.php';
 startKrazeSession(); // public page: no sign-in needed
-$catalog = krazeLabCatalog();
 
 $current_page = 'scoreboard.php';
 
-// ---- Which boards ------------------------------------------------------------
-// The page shows four leaderboard cards (top 5 each): all time, a month, a bug
-// type and a country. "View all rankings" opens one board in full
-// (?view=full&board=...), with search and pages.
+// ---- Which period ------------------------------------------------------------
+// One board. The toolbar's period picker shows all time (default) or one month:
+//   scoreboard.php            -> all time
+//   scoreboard.php?m=2026-12  -> points earned in December 2026 (this month and the 11 before it)
+// Older links (?period=all, ?board=month, ?year=&month=, ?view=...) still land on the right board;
+// the bug-type and country boards are gone, so their links open the all-time board.
 $curYear  = (int)date('Y');
 $curMonth = (int)date('n');
 
-$boardKinds = ['all', 'month', 'bug', 'country'];
-$view = ($_GET['view'] ?? '') === 'full' ? 'full' : 'cards';
-$tab = (string)($_GET['board'] ?? 'all');
-if (!in_array($tab, $boardKinds, true)) $tab = 'all';
-// Older links (?cat=, ?country=, ?year=&month=) open that board in full.
-if (!isset($_GET['view']) && !isset($_GET['board'])) {
-    if (!empty($_GET['cat'])) { $view = 'full'; $tab = 'bug'; }
-    elseif (isset($_GET['country']) && strtoupper((string)$_GET['country']) !== 'ALL') { $view = 'full'; $tab = 'country'; }
-    elseif (isset($_GET['year']) || isset($_GET['month'])) { $view = 'full'; $tab = 'month'; }
-}
-
-// Month card: this month and the 11 before it.
-$selectedYear  = isset($_GET['year'])  ? (int)$_GET['year']  : $curYear;
-$selectedMonth = isset($_GET['month']) ? (int)$_GET['month'] : $curMonth;
-if ($selectedMonth < 1 || $selectedMonth > 12) $selectedMonth = $curMonth;
-if ($selectedYear < 2024 || $selectedYear > $curYear) $selectedYear = $curYear;
-$periodOptions = [];
+$periodOptions = [['value' => 'all', 'label' => 'All time']];
 for ($i = 0; $i < 12; $i++) {
     $t = mktime(0, 0, 0, $curMonth - $i, 1, $curYear);
     $periodOptions[] = ['value' => date('Y-n', $t), 'label' => $i === 0 ? 'This month' : ($i === 1 ? 'Last month' : date('F Y', $t)),
                         'year' => (int)date('Y', $t), 'month' => (int)date('n', $t)];
 }
-if (isset($_GET['m']) && preg_match('/^(\d{4})-(\d{1,2})$/', (string)$_GET['m'], $mm)) { // the card's month picker
-    foreach ($periodOptions as $o) if ($o['year'] === (int)$mm[1] && $o['month'] === (int)$mm[2]) { $selectedYear = $o['year']; $selectedMonth = $o['month']; }
+
+$period = 'all';
+$selectedYear = $curYear;
+$selectedMonth = $curMonth;
+$wantMonth = null;
+if (($_GET['view'] ?? '') === 'cards') { /* the old four-card page led with all time */ }
+elseif (isset($_GET['m']) && preg_match('/^(\d{4})-(\d{1,2})$/', (string)$_GET['m'], $mm)) $wantMonth = [(int)$mm[1], (int)$mm[2]];
+elseif (($_GET['board'] ?? '') === 'month' || isset($_GET['year']) || isset($_GET['month'])) {
+    $wantMonth = [(int)($_GET['year'] ?? $curYear), (int)($_GET['month'] ?? $curMonth)];
 }
+if ($wantMonth) {
+    foreach ($periodOptions as $o) {
+        if (($o['year'] ?? null) === $wantMonth[0] && $o['month'] === $wantMonth[1]) {
+            $period = $o['value']; $selectedYear = $o['year']; $selectedMonth = $o['month'];
+        }
+    }
+}
+$isMonth = $period !== 'all';
 $monthName = date('F Y', mktime(0, 0, 0, $selectedMonth, 1, $selectedYear));
-
-// No flag emoji: Windows shows those as plain letters ("IN India")
-$countries = [
-    'IN' => 'India',
-    'US' => 'United States',
-    'GB' => 'United Kingdom',
-    'DE' => 'Germany',
-    'EG' => 'Egypt',
-    'AU' => 'Australia',
-    'TR' => 'Turkey',
-    'VN' => 'Vietnam',
-    'JP' => 'Japan',
-    'AE' => 'United Arab Emirates',
-    'BR' => 'Brazil',
-    'PK' => 'Pakistan',
-    'BD' => 'Bangladesh',
-];
-// Country card: the one picked, else (once we know it) the student's own, else India.
-$c = strtoupper(trim((string)($_GET['country'] ?? '')));
-$countryPicked = isset($countries[$c]);
-$selectedCountry = $countryPicked ? $c : 'IN';
-
-// Bug-type card: the one picked, else the first bug type.
-$selectedCat = (string)($_GET['cat'] ?? '');
-if (!isset($catalog['byCategory'][$selectedCat])) $selectedCat = (string)array_key_first($catalog['byCategory']);
+$periodLabel = 'All time';
+foreach ($periodOptions as $o) if ($o['value'] === $period) $periodLabel = $o['label'];
 
 $search = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 50);
 $page   = max(1, (int)($_GET['page'] ?? 1));
-// Students per page on a full board: 100 by default, 25 or 50 to choose from too.
+// Students per page: 100 by default, 25 or 50 to choose from too.
 $perOptions = [25, 50, 100];
 $perPage = in_array((int)($_GET['per'] ?? 0), $perOptions, true) ? (int)$_GET['per'] : 100;
 
-// A board's own setting in a link: its month, bug type or country.
-function boardParams($kind) {
-    global $selectedYear, $selectedMonth, $selectedCat, $selectedCountry;
-    return ['month' => ['m' => $selectedYear . '-' . $selectedMonth], 'bug' => ['cat' => $selectedCat], 'country' => ['country' => $selectedCountry]][$kind] ?? [];
-}
-
-// Cards page with one card's pick changed; the other cards keep theirs.
-function cardUrl($kind, $value) {
-    $key = ['month' => 'm', 'bug' => 'cat', 'country' => 'country'][$kind];
-    $q = ['view' => 'cards'] + boardParams('month') + boardParams('bug') + boardParams('country');
-    $q[$key] = $value;
-    return 'scoreboard.php?' . http_build_query($q) . '#board-' . $kind;
-}
-
-// Link to one board in full.
-function fullUrl($kind, array $extra = []) {
-    $q = ['view' => 'full', 'board' => $kind] + boardParams($kind) + $extra;
-    foreach (['q' => '', 'page' => 1, 'per' => 100] as $k => $default) {
+// Links keep the period, the search and the page size (defaults left out of the address).
+function sbUrl(array $change = []) {
+    global $period, $search, $perPage;
+    $q = $change + ['m' => $period, 'q' => $search, 'per' => $perPage];
+    foreach (['m' => 'all', 'q' => '', 'page' => 1, 'per' => 100] as $k => $default) {
         if (isset($q[$k]) && (string)$q[$k] === (string)$default) unset($q[$k]);
     }
-    return 'scoreboard.php?' . http_build_query($q);
-}
-
-// On the full board: links keep the board, its setting, the search and the page size.
-function sbUrl(array $change = []) {
-    global $tab, $search, $perPage;
-    return fullUrl($tab, $change + ['q' => $search, 'per' => $perPage]);
+    return 'scoreboard.php' . ($q ? '?' . http_build_query($q) : '');
 }
 
 // ---- Rankings (central login server, live - no cache) ----------------------
 header('Cache-Control: no-store, must-revalidate');
-function sbLoad($kind) {
-    global $selectedYear, $selectedMonth, $selectedCountry, $selectedCat, $catalog;
-    $req = ['period' => $kind === 'month' ? 'month' : 'all', 'year' => $selectedYear, 'month' => $selectedMonth,
-            'country' => $kind === 'country' ? $selectedCountry : 'ALL'];
-    if ($kind === 'bug') $req['lab_ids'] = $catalog['byCategory'][$selectedCat];
-    return krazeSsoCall('scoreboard', $req);
-}
+$board = krazeSsoCall('scoreboard', [
+    'period' => $isMonth ? 'month' : 'all', 'year' => $selectedYear, 'month' => $selectedMonth, 'country' => 'ALL',
+]);
+$boardOk = !empty($board['success']);
+$me = $board['me'] ?? null;
+$myId = $me['id'] ?? null;
 
 // Rows numbered 1..N, plus the signed-in student's own row.
-function sbRows(array $resp, $myId) {
-    $rows = []; $mine = null;
-    foreach ($resp['rankings'] ?? [] as $i => $r) {
-        $r['rank'] = $i + 1;
-        $rows[] = $r;
-        if ($myId && (int)$r['id'] === (int)$myId) $mine = $r;
-    }
-    return [$rows, $mine];
+$rankings = []; $myRow = null;
+foreach ($board['rankings'] ?? [] as $i => $r) {
+    $r['rank'] = $i + 1;
+    $rankings[] = $r;
+    if ($myId && (int)$r['id'] === (int)$myId) $myRow = $r;
 }
 
-$boardMeta = [
-    'all'     => ['icon' => 'bi-trophy',    'title' => 'All time',      'note' => 'Every point from labs and interview quizzes.'],
-    'month'   => ['icon' => 'bi-calendar3', 'title' => 'Monthly',       'note' => 'Points earned in ' . $monthName . '.'],
-    'bug'     => ['icon' => 'bi-bug',       'title' => 'Bug type',      'note' => 'Points from ' . $selectedCat . ' labs only.'],
-    'country' => ['icon' => 'bi-globe2',    'title' => 'Country',       'note' => ''],
-];
-
-$boards = [];
-$first = $view === 'cards' ? 'all' : $tab;
-$boards[$first] = sbLoad($first);
-$me = $boards[$first]['me'] ?? null;
-$myId = $me['id'] ?? null;
-// No country picked: use the student's own (if it's in the list).
-$myCountry = strtoupper((string)($me['country'] ?? ''));
-if (!$countryPicked && isset($countries[$myCountry]) && $myCountry !== $selectedCountry) {
-    $selectedCountry = $myCountry;
-    if ($first === 'country') $boards['country'] = sbLoad('country');
-}
-$boardMeta['country']['note'] = 'Students from ' . $countries[$selectedCountry] . '.';
-if ($view === 'cards') {
-    foreach (['month', 'bug', 'country'] as $k) $boards[$k] = sbLoad($k);
-}
-$boardOk = !empty($boards[$first]['success']);
-
-// Totals for the header: the all-time board on the cards page, the open board
-// (that month, bug type or country) on a full board.
-$totalStudents = $totalLabs = $totalPoints = 0;
-foreach ($boards[$first]['rankings'] ?? [] as $r) {
-    $totalStudents++; // everyone on this board, with or without points
-    $totalLabs += (int)$r['solved_count'];
-    $totalPoints += (int)$r['reputation_points'];
-}
-
-// ---- Full board: one board with search and pages ----------------------------
-[$rankings, $myRow] = sbRows($boards[$tab] ?? [], $myId);
+// ---- Search and pages -------------------------------------------------------
 $list = $search !== '' ? array_values(array_filter($rankings, fn($r) => stripos($r['username'], $search) !== false)) : $rankings;
 $pages = max(1, (int)ceil(count($list) / $perPage));
 $page = min($page, $pages);
@@ -171,13 +91,10 @@ if ($myRow) {
     foreach ($pageRows as $r) if ((int)$r['id'] === (int)$myId) $myOnPage = true;
     if (!$myOnPage && $search === '') $myPage = intdiv($myRow['rank'] - 1, $perPage) + 1;
 }
-// Back to the cards, keeping each card's pick.
-$backUrl = 'scoreboard.php?' . http_build_query(['view' => 'cards'] + boardParams('month') + boardParams('bug') + boardParams('country'));
 // Top 3 with points, above the table on the first page (not while searching).
 $podium = $page === 1 && $search === '' ? array_values(array_filter(array_slice($rankings, 0, 3), fn($r) => (int)$r['reputation_points'] > 0)) : [];
 // The podium shows those students, so the table starts after them (rank 4 on page 1).
 if ($podium) $pageRows = array_slice($pageRows, count($podium));
-$fullTitle = ['all' => 'All-time leaderboard', 'month' => $monthName, 'bug' => $selectedCat, 'country' => $countries[$selectedCountry]][$tab];
 
 // ---- Row pieces ------------------------------------------------------------
 function e($v) { return htmlspecialchars((string)$v, ENT_QUOTES); }
@@ -238,21 +155,12 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
       --bronze: #f59e0b;
     }
     body { background: var(--bg); color: #cbd5e1; font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
-    .sb-wrap { max-width: 1320px; padding-left: 24px; padding-right: 24px; }
+    .sb-wrap { max-width: 1320px; padding-left: 24px; padding-right: 24px; padding-top: 2.5rem; }
     /* Room under the table so the floating "You're #N" bar never covers the pages */
     .sb-wrap.has-bar { padding-bottom: 96px !important; }
     .mono { font-family: 'JetBrains Mono', monospace; }
 
-    /* ---- Page header ---- */
-    .sb-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 2.5rem 0 1.75rem; }
-    .sb-title { font-family: 'Outfit', sans-serif; font-size: 2.4rem; font-weight: 800; color: #fff; letter-spacing: -0.6px; margin: 0 0 6px; }
-    .sb-intro { color: var(--muted); font-size: 14.5px; margin: 0; }
-    .sb-intro a { color: var(--accent); text-decoration: none; }
-    .sb-title-back { display: flex; align-items: center; gap: 14px; }
-    .sb-back { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; color: var(--accent); font-size: 1.35rem; text-decoration: none; transition: background .15s; }
-    .sb-back:hover { background: rgba(56,189,248,.1); color: #7dd3fc; }
-    .sb-title-back + .sb-intro { margin-left: 52px; }
-    /* Top-3 podium on a full board */
+    /* Top-3 podium */
     .pd { display: flex; justify-content: center; align-items: flex-start; gap: 56px; margin: 6px 0 38px; }
     .pd-spot { display: flex; flex-direction: column; align-items: center; width: 200px; text-decoration: none; color: inherit; }
     .pd-spot.pd-1 { margin-top: 0; } .pd-spot.pd-2, .pd-spot.pd-3 { margin-top: 56px; }
@@ -267,39 +175,15 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
     .pd-stats { display: grid; grid-template-columns: 1fr auto; gap: 6px 18px; margin: 0; width: 100%; max-width: 180px; font-size: 12.5px; }
     .pd-stats dt { color: var(--muted); font-weight: 500; } .pd-stats dt i { color: var(--faint); margin-right: 4px; }
     .pd-stats dd { margin: 0; text-align: right; color: #f1f5f9; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .lb-links { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 10px; }
-    .lb-links .lb-more { margin-top: 0; }
-    .sb-stats { display: flex; gap: 8px; }
-    .sb-stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 16px; min-width: 110px; }
-    .sb-stat-value { font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 700; color: #fff; line-height: 1.2; }
-    .sb-stat-label { font-size: 12px; color: var(--faint); font-weight: 600; }
 
-    /* ---- Leaderboard cards (top 5 each) ---- */
-    .lb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 26px; }
-    .lb { min-width: 0; scroll-margin-top: 90px; }
-    .lb-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; min-height: 52px; margin-bottom: 12px; }
-    .lb-head h2 { font-family: 'Outfit', sans-serif; font-size: 1.2rem; font-weight: 800; color: #fff; margin: 0 0 3px; display: flex; align-items: center; gap: 8px; }
-    .lb-head h2 i { color: var(--accent); font-size: 1rem; }
-    .lb-head p { margin: 0; color: var(--muted); font-size: 13px; }
-    .lb-pick { position: relative; }
-    /* Menus always open below the button (no flipping up) */
-    .lb-pick .sb-menu { top: calc(100% + 6px); right: 0; left: auto; }
-    .lb-pick .sb-select { min-width: 170px; justify-content: space-between; }
-    .lb-pick .sb-select .v { max-width: 200px; }
-    .lb-box { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-    .lb-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) 54px 70px 72px; align-items: center; gap: 10px; padding: 0 18px; min-height: 58px; color: inherit; text-decoration: none; }
-    .lb-row + .lb-row { border-top: 1px solid var(--line); }
-    .lb-row.head { min-height: 40px; background: var(--surface-2); font-size: 11.5px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--faint); }
-    a.lb-row { transition: background .12s ease; }
-    a.lb-row:hover { background: var(--hover); }
-    .lb-row.me { background: rgba(56, 189, 248, 0.07); box-shadow: inset 3px 0 0 var(--accent); }
-    .lb-mine { border-top: 1px dashed rgba(56,189,248,.35) !important; }
-    .lb-empty { padding: 34px 18px; text-align: center; color: var(--muted); font-size: 14px; }
-    .lb-empty i { color: var(--faint); margin-right: 6px; }
-    .lb-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; color: var(--accent); font-size: 13.5px; font-weight: 600; text-decoration: none; }
-    .lb-more:hover { color: #7dd3fc; }
-    .lb-more i { transition: transform .15s; }
-    .lb-more:hover i { transform: translateX(3px); }
+    /* Period picker (All time / months), at the right of the table's toolbar.
+       Always opens below the button (no flipping up). */
+    .sb-period { position: relative; }
+    .sb-period .sb-select { min-width: 180px; justify-content: space-between; }
+    .sb-period .sb-select .k { font-size: 13px; }
+    .sb-period .sb-select .v { flex: 1; text-align: left; }
+    .sb-period .sb-menu { top: calc(100% + 6px); right: 0; left: auto; min-width: 200px; max-height: 360px; }
+    .sb-period .sb-menu .hint { text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; font-weight: 600; }
     .mv { width: 10px; height: 7px; flex-shrink: 0; display: inline-block; }
     .mv.up { border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 7px solid #2dd4bf; }
     .mv.down { border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid #e11d48; }
@@ -425,16 +309,8 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
     .me-bar .btn-jump { background: var(--accent); color: #04121f; border: 0; font-weight: 700; font-size: 13px; border-radius: 9px; padding: 6px 12px; text-decoration: none; white-space: nowrap; }
     .me-bar .btn-jump:hover { background: #7dd3fc; }
 
-    @media (max-width: 991px) {
-      .sb-stats { width: 100%; }
-      .sb-stat { flex: 1; min-width: 0; padding: 8px 12px; }
-    }
     @media (max-width: 640px) {
-      .sb-wrap { padding-left: 16px; padding-right: 16px; }
-      .sb-head { padding: 1.75rem 0 1rem; }
-      .sb-title { font-size: 1.9rem; }
-      .sb-stats { width: 100%; }
-      .lb-grid { grid-template-columns: 1fr; gap: 28px; }
+      .sb-wrap { padding-left: 16px; padding-right: 16px; padding-top: 1.75rem; }
       .pd { gap: 10px; margin-bottom: 26px; }
       .pd-spot { width: 33%; min-width: 0; }
       .pd-spot.pd-2, .pd-spot.pd-3 { margin-top: 34px; }
@@ -445,12 +321,8 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
       .pd-stats dt { display: none; } .pd-stats dd { text-align: center; color: var(--muted); font-weight: 500; }
       .pd-stats dd:first-of-type { color: #fff; font-weight: 700; } .pd-stats dd:first-of-type::after { content: ' pts'; color: var(--faint); font-weight: 500; }
       .pd-stats dd:nth-of-type(n+2) { display: none; }
-      .sb-title-back { gap: 8px; } .sb-title-back + .sb-intro { margin-left: 0; }
-      .lb-head { flex-direction: column; align-items: stretch; gap: 10px; min-height: 0; }
-      .lb-pick .sb-select { width: 100%; }
-      .lb-pick .sb-menu { width: 100%; }
-      .lb-row { grid-template-columns: 44px minmax(0, 1fr) 34px 52px 48px; gap: 8px; padding: 0 12px; min-height: 54px; }
-      .lb-row.head { font-size: 10.5px; }
+      .sb-period { width: 100%; }
+      .sb-period .sb-menu { width: 100%; }
       .you-tag { margin-left: 4px; font-size: 9.5px; }
       .who .you-tag { display: none; } /* your row is highlighted already; keep the name readable */
       .sb-search { max-width: none; flex-basis: 100%; }
@@ -477,101 +349,9 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
 
 <?php @include_once __DIR__ . '/navbar.php'; ?>
 
-<div class="container sb-wrap flex-grow-1 pb-5<?= $boardOk && (($view === 'full' && $me && $search === '') || !krazeLoggedIn()) ? ' has-bar' : '' ?>">
+<div class="container sb-wrap flex-grow-1 pb-5<?= $boardOk && (($me && $search === '') || !krazeLoggedIn()) ? ' has-bar' : '' ?>">
 
-<?php if ($view === 'cards'): /* ================= Leaderboard cards ================= */ ?>
-  <div class="sb-head">
-    <div>
-      <h1 class="sb-title">Scoreboard</h1>
-      <p class="sb-intro">Labs: Easy 20 · Medium 50 · Hard 100 · Secure 150. <a href="/navbar/interview.php">Interview quizzes</a>: 10 per correct answer (latest attempt).</p>
-    </div>
-    <?php if ($boardOk): ?>
-      <div class="sb-stats" aria-label="All-time totals">
-        <div class="sb-stat"><div class="sb-stat-value"><?= number_format($totalStudents) ?></div><div class="sb-stat-label">Students</div></div>
-        <div class="sb-stat"><div class="sb-stat-value"><?= number_format($totalLabs) ?></div><div class="sb-stat-label">Labs solved</div></div>
-        <div class="sb-stat"><div class="sb-stat-value"><?= number_format($totalPoints) ?></div><div class="sb-stat-label">Points earned</div></div>
-      </div>
-    <?php endif; ?>
-  </div>
-
-  <?php if (!$boardOk): ?>
-    <div class="sb-card"><div class="sb-empty"><i class="bi bi-wifi-off"></i><div class="fw-semibold text-light">The scoreboard couldn't load</div><div class="small mt-1">Please refresh the page in a minute.</div></div></div>
-  <?php else: ?>
-    <div class="lb-grid">
-      <?php foreach ($boardKinds as $kind): $meta = $boardMeta[$kind]; [$rows, $mine] = sbRows($boards[$kind] ?? [], $myId); $top = array_slice($rows, 0, 5); ?>
-        <section class="lb" id="board-<?= $kind ?>">
-          <div class="lb-head">
-            <div>
-              <h2><i class="bi <?= $meta['icon'] ?>"></i> <?= e($meta['title']) ?></h2>
-              <p><?= e($meta['note']) ?></p>
-            </div>
-            <?php if ($kind !== 'all'): // this card's own picker; the other cards keep theirs ?>
-              <?php
-                $pick = ['month' => ['Month', array_map(fn($o) => [$o['value'], $o['label']], $periodOptions), $selectedYear . '-' . $selectedMonth],
-                         'bug' => ['Bug type', array_map(fn($c) => [$c, $c], array_keys($catalog['byCategory'])), $selectedCat],
-                         'country' => ['Country', array_map(fn($c, $n) => [$c, $n], array_keys($countries), $countries), $selectedCountry]][$kind];
-                $pickLabel = '';
-                foreach ($pick[1] as [$v, $l]) if ((string)$v === (string)$pick[2]) $pickLabel = $l;
-              ?>
-              <div class="dropdown lb-pick">
-                <button class="sb-select dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="<?= e($pick[0]) ?>: <?= e($pickLabel) ?>">
-                  <span class="v"><?= e($pickLabel) ?></span><i class="bi bi-chevron-down chev" aria-hidden="true"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end sb-menu">
-                  <?php foreach ($pick[1] as [$v, $l]): $on = (string)$v === (string)$pick[2]; ?>
-                    <li><a class="dropdown-item<?= $on ? ' active' : '' ?>" href="<?= e(cardUrl($kind, $v)) ?>"<?= $on ? ' aria-current="true"' : '' ?>><span><?= e($l) ?></span><?php if ($on): ?><i class="bi bi-check2"></i><?php endif; ?></a></li>
-                  <?php endforeach; ?>
-                </ul>
-              </div>
-            <?php endif; ?>
-          </div>
-
-          <div class="lb-box">
-            <div class="lb-row head"><span>Rank</span><span>Student</span><span class="num">Labs</span><span class="num" title="Interview quizzes passed">Quizzes</span><span class="num">Points</span></div>
-            <?php if (!$top || (int)$top[0]['reputation_points'] === 0): ?>
-              <div class="lb-empty"><i class="bi bi-trophy"></i> Nobody has points on this board yet.</div>
-            <?php else: foreach ($top as $r): $isMe = $myId && (int)$r['id'] === (int)$myId; ?>
-              <a class="lb-row<?= $isMe ? ' me' : '' ?>" href="<?= e(playerUrl($r['username'])) ?>" title="See <?= e($r['username']) ?>'s profile">
-                <span class="rank-cell"><?= moveMark($r) ?><?= rankBadge($r['rank']) ?></span>
-                <span class="who"><img src="<?= e(avatarUrl($r)) ?>" alt="" loading="lazy"><span class="name"><?= e($r['username']) ?><?php if ($isMe): ?><span class="you-tag">YOU</span><?php endif; ?></span></span>
-                <span class="num labs"><?= number_format((int)$r['solved_count']) ?></span>
-                <span class="num"><?= quizCount($r) ?></span>
-                <span class="num points"><?= number_format((int)$r['reputation_points']) ?></span>
-              </a>
-            <?php endforeach; endif; ?>
-            <?php if ($mine && $mine['rank'] > 5 && (int)$mine['reputation_points'] > 0): ?>
-              <a class="lb-row me lb-mine" href="<?= e(fullUrl($kind, ['page' => intdiv($mine['rank'] - 1, 100) + 1])) ?>#me-anchor" title="Show me on the full board">
-                <span class="rank-cell"><?= moveMark($mine) ?><?= rankBadge($mine['rank']) ?></span>
-                <span class="who"><img src="<?= e(avatarUrl($mine)) ?>" alt="" loading="lazy"><span class="name">You</span></span>
-                <span class="num labs"><?= number_format((int)$mine['solved_count']) ?></span>
-                <span class="num"><?= quizCount($mine) ?></span>
-                <span class="num points"><?= number_format((int)$mine['reputation_points']) ?></span>
-              </a>
-            <?php endif; ?>
-          </div>
-          <div class="lb-links">
-            <a class="lb-more" href="<?= e(fullUrl($kind)) ?>"><?= $kind === 'all' ? 'View all-time leaderboard' : 'View all rankings' ?> <i class="bi bi-arrow-right"></i></a>
-
-          </div>
-        </section>
-      <?php endforeach; ?>
-    </div>
-  <?php endif; ?>
-
-<?php else: /* ================= One board in full ================= */ ?>
-  <div class="sb-head">
-    <div>
-      <h1 class="sb-title sb-title-back"><a class="sb-back" href="<?= e($backUrl) ?>" title="All leaderboards" aria-label="Back to all leaderboards"><i class="bi bi-arrow-left"></i></a><?= e($fullTitle) ?></h1>
-      <p class="sb-intro"><?= e($boardMeta[$tab]['note']) ?></p>
-    </div>
-    <?php if ($boardOk): ?>
-      <div class="sb-stats" aria-label="Totals on this board">
-        <div class="sb-stat"><div class="sb-stat-value"><?= number_format($totalStudents) ?></div><div class="sb-stat-label">Students</div></div>
-        <div class="sb-stat"><div class="sb-stat-value"><?= number_format($totalLabs) ?></div><div class="sb-stat-label">Labs solved</div></div>
-        <div class="sb-stat"><div class="sb-stat-value"><?= number_format($totalPoints) ?></div><div class="sb-stat-label">Points earned</div></div>
-      </div>
-    <?php endif; ?>
-  </div>
+  <h1 class="visually-hidden">Scoreboard<?= $isMonth ? ': ' . e($monthName) : '' ?></h1>
 
   <?php if ($podium): // top 3: 2nd, 1st, 3rd ?>
     <div class="pd" aria-label="Top 3">
@@ -582,7 +362,7 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
           <dl class="pd-stats">
             <dt><i class="bi bi-trophy"></i> Points</dt><dd><?= number_format((int)$r['reputation_points']) ?></dd>
             <dt><i class="bi bi-flag"></i> Labs solved</dt><dd><?= number_format((int)$r['solved_count']) ?></dd>
-            <?php if ($tab !== 'bug'): ?><dt><i class="bi bi-patch-check"></i> Quizzes passed</dt><dd><?= (int)($r['quiz_passed'] ?? 0) ?></dd><?php endif; ?>
+            <dt><i class="bi bi-patch-check"></i> Quizzes passed</dt><dd><?= (int)($r['quiz_passed'] ?? 0) ?></dd>
           </dl>
         </a>
       <?php endforeach; ?>
@@ -593,14 +373,24 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
     <div class="sb-toolbar">
       <form class="sb-search" method="get" action="scoreboard.php" role="search">
         <i class="bi bi-search ico" aria-hidden="true"></i>
-        <input type="hidden" name="view" value="full">
-        <input type="hidden" name="board" value="<?= e($tab) ?>">
-        <?php foreach (boardParams($tab) as $k => $v): ?><input type="hidden" name="<?= e($k) ?>" value="<?= e($v) ?>"><?php endforeach; ?>
+        <?php if ($isMonth): ?><input type="hidden" name="m" value="<?= e($period) ?>"><?php endif; ?>
         <?php if ($perPage !== 100): ?><input type="hidden" name="per" value="<?= $perPage ?>"><?php endif; ?>
         <input type="search" name="q" id="sbQ" value="<?= e($search) ?>" placeholder="Search students by name" aria-label="Search students" autocomplete="off" spellcheck="false">
         <kbd class="sb-key" aria-hidden="true">Enter</kbd>
         <button type="button" class="sb-clear" id="sbClear" aria-label="Clear search" title="Clear search"<?= $search === '' ? ' hidden' : '' ?>><i class="bi bi-x-lg"></i></button>
       </form>
+      <!-- Period: all time, or the points earned in one month -->
+      <div class="dropdown sb-period">
+        <button class="sb-select dropdown-toggle<?= $isMonth ? ' is-set' : '' ?>" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="Period: <?= e($periodLabel) ?>">
+          <i class="bi bi-calendar3 k" aria-hidden="true"></i><span class="v"><?= e($periodLabel) ?></span><i class="bi bi-chevron-down chev" aria-hidden="true"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end sb-menu">
+          <?php foreach ($periodOptions as $n => $o): $on = $o['value'] === $period; ?>
+            <li><a class="dropdown-item<?= $on ? ' active' : '' ?>" href="<?= e(sbUrl(['m' => $o['value'], 'page' => 1])) ?>"<?= $on ? ' aria-current="true"' : '' ?>><span><?= e($o['label']) ?></span><?php if ($on): ?><i class="bi bi-check2"></i><?php endif; ?></a></li>
+            <?php if ($n === 0): ?><li><hr class="dropdown-divider"></li><li class="hint px-3 pb-1">Monthly</li><?php endif; ?>
+          <?php endforeach; ?>
+        </ul>
+      </div>
     </div>
 
     <div role="table" aria-label="Scoreboard">
@@ -677,10 +467,9 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
       </div>
     <?php endif; ?>
   </div>
-<?php endif; ?>
 </div>
 
-<?php if ($view === 'full' && $boardOk && $me && $search === ''): ?>
+<?php if ($boardOk && $me && $search === ''): ?>
   <!-- Shows when your own row is off screen (or on another page) -->
   <div class="me-bar" id="meBar" role="status">
     <img src="<?= e(avatarUrl($me)) ?>" alt="">
@@ -738,7 +527,7 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
   })();
 
   // Menus open downward; if one ends below the screen, scroll just enough to show it.
-  document.querySelectorAll('.sb-per [data-bs-toggle="dropdown"], .lb-pick [data-bs-toggle="dropdown"]').forEach(function (btn) {
+  document.querySelectorAll('.sb-per [data-bs-toggle="dropdown"], .sb-period [data-bs-toggle="dropdown"]').forEach(function (btn) {
     btn.addEventListener('shown.bs.dropdown', function () {
       var menu = btn.parentElement.querySelector('.dropdown-menu');
       if (menu && menu.getBoundingClientRect().bottom > window.innerHeight - 90) {
