@@ -83,207 +83,183 @@
       "difficulty": "Hard",
       "report": "",
       "access": "/subdomains/accountapi"
-    },
-    {
-      "title": "crAPI - BOLA: Access Another User's Vehicle Location (GUID Leaked via Forum)",
-      "difficulty": "Medium",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-vehicle"
-    },
-    {
-      "title": "crAPI - BOLA: Access Other Users' Mechanic Reports (Sequential report_id)",
-      "difficulty": "Medium",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-mechanic"
     }
   ],
   "API2: Broken Authentication": [
     {
       "title": "Vaultly - Broken Auth: Forge an Admin JWT Using the alg:none Attack",
+      "type": "JWT Attacks",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/vaultly"
     },
     {
       "title": "Keysmith - Broken Auth: Brute-Force the Weak JWT Secret to Sign Your Own Token",
+      "type": "JWT Attacks",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/keysmith"
     },
     {
       "title": "Pingboard - Broken Auth: Brute-Force a 4-Digit PIN with No Lockout",
+      "type": "Brute Force",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/pingboard"
     },
     {
-      "title": "Resetly - Broken Auth: Predict the Unix-Timestamp Password Reset Token",
-      "difficulty": "Easy",
-      "report": "",
-      "access": "/subdomains/resetly"
-    },
-    {
       "title": "Authy - Broken Auth: Brute-Force a 4-Digit 2FA OTP with No Attempt Limit",
+      "type": "Brute Force",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/authy"
     },
     {
+      "title": "Resetly - Broken Auth: Predict the Unix-Timestamp Password Reset Token",
+      "type": "Weak Tokens & Sessions",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/resetly"
+    },
+    {
       "title": "Stashly - Broken Auth: Use a Revoked Token After POST /auth/revoke",
+      "type": "Weak Tokens & Sessions",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/stashly"
-    },
-    {
-      "title": "crAPI - Broken Auth: Reset Another User's Password via Unthrottled OTP Brute-Force",
-      "difficulty": "Medium",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-reset"
-    },
-    {
-      "title": "crAPI - Unauthenticated Access: Order Endpoint Missing Auth Check",
-      "difficulty": "Easy",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-unauth"
-    },
-    {
-      "title": "crAPI - JWT: Forge a Token (Signature Not Verified)",
-      "difficulty": "Hard",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-jwt"
     }
   ],
   "API3: Broken Object Property Level Authorization": [
     {
       "title": "ChatGram - Mass Assignment: Self-Promote to Admin via Unvalidated Field in Profile Update",
+      "type": "Mass Assignment",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/chatgram"
     },
     {
       "title": "Tasklane - Mass Assignment: Self-Register as Staff Admin via Unvalidated role Field in Signup",
+      "type": "Mass Assignment",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/tasklane"
     },
     {
       "title": "Parkly - Mass Assignment: Overwrite Your Own wallet_balance via the Account Update Endpoint",
+      "type": "Mass Assignment",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/parkly"
     },
     {
       "title": "Hirely - Mass Assignment: Forge Verified Status via kyc_status to Unlock Client Contact Details",
+      "type": "Mass Assignment",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/hirely"
     },
     {
       "title": "Codeforge - Mass Assignment: Reassign owner_id to Take Over a Private Repository",
+      "type": "Mass Assignment",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/codeforge"
     },
     {
       "title": "Cartly - Mass Assignment: Override a Line-Item price at Checkout to Buy for Almost Nothing",
+      "type": "Mass Assignment",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/cartly"
     },
     {
       "title": "Feastly - Mass Assignment: Inject discount_percent at Checkout for a Free Order",
+      "type": "Mass Assignment",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/feastly"
     },
     {
       "title": "Streamly - Mass Assignment: Flip account_status to premium to Unlock Paid Content",
+      "type": "Mass Assignment",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/streamly"
     },
     {
       "title": "Chirpy - Sensitive Data Exposure: The Comments Feed Returns Each Author's Full Account Record",
+      "type": "Excessive Data Exposure",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/chirpy"
     },
     {
       "title": "Huddle - Sensitive Data Exposure: @Mention Search Ignores Privacy Settings and Returns Private Phone Numbers",
+      "type": "Excessive Data Exposure",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/huddle"
     },
     {
       "title": "Quizly - Sensitive Data Exposure: The Exam API Sends the Answer Key with the Questions",
+      "type": "Excessive Data Exposure",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/quizly"
     },
     {
       "title": "Ridely - Sensitive Data Exposure: Live Ride Tracking Leaks the Driver's Private Record",
+      "type": "Excessive Data Exposure",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/ridely"
-    },
-    {
-      "title": "crAPI - Excessive Data Exposure: Video API Leaks Internal conversion_params",
-      "difficulty": "Easy",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-video-ede"
     }
   ],
   "API4: Unrestricted Resource Consumption": [
     {
-      "title": "crAPI - Rate Limiting: Contact Mechanic Repeats Amplify One Request (L7 DoS)",
-      "difficulty": "Medium",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-ratelimit"
-    },
-    {
       "title": "Textblast - Unrestricted Resource Consumption: Flood SMS Notifications with No Rate Limit",
+      "type": "No Rate Limiting",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/textblast"
     },
     {
       "title": "Proxify - Unrestricted Resource Consumption: Bypass Login Rate Limit via X-Forwarded-For Spoofing",
+      "type": "No Rate Limiting",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/proxify"
     },
     {
+      "title": "Graphload - Unrestricted Resource Consumption: Bypass GraphQL Rate Limit via Operation Batching",
+      "type": "No Rate Limiting",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/graphload"
+    },
+    {
       "title": "Dumpster - Unrestricted Resource Consumption: Dump All 500 Employee Records via Uncapped ?limit=",
+      "type": "Missing Resource Limits",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/dumpster"
     },
     {
       "title": "Renderfly - Unrestricted Resource Consumption: Drain Shared Credit Pool via Unlimited PDF Renders",
+      "type": "Missing Resource Limits",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/renderfly"
     },
     {
-      "title": "Graphload - Unrestricted Resource Consumption: Bypass GraphQL Rate Limit via Operation Batching",
-      "difficulty": "Medium",
-      "report": "",
-      "access": "/subdomains/graphload"
-    },
-    {
       "title": "Storehaus - Unrestricted Resource Consumption: Upload Files Beyond the Documented 5 MB Quota",
+      "type": "Missing Resource Limits",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/storehaus"
     }
   ],
   "API5: Broken Function Level Authorization": [
-    {
-      "title": "crAPI - BFLA: Delete Another User's Video via the Admin Endpoint",
-      "difficulty": "Medium",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-video-bfla"
-    },
     {
       "title": "Adminly - BFLA: Delete Any User Without Admin Role",
       "difficulty": "Easy",
@@ -323,184 +299,196 @@
   ],
   "API6: Unrestricted Access to Sensitive Business Flows": [
     {
-      "title": "Stockrun - API6: Buy Unlimited Flash Sale Items Without Per-User Limit",
-      "difficulty": "Easy",
-      "report": "",
-      "access": "/subdomains/stockrun"
-    },
-    {
       "title": "VoucherX - API6: Race-Condition Coupon Over-Redemption",
+      "type": "Race Condition",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/voucherx"
     },
     {
-      "title": "Referly - API6: Referral Farming via Mass Throwaway Account Signups",
-      "difficulty": "Medium",
-      "report": "",
-      "access": "/subdomains/referly"
-    },
-    {
       "title": "LootBox - API6: Race-Condition Daily Free Box — Open Multiple Times per Day",
+      "type": "Race Condition",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/lootbox"
     },
     {
-      "title": "TicketFly - API6: Seat-Hoard Entire Event Venue With No Per-User Reservation Cap",
-      "difficulty": "Medium",
-      "report": "",
-      "access": "/subdomains/ticketfly"
-    },
-    {
       "title": "TradeLoop - API6: TOCTOU Double-Spend — Accept Same Trade Twice With Insufficient Funds",
+      "type": "Race Condition",
       "difficulty": "Hard",
       "report": "",
       "access": "/subdomains/tradeloop"
+    },
+    {
+      "title": "Stockrun - API6: Buy Unlimited Flash Sale Items Without Per-User Limit",
+      "type": "Business Logic Abuse",
+      "difficulty": "Easy",
+      "report": "",
+      "access": "/subdomains/stockrun"
+    },
+    {
+      "title": "Referly - API6: Referral Farming via Mass Throwaway Account Signups",
+      "type": "Business Logic Abuse",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/referly"
+    },
+    {
+      "title": "TicketFly - API6: Seat-Hoard Entire Event Venue With No Per-User Reservation Cap",
+      "type": "Business Logic Abuse",
+      "difficulty": "Medium",
+      "report": "",
+      "access": "/subdomains/ticketfly"
     }
   ],
   "API7: Server Side Request Forgery": [
     {
-      "title": "crAPI - SSRF: Contact Mechanic mechanic_api Fetches Any URL",
-      "difficulty": "Medium",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-ssrf"
-    },
-    {
-      "title": "Webhookr - API7: Blind SSRF via Payment Webhook URL (Port-Scan Oracle)",
-      "difficulty": "Easy",
-      "access": "/subdomains/webhookr"
-    },
-    {
       "title": "LinkPeek - API7: Full-Read SSRF via URL Preview (body_preview Leaks Internal Response)",
+      "type": "Full-Read SSRF",
       "difficulty": "Easy",
       "access": "/subdomains/linkpeek"
     },
     {
       "title": "Importly - API7: Full-Read SSRF via Remote CSV Import (raw_preview Leaks Fetched Content)",
+      "type": "Full-Read SSRF",
       "difficulty": "Medium",
       "access": "/subdomains/importly"
     },
     {
       "title": "PdfCraft - API7: Full-Read SSRF via PDF Cover Image URL (cover.data Returns Base64 Body)",
+      "type": "Full-Read SSRF",
       "difficulty": "Medium",
       "access": "/subdomains/pdfcraft"
     },
     {
-      "title": "Alertify - API7: Blind SSRF via Uptime Monitor Check URL (4-State Error Code Oracle)",
-      "difficulty": "Medium",
-      "access": "/subdomains/alertify"
-    },
-    {
       "title": "RenderX - API7: Full-Read SSRF via Decimal IP Bypass (2130706433 = 127.0.0.1)",
+      "type": "Full-Read SSRF",
       "difficulty": "Hard",
       "access": "/subdomains/renderx"
+    },
+    {
+      "title": "Webhookr - API7: Blind SSRF via Payment Webhook URL (Port-Scan Oracle)",
+      "type": "Blind SSRF",
+      "difficulty": "Easy",
+      "access": "/subdomains/webhookr"
+    },
+    {
+      "title": "Alertify - API7: Blind SSRF via Uptime Monitor Check URL (4-State Error Code Oracle)",
+      "type": "Blind SSRF",
+      "difficulty": "Medium",
+      "access": "/subdomains/alertify"
     }
   ],
   "API8: Security Misconfiguration": [
     {
       "title": "Corsify - API8: CORS Origin Reflection + credentials:true (Any Origin Reads Authenticated Data)",
+      "type": "CORS Misconfiguration",
       "difficulty": "Easy",
       "access": "/subdomains/corsify"
     },
     {
+      "title": "Originfuse - API8: Broken CORS Whitelist (startsWith Bypass Leaks Balances and Session Token)",
+      "type": "CORS Misconfiguration",
+      "difficulty": "Hard",
+      "access": "/subdomains/originfuse"
+    },
+    {
       "title": "Tracely - API8: Verbose Error Messages Leak Stack Trace, DB Credentials, and JWT Secret",
+      "type": "Exposed Debug & Error Info",
       "difficulty": "Easy",
       "access": "/subdomains/tracely"
     },
     {
       "title": "Envault - API8: Spring-Style /actuator/env Exposes JWT Secret and Database Password",
+      "type": "Exposed Debug & Error Info",
       "difficulty": "Easy",
       "access": "/subdomains/envault"
     },
     {
       "title": "Debugly - API8: Debug Endpoints Left On (/debug/config Returns JWT Secret and DB Credentials)",
+      "type": "Exposed Debug & Error Info",
       "difficulty": "Medium",
       "access": "/subdomains/debugly"
     },
     {
       "title": "Swaggerly - API8: Swagger UI Exposes Admin Endpoints with Hardcoded Token in Example Values",
+      "type": "Exposed Debug & Error Info",
       "difficulty": "Medium",
       "access": "/subdomains/swaggerly"
-    },
-    {
-      "title": "Originfuse - API8: Broken CORS Whitelist (startsWith Bypass Leaks Balances and Session Token)",
-      "difficulty": "Hard",
-      "access": "/subdomains/originfuse"
-    },
-    {
-      "title": "crAPI - NoSQL Injection: Mongo Operator in validate-coupon Reveals Any Coupon",
-      "difficulty": "Medium",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-coupon-nosqli"
-    },
-    {
-      "title": "crAPI - SQL Injection: UNION/Error-Based via apply_coupon coupon_code",
-      "difficulty": "Hard",
-      "report": "https://github.com/OWASP/crAPI/blob/develop/docs/challenges.md",
-      "access": "/subdomains/crapi-coupon-sqli"
     }
   ],
   "API9: Improper Inventory Management": [
     {
       "title": "Versionly - API9: Deprecated v1 User Endpoint Skips Ownership Check (Any User Reads Any Profile)",
+      "type": "Deprecated API Versions",
       "difficulty": "Easy",
       "access": "/subdomains/versionly"
     },
     {
-      "title": "Stagegate - API9: Dev Login Shortcut Left in Production (?debug=1 Issues JWT Without Password)",
-      "difficulty": "Easy",
-      "access": "/subdomains/stagegate"
-    },
-    {
       "title": "LegacyAPI - API9: Legacy v0 Admin Route Returns All Users Including Password Hashes (No Role Check)",
+      "type": "Deprecated API Versions",
       "difficulty": "Medium",
       "access": "/subdomains/legacyapi"
     },
     {
+      "title": "Deprecly - API9: Deprecated v1 Reports Endpoint Skips Role Check and Leaks Internal Margin and Vendor Rates",
+      "type": "Deprecated API Versions",
+      "difficulty": "Hard",
+      "access": "/subdomains/deprecly"
+    },
+    {
+      "title": "Stagegate - API9: Dev Login Shortcut Left in Production (?debug=1 Issues JWT Without Password)",
+      "type": "Shadow & Debug Endpoints",
+      "difficulty": "Easy",
+      "access": "/subdomains/stagegate"
+    },
+    {
       "title": "Shadowroute - API9: Internal /ms/ Routes Exposed Publicly; Default Service Token Leaked via /ms/health",
+      "type": "Shadow & Debug Endpoints",
       "difficulty": "Medium",
       "access": "/subdomains/shadowroute"
     },
     {
       "title": "Betaboard - API9: Beta Invoice Endpoint Has No BOLA Check and Returns PCI Fields (card_last4, processor_ref)",
+      "type": "Shadow & Debug Endpoints",
       "difficulty": "Medium",
       "access": "/subdomains/betaboard"
-    },
-    {
-      "title": "Deprecly - API9: Deprecated v1 Reports Endpoint Skips Role Check and Leaks Internal Margin and Vendor Rates",
-      "difficulty": "Hard",
-      "access": "/subdomains/deprecly"
     }
   ],
   "API10: Unsafe Consumption of APIs": [
     {
       "title": "Pricefeed - API10: Partner Sync Stores Promo Labels Raw; Product Page Renders Them as innerHTML (Stored XSS)",
+      "type": "Stored XSS",
       "difficulty": "Easy",
       "access": "/subdomains/pricefeed"
     },
     {
       "title": "Payhook - API10: Webhook Receiver Has No HMAC Verification; customer_name Stored Raw and Rendered as innerHTML (Stored XSS)",
+      "type": "Stored XSS",
       "difficulty": "Easy",
       "access": "/subdomains/payhook"
     },
     {
       "title": "Syncly - API10: Partner Contacts Synced Safely But Report Query Uses Stored Names via String Interpolation (Second-Order SQLi)",
+      "type": "Second-Order SQL Injection",
       "difficulty": "Medium",
       "access": "/subdomains/syncly"
     },
     {
       "title": "Exrate - API10: Partner Rates Synced Safely But Analyze Endpoint Uses Stored base_currency via String Interpolation (Second-Order SQLi)",
+      "type": "Second-Order SQL Injection",
       "difficulty": "Medium",
       "access": "/subdomains/exrate"
     },
     {
       "title": "Importleak - API10: Partner Order Ref Stored Safely But Used as Filename in fs.readFileSync Without Validation (Path Traversal)",
+      "type": "Path Traversal",
       "difficulty": "Medium",
       "access": "/subdomains/importleak"
     },
     {
       "title": "Trustlink - API10: App Trusts role Returned by Attacker-Controlled partner_url Without Domain Whitelist or Signing (Identity/Role Escalation)",
+      "type": "Trusting Third-Party Data",
       "difficulty": "Hard",
       "access": "/subdomains/trustlink"
     }

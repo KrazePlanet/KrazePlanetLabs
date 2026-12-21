@@ -2388,7 +2388,8 @@ MD,
       // Category icons come from the same PHP list the lab badges use ($categoryIconPaths)
       const sidebarIconPaths = <?= json_encode($categoryIconPaths, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) ?>;
       const sidebarDefaultIcon = <?= json_encode($defaultIconPaths, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) ?>;
-      const sidebarIcon = (key) => `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sidebarIconPaths[key] || sidebarDefaultIcon}</svg>`;
+      // API categories are named "API3: Broken Object Property Level Authorization": the "APIn: " part is ignored for the icon
+      const sidebarIcon = (key) => `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sidebarIconPaths[key] || sidebarIconPaths[String(key).replace(/^API\d+:\s*/i, '')] || sidebarDefaultIcon}</svg>`;
 
       if (categoryTitles.length > 0) {
         if (categorySidebarList) {
