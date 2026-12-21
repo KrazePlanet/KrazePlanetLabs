@@ -198,17 +198,17 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
     .sb-search .ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--faint); font-size: 14px; pointer-events: none; transition: color .15s; }
     .sb-search input[type=search] {
       width: 100%; height: 42px; background: rgba(15, 23, 42, .85); border: 1px solid var(--line-strong); color: #fff; border-radius: 12px;
-      padding: 0 78px 0 40px; font-size: 14px; outline: none; transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+      padding: 0 42px 0 40px; font-size: 14px; outline: none; transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
     }
     .sb-search input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
     .sb-search input::placeholder { color: var(--faint); }
     .sb-search input:hover { border-color: rgba(56,189,248,.45); background: rgba(30, 41, 59, .7); }
     .sb-search input:focus { border-color: var(--accent); background: rgba(15, 23, 42, .95); box-shadow: 0 0 0 3px rgba(56,189,248,.15); }
     .sb-search:focus-within .ico { color: var(--accent); }
-    .sb-key { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font: 600 11px/1 'Inter', sans-serif; color: var(--faint);
-      background: rgba(148,163,184,.08); border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 6px; padding: 4px 7px; opacity: 0; transition: opacity .15s; pointer-events: none; }
-    .sb-search:focus-within .sb-key { opacity: 1; }
-    .sb-search.has-text .sb-key { right: 44px; }
+    /* Live search: dim the list for a moment while new results load; no "You're #N" bar while searching */
+    #sbResults { transition: opacity .12s ease; }
+    #sbResults.is-loading { opacity: .55; }
+    body.sb-searching #meBar { display: none; }
     .sb-clear { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border-radius: 8px; border: 0; background: transparent;
       color: var(--faint); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; transition: background .12s, color .12s; }
     .sb-clear:hover { background: rgba(148,163,184,.14); color: #fff; }
@@ -353,6 +353,8 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
 
   <h1 class="visually-hidden">Scoreboard<?= $isMonth ? ': ' . e($monthName) : '' ?></h1>
 
+  <!-- #sbPodium and #sbResults are swapped in place by the live search (no page reload) -->
+  <div id="sbPodium">
   <?php if ($podium): // top 3: 2nd, 1st, 3rd ?>
     <div class="pd" aria-label="Top 3">
       <?php foreach ([1, 0, 2] as $i): if (!isset($podium[$i])) continue; $r = $podium[$i]; $isMe = $myId && (int)$r['id'] === (int)$myId; ?>
@@ -368,6 +370,7 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
       <?php endforeach; ?>
     </div>
   <?php endif; ?>
+  </div>
 
   <div class="sb-card">
     <div class="sb-toolbar">
@@ -376,7 +379,6 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
         <?php if ($isMonth): ?><input type="hidden" name="m" value="<?= e($period) ?>"><?php endif; ?>
         <?php if ($perPage !== 100): ?><input type="hidden" name="per" value="<?= $perPage ?>"><?php endif; ?>
         <input type="search" name="q" id="sbQ" value="<?= e($search) ?>" placeholder="Search students by name" aria-label="Search students" autocomplete="off" spellcheck="false">
-        <kbd class="sb-key" aria-hidden="true">Enter</kbd>
         <button type="button" class="sb-clear" id="sbClear" aria-label="Clear search" title="Clear search"<?= $search === '' ? ' hidden' : '' ?>><i class="bi bi-x-lg"></i></button>
       </form>
       <!-- Period: all time, or the points earned in one month -->
@@ -384,7 +386,7 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
         <button class="sb-select dropdown-toggle<?= $isMonth ? ' is-set' : '' ?>" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="Period: <?= e($periodLabel) ?>">
           <i class="bi bi-calendar3 k" aria-hidden="true"></i><span class="v"><?= e($periodLabel) ?></span><i class="bi bi-chevron-down chev" aria-hidden="true"></i>
         </button>
-        <ul class="dropdown-menu dropdown-menu-end sb-menu">
+        <ul class="dropdown-menu dropdown-menu-end sb-menu" id="sbPeriodMenu">
           <?php foreach ($periodOptions as $n => $o): $on = $o['value'] === $period; ?>
             <li><a class="dropdown-item<?= $on ? ' active' : '' ?>" href="<?= e(sbUrl(['m' => $o['value'], 'page' => 1])) ?>"<?= $on ? ' aria-current="true"' : '' ?>><span><?= e($o['label']) ?></span><?php if ($on): ?><i class="bi bi-check2"></i><?php endif; ?></a></li>
             <?php if ($n === 0): ?><li><hr class="dropdown-divider"></li><li class="hint px-3 pb-1">Monthly</li><?php endif; ?>
@@ -393,6 +395,7 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
       </div>
     </div>
 
+    <div id="sbResults" aria-live="polite">
     <div role="table" aria-label="Scoreboard">
       <div class="sb-row head" role="row">
         <span>Rank</span><span>Student</span><span class="num">Labs solved</span><span class="quiz-col" title="Interview quizzes passed">Quizzes passed</span><span class="num">Points</span><span></span>
@@ -410,7 +413,7 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
         <div class="sb-empty">
           <i class="bi bi-search"></i>
           <div class="fw-semibold text-light">No student matches “<?= e($search) ?>”</div>
-          <div class="small mt-1"><a href="<?= e(sbUrl(['q' => ''])) ?>">Clear search</a></div>
+          <div class="small mt-1"><a href="<?= e(sbUrl(['q' => ''])) ?>" data-clear-search>Clear search</a></div>
         </div>
       <?php elseif (!$pageRows && $podium): ?>
         <div class="sb-empty"><div class="small">Everyone on this board is shown above.</div></div>
@@ -439,9 +442,7 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
       sort($nums); ?>
       <div class="sb-footer">
         <span class="sb-count">
-          <?php if ($search !== ''): ?>
-            <?= count($list) ?> <?= count($list) === 1 ? 'match' : 'matches' ?> for “<?= e($search) ?>” · <a href="<?= e(sbUrl(['q' => ''])) ?>" class="text-info text-decoration-none">Clear</a>
-          <?php else: ?>
+          <?php if ($search === ''): // while searching, the rows speak for themselves ?>
             Showing <strong><?= $from ?>–<?= $to ?></strong> of <strong><?= number_format(count($rankings)) ?></strong> students
           <?php endif; ?>
         </span>
@@ -466,6 +467,7 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
         </div>
       </div>
     <?php endif; ?>
+    </div>
   </div>
 </div>
 
@@ -488,18 +490,30 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
   <script>
     (function () {
       var bar = document.getElementById('meBar');
-      var mine = document.getElementById('me-anchor');
       if (!bar) return;
-      if (!mine || !('IntersectionObserver' in window)) { bar.classList.add('show'); return; }
-      new IntersectionObserver(function (entries) {
-        bar.classList.toggle('show', !entries[0].isIntersecting);
-      }).observe(mine);
+      var io = null;
+      // Show the bar while your own row is off screen. Runs again after the live search
+      // swaps the list in ("sb:updated"), since your row is then a new element.
+      function watch() {
+        var mine = document.getElementById('me-anchor');
+        if (io) io.disconnect();
+        if (!mine || !('IntersectionObserver' in window)) { bar.classList.add('show'); return; }
+        io = new IntersectionObserver(function (entries) {
+          bar.classList.toggle('show', !entries[0].isIntersecting);
+        });
+        io.observe(mine);
+      }
+      watch();
+      document.addEventListener('sb:updated', watch);
       var jump = document.getElementById('meJump');
       if (jump) jump.addEventListener('click', function () {
+        var mine = document.getElementById('me-anchor');
+        if (!mine) return;
         mine.scrollIntoView({ behavior: 'smooth', block: 'center' });
         mine.animate([{ background: 'rgba(56,189,248,.28)' }, { background: '' }], { duration: 1400 });
       });
-      if (location.hash === '#me-anchor') mine.scrollIntoView({ block: 'center' });
+      var first = document.getElementById('me-anchor');
+      if (first && location.hash === '#me-anchor') first.scrollIntoView({ block: 'center' });
     })();
   </script>
 <?php elseif ($boardOk && !krazeLoggedIn()): ?>
@@ -511,17 +525,73 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
 <?php endif; ?>
 
 <script>
+  // Live search: the list filters while you type (any part of a name, e.g. "adm" finds admin).
+  // After a short pause it asks the server for the same page with ?q= and swaps in the
+  // podium, the table and the pages, so search covers every student, not just this page.
+  // The address bar follows along, so the result can still be shared or reloaded.
   (function () {
     var q = document.getElementById('sbQ'), clear = document.getElementById('sbClear');
-    if (!q || !clear) return;
-    var active = q.value !== '';
-    function sync() { var has = q.value !== ''; clear.hidden = !has; q.parentElement.classList.toggle('has-text', has); }
-    q.addEventListener('input', sync);
-    q.form.addEventListener('submit', function () { if (!q.value.trim()) q.removeAttribute('name'); });
+    var podium = document.getElementById('sbPodium'), results = document.getElementById('sbResults');
+    var periodMenu = document.getElementById('sbPeriodMenu');
+    if (!q || !clear || !podium || !results) return;
+    var form = q.form, timer = null, ctrl = null, last = q.value.trim();
+
+    function sync() {
+      var has = q.value !== '';
+      clear.hidden = !has;
+      q.parentElement.classList.toggle('has-text', has);
+      document.body.classList.toggle('sb-searching', q.value.trim() !== ''); // hides the "You're #N" bar
+    }
+
+    function urlFor(term) {
+      var params = new URLSearchParams();
+      form.querySelectorAll('input[type=hidden]').forEach(function (i) { params.set(i.name, i.value); });
+      if (term) params.set('q', term);
+      var s = params.toString();
+      return 'scoreboard.php' + (s ? '?' + s : '');
+    }
+
+    function run() {
+      var term = q.value.trim();
+      if (term === last) return;
+      last = term;
+      var url = urlFor(term);
+      if (ctrl) ctrl.abort(); // a newer letter wins over a slower, older request
+      ctrl = new AbortController();
+      results.classList.add('is-loading');
+      fetch(url, { signal: ctrl.signal, headers: { 'X-Requested-With': 'fetch' } })
+        .then(function (r) { return r.text(); })
+        .then(function (html) {
+          var doc = new DOMParser().parseFromString(html, 'text/html');
+          var p = doc.getElementById('sbPodium'), r = doc.getElementById('sbResults'), m = doc.getElementById('sbPeriodMenu');
+          if (!p || !r) { location.href = url; return; }
+          podium.innerHTML = p.innerHTML;
+          results.innerHTML = r.innerHTML;
+          if (m && periodMenu) periodMenu.innerHTML = m.innerHTML; // its links keep the search
+          history.replaceState(null, '', url);
+          document.dispatchEvent(new Event('sb:updated'));
+        })
+        .catch(function (e) { if (e.name !== 'AbortError') location.href = url; })
+        .finally(function () { results.classList.remove('is-loading'); });
+    }
+
+    q.addEventListener('input', function () {
+      sync();
+      clearTimeout(timer);
+      timer = setTimeout(run, 200);
+    });
+    form.addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(timer); run(); });
     q.addEventListener('keydown', function (e) { if (e.key === 'Escape' && q.value) { e.preventDefault(); clear.click(); } });
     clear.addEventListener('click', function () {
-      q.value = ''; sync();
-      if (active) { q.removeAttribute('name'); q.form.submit(); } else q.focus(); // no empty ?q= in the address
+      q.value = ''; sync(); q.focus();
+      clearTimeout(timer); run();
+    });
+    // "Clear" links inside the results clear the box instead of reloading the page
+    results.addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-clear-search]');
+      if (!a) return;
+      e.preventDefault();
+      clear.click();
     });
     sync();
   })();
