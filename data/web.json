@@ -210,405 +210,472 @@
   "Cross-Site Scripting": [
     {
       "title": "Reflected XSS - TutorialRepublic: Web Development Reference Search",
+      "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/tutorialrepublic"
     },
     {
       "title": "Reflected XSS - GIGW: Government Website Guidelines Portal",
+      "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/guidelines"
     },
     {
       "title": "Reflected XSS - RefSeek: Academic & Scientific Search Engine",
+      "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/refseek"
     },
     {
       "title": "Reflected XSS - PubMed: National Library of Medicine Search Builder",
+      "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/pubmed"
     },
     {
       "title": "Reflected XSS - FreshCart: Online Grocery Store",
+      "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/freshcart"
     },
     {
       "title": "Reflected XSS - Global Site Search Portal",
+      "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/search"
     },
     {
       "title": "Reflected XSS - Script Tag Filter Evasion",
+      "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/feedback"
     },
     {
       "title": "Reflected XSS - Multi-Parameter Script Filter Evasion",
+      "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/cookbook"
     },
     {
       "title": "Reflected XSS - Page Heading",
+      "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/docs"
     },
     {
       "title": "Reflected XSS - Function Name Filter",
+      "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/profile"
     },
     {
       "title": "Reflected XSS - PUBG",
+      "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "https://hackerone.com/reports/751870",
       "access": "/subdomains/assets"
     },
     {
       "title": "Reflected XSS - Shopify",
+      "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "https://hackerone.com/reports/1940245",
       "access": "/subdomains/go"
     },
     {
       "title": "Reflected XSS - Script & Img Tag Filter",
+      "type": "Reflected XSS",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/support"
     },
     {
       "title": "Reflected XSS - Case-Insensitive Filter Bypass",
+      "type": "Reflected XSS",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/directory"
     },
     {
       "title": "Reflected XSS - Extended Function Filter",
+      "type": "Reflected XSS",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/account"
     },
     {
       "title": "Reflected XSS - Event Handler Filter",
+      "type": "Reflected XSS",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/tickets"
     },
     {
       "title": "Reflected XSS - Imgur Mobile",
+      "type": "Reflected XSS",
       "difficulty": "Medium",
       "report": "https://hackerone.com/reports/149855",
       "access": "/subdomains/media"
     },
     {
-      "title": "Stored XSS - Shopify",
-      "difficulty": "Medium",
-      "report": "https://hackerone.com/reports/1147433",
-      "access": "/subdomains/cms"
-    },
-    {
-      "title": "Stored XSS - Acronis",
-      "difficulty": "Medium",
-      "report": "https://hackerone.com/reports/1084183",
-      "access": "/subdomains/forum"
-    },
-    {
-      "title": "DOM XSS - HackerOne",
-      "difficulty": "Medium",
-      "report": "https://hackerone.com/reports/474656",
-      "access": "/subdomains/careers"
-    },
-    {
-      "title": "DOM XSS - MyCrypto",
-      "difficulty": "Medium",
-      "report": "https://hackerone.com/reports/324303",
-      "access": "/subdomains/wallet"
-    },
-    {
-      "title": "DOM XSS - ForeScout Technologies",
-      "difficulty": "Medium",
-      "report": "https://hackerone.com/reports/704266",
-      "access": "/subdomains/gallery"
-    },
-    {
-      "title": "DOM XSS - Informatica",
-      "difficulty": "Medium",
-      "report": "https://hackerone.com/reports/1004833",
-      "access": "/subdomains/auth"
-    },
-    {
       "title": "Reflected XSS - HTML Tag Filter Bypass",
+      "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "",
       "access": "/subdomains/news"
     },
     {
       "title": "Reflected XSS - Multi-Parameter Filter Evasion",
+      "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "",
       "access": "/subdomains/checkout"
     },
     {
       "title": "Reflected XSS - Encoding Bypass Attempts",
+      "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "",
       "access": "/subdomains/mail"
     },
     {
       "title": "Reflected XSS - Mixed Security Parameters",
+      "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "",
       "access": "/subdomains/settings"
     },
     {
       "title": "Reflected XSS - String Concatenation Bypass",
+      "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "",
       "access": "/subdomains/portal"
     },
     {
       "title": "Reflected XSS - Search Filter Bypass",
+      "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "",
       "access": "/subdomains/kb"
     },
     {
       "title": "Reflected XSS - Category Filter",
+      "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "",
       "access": "/subdomains/shop"
     },
     {
       "title": "Reflected XSS - Equifax",
+      "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "https://hackerone.com/reports/1818163",
       "access": "/subdomains/tracking"
     },
     {
       "title": "Reflected XSS - Reddit",
+      "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "https://hackerone.com/reports/1549206",
       "access": "/subdomains/widgets"
     },
     {
-      "title": "Stored XSS - Forum Discussions (Reddit Clone)",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/community"
-    },
-    {
-      "title": "Stored XSS - Product Reviews (Flipkart Clone)",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/members"
-    },
-    {
-      "title": "Stored XSS - Events & Polls Activity Center",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/articles"
-    },
-    {
-      "title": "Stored XSS - Support Center (DigitalOcean Clone)",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/digitalocean"
-    },
-    {
-      "title": "Stored XSS - Bug Bounty Platform (HackerOne Clone)",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/hackerone"
-    },
-    {
-      "title": "Stored XSS - Video Streaming Service (Netflix Clone)",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/netflix"
-    },
-    {
-      "title": "Stored XSS - Twitter",
-      "difficulty": "Hard",
-      "report": "https://hackerone.com/reports/485748",
-      "access": "/subdomains/ads"
-    },
-    {
-      "title": "Blind XSS - Freelance Full-Stack Developer",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/freelance"
-    },
-    {
-      "title": "Blind XSS - IssuePilot Bug Tracker",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/issuepilot"
-    },
-    {
-      "title": "Blind XSS - SupportHub Customer Support",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/supporthub"
-    },
-    {
-      "title": "Blind XSS - DeskFlow Help Center",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/deskflow"
-    },
-    {
-      "title": "Blind XSS - TrustDesk Safety & Trust Center",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/trustdesk"
-    },
-    {
-      "title": "Blind XSS - PartnerHub Partner Portal",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/partnerhub"
-    },
-    {
-      "title": "Blind XSS - FeatureBoard Feature Requests",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/featureboard"
-    },
-    {
-      "title": "Blind XSS - HireFlow Careers",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/hireflow"
-    },
-    {
-      "title": "Blind XSS - DisputeDesk Dispute Resolution",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/disputedesk"
-    },
-    {
-      "title": "Blind XSS - ClientFlow Account Management",
-      "difficulty": "Hard",
-      "report": "https://x.com/dirtycoder0124/status/1638397309955473408",
-      "access": "/subdomains/clientflow"
-    },
-    {
-      "title": "Blind XSS - ZAP-Hosting",
-      "difficulty": "Hard",
-      "report": "https://zap-hosting.com/en/security/",
-      "access": "/subdomains/contact"
-    },
-    {
-      "title": "Blind Stored XSS - Informatica",
-      "difficulty": "Hard",
-      "report": "https://hackerone.com/reports/1011888",
-      "access": "/subdomains/partners"
-    },
-    {
-      "title": "DOM XSS - IMDb: Ratings, Reviews, and Where to Watch the Best Movies & TV Shows",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/imdb"
-    },
-    {
-      "title": "DOM XSS - AniList: Explore, Track, and Discover Anime & Manga",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/anilist"
-    },
-    {
-      "title": "DOM XSS - MilesWeb: Fast, Secure & Reliable Web Hosting Built for Indian Websites",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/milesweb"
-    },
-    {
-      "title": "DOM XSS - Censys Search - Internet Intelligence Platform",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/censys"
-    },
-    {
-      "title": "DOM XSS - Starbucks",
-      "difficulty": "Hard",
-      "report": "https://hackerone.com/reports/396493",
-      "access": "/subdomains/cafe"
-    },
-    {
-      "title": "Self XSS - via POST Parameter",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/forms"
-    },
-    {
-      "title": "Self XSS - POST-Based Reflected XSS",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/apply"
-    },
-    {
-      "title": "Self XSS - POST XSS in Input Tag Value",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/survey"
-    },
-    {
-      "title": "Self XSS - in Document Title",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/reports"
-    },
-    {
-      "title": "CSP Bypass - Unsafe Inline Scripts",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/space"
-    },
-    {
-      "title": "Planet - CSP Protected Content Security Bypass",
-      "difficulty": "Hard",
-      "report": "",
-      "access": "/subdomains/planet"
-    },
-    {
       "title": "Reflected XSS to Account Takeover",
+      "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "",
       "access": "/subdomains/pixeleet"
     },
     {
       "title": "Reflected XSS - Path Based",
+      "type": "Reflected XSS",
       "difficulty": "Secure",
       "report": "",
       "access": "/subdomains/path-fetch"
     },
     {
       "title": "Reflected XSS - Cloud Instance Console",
+      "type": "Reflected XSS",
       "difficulty": "Secure",
       "report": "",
       "access": "/subdomains/instance"
     },
     {
       "title": "Reflected XSS - HTML Tag Blacklist Filter",
+      "type": "Reflected XSS",
       "difficulty": "Secure",
       "report": "",
       "access": "/subdomains/board"
     },
     {
       "title": "Reflected XSS - URL Encoding Context",
+      "type": "Reflected XSS",
       "difficulty": "Secure",
       "report": "",
       "access": "/subdomains/dashboard"
+    },
+    {
+      "title": "Stored XSS - Shopify",
+      "type": "Stored XSS",
+      "difficulty": "Medium",
+      "report": "https://hackerone.com/reports/1147433",
+      "access": "/subdomains/cms"
+    },
+    {
+      "title": "Stored XSS - Acronis",
+      "type": "Stored XSS",
+      "difficulty": "Medium",
+      "report": "https://hackerone.com/reports/1084183",
+      "access": "/subdomains/forum"
+    },
+    {
+      "title": "Stored XSS - Forum Discussions (Reddit Clone)",
+      "type": "Stored XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/community"
+    },
+    {
+      "title": "Stored XSS - Product Reviews (Flipkart Clone)",
+      "type": "Stored XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/members"
+    },
+    {
+      "title": "Stored XSS - Events & Polls Activity Center",
+      "type": "Stored XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/articles"
+    },
+    {
+      "title": "Stored XSS - Support Center (DigitalOcean Clone)",
+      "type": "Stored XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/digitalocean"
+    },
+    {
+      "title": "Stored XSS - Bug Bounty Platform (HackerOne Clone)",
+      "type": "Stored XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/hackerone"
+    },
+    {
+      "title": "Stored XSS - Video Streaming Service (Netflix Clone)",
+      "type": "Stored XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/netflix"
+    },
+    {
+      "title": "Stored XSS - Twitter",
+      "type": "Stored XSS",
+      "difficulty": "Hard",
+      "report": "https://hackerone.com/reports/485748",
+      "access": "/subdomains/ads"
+    },
+    {
+      "title": "Blind XSS - Freelance Full-Stack Developer",
+      "type": "Blind XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/freelance"
+    },
+    {
+      "title": "Blind XSS - IssuePilot Bug Tracker",
+      "type": "Blind XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/issuepilot"
+    },
+    {
+      "title": "Blind XSS - SupportHub Customer Support",
+      "type": "Blind XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/supporthub"
+    },
+    {
+      "title": "Blind XSS - DeskFlow Help Center",
+      "type": "Blind XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/deskflow"
+    },
+    {
+      "title": "Blind XSS - TrustDesk Safety & Trust Center",
+      "type": "Blind XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/trustdesk"
+    },
+    {
+      "title": "Blind XSS - PartnerHub Partner Portal",
+      "type": "Blind XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/partnerhub"
+    },
+    {
+      "title": "Blind XSS - FeatureBoard Feature Requests",
+      "type": "Blind XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/featureboard"
+    },
+    {
+      "title": "Blind XSS - HireFlow Careers",
+      "type": "Blind XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/hireflow"
+    },
+    {
+      "title": "Blind XSS - DisputeDesk Dispute Resolution",
+      "type": "Blind XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/disputedesk"
+    },
+    {
+      "title": "Blind XSS - ClientFlow Account Management",
+      "type": "Blind XSS",
+      "difficulty": "Hard",
+      "report": "https://x.com/dirtycoder0124/status/1638397309955473408",
+      "access": "/subdomains/clientflow"
+    },
+    {
+      "title": "Blind XSS - ZAP-Hosting",
+      "type": "Blind XSS",
+      "difficulty": "Hard",
+      "report": "https://zap-hosting.com/en/security/",
+      "access": "/subdomains/contact"
+    },
+    {
+      "title": "Blind Stored XSS - Informatica",
+      "type": "Blind XSS",
+      "difficulty": "Hard",
+      "report": "https://hackerone.com/reports/1011888",
+      "access": "/subdomains/partners"
+    },
+    {
+      "title": "DOM XSS - HackerOne",
+      "type": "DOM XSS",
+      "difficulty": "Medium",
+      "report": "https://hackerone.com/reports/474656",
+      "access": "/subdomains/careers"
+    },
+    {
+      "title": "DOM XSS - MyCrypto",
+      "type": "DOM XSS",
+      "difficulty": "Medium",
+      "report": "https://hackerone.com/reports/324303",
+      "access": "/subdomains/wallet"
+    },
+    {
+      "title": "DOM XSS - ForeScout Technologies",
+      "type": "DOM XSS",
+      "difficulty": "Medium",
+      "report": "https://hackerone.com/reports/704266",
+      "access": "/subdomains/gallery"
+    },
+    {
+      "title": "DOM XSS - Informatica",
+      "type": "DOM XSS",
+      "difficulty": "Medium",
+      "report": "https://hackerone.com/reports/1004833",
+      "access": "/subdomains/auth"
+    },
+    {
+      "title": "DOM XSS - IMDb: Ratings, Reviews, and Where to Watch the Best Movies & TV Shows",
+      "type": "DOM XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/imdb"
+    },
+    {
+      "title": "DOM XSS - AniList: Explore, Track, and Discover Anime & Manga",
+      "type": "DOM XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/anilist"
+    },
+    {
+      "title": "DOM XSS - MilesWeb: Fast, Secure & Reliable Web Hosting Built for Indian Websites",
+      "type": "DOM XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/milesweb"
+    },
+    {
+      "title": "DOM XSS - Censys Search - Internet Intelligence Platform",
+      "type": "DOM XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/censys"
+    },
+    {
+      "title": "DOM XSS - Starbucks",
+      "type": "DOM XSS",
+      "difficulty": "Hard",
+      "report": "https://hackerone.com/reports/396493",
+      "access": "/subdomains/cafe"
+    },
+    {
+      "title": "Self XSS - via POST Parameter",
+      "type": "Self XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/forms"
+    },
+    {
+      "title": "Self XSS - POST-Based Reflected XSS",
+      "type": "Self XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/apply"
+    },
+    {
+      "title": "Self XSS - POST XSS in Input Tag Value",
+      "type": "Self XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/survey"
+    },
+    {
+      "title": "Self XSS - in Document Title",
+      "type": "Self XSS",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/reports"
+    },
+    {
+      "title": "CSP Bypass - Unsafe Inline Scripts",
+      "type": "CSP Bypass",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/space"
+    },
+    {
+      "title": "Planet - CSP Protected Content Security Bypass",
+      "type": "CSP Bypass",
+      "difficulty": "Hard",
+      "report": "",
+      "access": "/subdomains/planet"
     }
   ],
   "HTML Injection": [

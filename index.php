@@ -754,6 +754,21 @@ MD,
     }
 
     .lab-card + .lab-card { border-top: 1px solid var(--ll-line); }
+
+    /* Type band inside a category's list (Reflected XSS, Stored XSS, ...) */
+    .lab-subhead {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 16px 8px;
+      background: rgba(255, 255, 255, 0.035);
+      border-bottom: 1px solid var(--ll-line);
+      scroll-margin-top: calc(var(--kp-nav-h, 71px) + 72px);
+    }
+    .lab-card + .lab-subhead { border-top: 1px solid rgba(255, 255, 255, 0.09); }
+    .lab-subhead .ls-name { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #cbd5e1; }
+    .lab-subhead .ls-count { font-size: 0.78rem; color: var(--ll-faint); font-family: var(--font-mono); }
     .lab-card:hover { background: var(--ll-row-hover); }
     .lab-card:hover .lab-title { color: #ffffff; }
     .lab-card:hover .btn-ACCESS { border-color: rgba(56, 189, 248, 0.6); color: #ffffff; }
@@ -1031,6 +1046,19 @@ MD,
       color: #38bdf8 !important;
       font-weight: 800 !important;
     }
+
+    /* Types under a category (Reflected XSS, Stored XSS, ...): indented, no icon, on a guide line */
+    .portswigger-sidebar .sidebar-item.sidebar-subitem {
+      width: calc(100% - 46px) !important;
+      margin: 1px 8px 1px 38px !important;
+      padding: 6px 12px !important;
+      font-size: 0.84rem !important;
+      border-radius: 0 8px 8px 0 !important;
+      border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
+    }
+    .sidebar-subitem .item-title { font-size: 0.84rem !important; }
+    .sidebar-subitem .item-count { font-size: 0.8rem !important; }
+    .portswigger-sidebar .sidebar-item.sidebar-subitem.active-item { border-left-color: #38bdf8 !important; }
     /* Categories drawer toggle + backdrop (only shown below 992px) */
     .sidebar-toggle-btn {
       display: none;
@@ -1282,7 +1310,22 @@ MD,
       <a class="category-writeup-link" href="<?= $e($blogUrl($category)) ?>" target="_blank" rel="noopener noreferrer">Write-up <i class="bi bi-arrow-up-right"></i></a>
     </h3>
     <div class="labs-list">
-<?php foreach ($catLabs as $lab):
+<?php
+    // Labs with a "type" (e.g. Reflected / Stored / DOM XSS) are kinds of the same bug, not
+    // categories of their own: they stay in this one list, in a band per type, in the order
+    // the types first appear in data/web.json. The category (report folder, points) is unchanged.
+    $byType = [];
+    foreach ($catLabs as $lab) $byType[trim((string)($lab['type'] ?? ''))][] = $lab;
+    $grouped = count($byType) > 1 || !isset($byType['']);
+    foreach ($byType as $type => $typeLabs):
+      if ($grouped):
+?>
+      <div class="lab-subhead" data-lab-type="<?= $e($type !== '' ? $type : 'Other') ?>">
+        <span class="ls-name"><?= $e($type !== '' ? $type : 'Other') ?></span>
+        <span class="ls-count"><?= count($typeLabs) ?> <?= count($typeLabs) === 1 ? 'lab' : 'labs' ?></span>
+      </div>
+<?php endif;
+      foreach ($typeLabs as $lab):
         $report = trim($lab['report'] ?? '');
         $diffCls = $difficultyClass[strtolower($lab['difficulty'])] ?? 'easy';
         $isH1 = (bool)preg_match('~hackerone\.com/reports/(\d+)~', $report, $m);
@@ -1291,7 +1334,7 @@ MD,
         // "Source code" in the ⋯ menu, from the lab's "access" in data/web.json or data/api.json
         $codeUrl = krazeLabCodeUrl($lab['access']);
 ?>
-      <div class="lab-card" data-lab-slug="<?= $e($labSlug($lab['access'])) ?>" data-report-path="<?= $e(krazeReportPath($lab['access'])) ?>"<?= $codeUrl !== '' ? ' data-code-url="' . $e($codeUrl) . '"' : '' ?>>
+      <div class="lab-card"<?= $grouped ? ' data-lab-type="' . $e($type !== '' ? $type : 'Other') . '"' : '' ?> data-lab-slug="<?= $e($labSlug($lab['access'])) ?>" data-report-path="<?= $e(krazeReportPath($lab['access'])) ?>"<?= $codeUrl !== '' ? ' data-code-url="' . $e($codeUrl) . '"' : '' ?>>
         <div class="lab-badge" title="Lab number"><span class="lab-num">LAB</span></div>
         <div class="lab-content">
           <div class="lab-title"><?= $e($lab['title']) ?></div>
@@ -1307,7 +1350,7 @@ MD,
           <a href="<?= $e(krazeLabUrl($lab['access'])) ?>" data-lab-id="<?= $e($lab['access']) ?>" class="btn-ACCESS" target="_blank">Open lab <i class="bi bi-arrow-up-right"></i></a>
         </div>
       </div>
-<?php endforeach; ?>
+<?php endforeach; endforeach; ?>
     </div>
 <?php endforeach; ?>
   </main>
@@ -1431,6 +1474,28 @@ MD,
         try { const u = new URL(window.location.href); u.searchParams.set('category', slug); writeUrl(u); } catch (e) {}
       }
 
+      // Shareable type filter, for categories split into types (the bands in the list):
+      //   ?category=cross-site-scripting&type=stored-xss
+      // One type at a time; picked from the type items under a category in the sidebar.
+      let urlType = (function () {
+        try {
+          const raw = (new URLSearchParams(window.location.search).get('type') || '').trim().toLowerCase();
+          return raw ? catSlug(raw) : null;
+        } catch (e) { return null; }
+      })();
+      function typeNameFromSlug(slug) {
+        const head = Array.from(document.querySelectorAll('.lab-subhead')).find((h) => catSlug(h.dataset.labType) === slug);
+        return head ? head.dataset.labType : slug;
+      }
+      function setTypeInUrl(slug) {
+        urlType = slug || null;
+        try {
+          const u = new URL(window.location.href);
+          if (urlType) u.searchParams.set('type', urlType); else u.searchParams.delete('type');
+          writeUrl(u);
+        } catch (e) {}
+      }
+
       // Shareable lab-number filter from the URL (labs are numbered 1..N down the list):
       //   ?lab=5            -> only lab 5
       //   ?lab=1,5,9        -> labs 1, 5 and 9
@@ -1493,8 +1558,14 @@ MD,
         try { const u = new URL(window.location.href); u.searchParams.delete('difficulty'); writeUrl(u); } catch (e) {}
         updateSearch();
       }
+      function clearTypeFilter() {
+        setTypeInUrl(null);
+        updateSidebarStyles();
+        updateSearch();
+      }
       function clearCategoryFilter() {
         urlCat = null; selectedCategory = 'all';
+        setTypeInUrl(null); // a type belongs to its category
         if (categorySelect) categorySelect.value = 'all';
         updateSidebarStyles();
         try { const u = new URL(window.location.href); u.searchParams.delete('category'); writeUrl(u); } catch (e) {}
@@ -1525,6 +1596,7 @@ MD,
         } else if (selectedCategory && selectedCategory !== 'all') {
           list.push({ label: 'Category: ' + selectedCategory, clear: clearCategoryFilter });
         }
+        if (urlType) list.push({ label: 'Type: ' + typeNameFromSlug(urlType), clear: clearTypeFilter });
         if (urlLab) {
           const txt = urlLab.allow.size ? fmtLabNums(urlLab.allow) : 'all except ' + fmtLabNums(urlLab.block);
           list.push({ label: 'Labs: ' + txt, clear: clearLabFilter });
@@ -1565,14 +1637,14 @@ MD,
           clearAll.className = 'af-clear-all';
           clearAll.textContent = 'Clear all';
           clearAll.addEventListener('click', () => {
-            urlDiff = null; urlCat = null; urlLab = null;
+            urlDiff = null; urlCat = null; urlLab = null; urlType = null;
             selectedDifficulty = 'all'; selectedCategory = 'all';
             diffChips.forEach((c) => c.classList.toggle('is-on', c.dataset.diff === 'all'));
             if (difficultySelect) difficultySelect.value = 'all';
             if (categorySelect) categorySelect.value = 'all';
             if (searchInput) searchInput.value = '';
             updateSidebarStyles();
-            try { const u = new URL(window.location.href); u.searchParams.delete('difficulty'); u.searchParams.delete('category'); u.searchParams.delete('lab'); writeUrl(u); } catch (e) {}
+            try { const u = new URL(window.location.href); u.searchParams.delete('difficulty'); u.searchParams.delete('category'); u.searchParams.delete('lab'); u.searchParams.delete('type'); writeUrl(u); } catch (e) {}
             updateSearch();
           });
           box.appendChild(clearAll);
@@ -2359,6 +2431,20 @@ MD,
             item.setAttribute('data-category', catName);
             item.innerHTML = `<span class="item-title">${sidebarIcon(catName)}<span class="item-label">${catName}</span></span><span class="item-count">${count}</span>`;
             categorySidebarList.appendChild(item);
+
+            // Its types (Reflected XSS, Stored XSS, ...), one indented item each
+            (labsList ? labsList.querySelectorAll('.lab-subhead') : []).forEach((head) => {
+              const typeName = head.dataset.labType;
+              const typeCount = labsList.querySelectorAll('.lab-card[data-lab-type="' + CSS.escape(typeName) + '"]').length;
+              const sub = document.createElement('button');
+              sub.type = 'button';
+              sub.className = 'sidebar-item sidebar-subitem';
+              sub.setAttribute('data-category', catName);
+              sub.setAttribute('data-type', catSlug(typeName));
+              sub.innerHTML = `<span class="item-title"><span class="item-label"></span></span><span class="item-count">${typeCount}</span>`;
+              sub.querySelector('.item-label').textContent = typeName;
+              categorySidebarList.appendChild(sub);
+            });
           });
         }
       }
@@ -2432,12 +2518,11 @@ MD,
       function updateSidebarStyles() {
         if (!categorySidebarList) return;
         const items = categorySidebarList.querySelectorAll('.sidebar-item');
+        // A type item is lit when that type is picked; otherwise its category's item is
         items.forEach(item => {
-          if (item.getAttribute('data-category') === selectedCategory) {
-            item.classList.add('active-item');
-          } else {
-            item.classList.remove('active-item');
-          }
+          const on = item.getAttribute('data-category') === selectedCategory
+            && (item.getAttribute('data-type') || null) === (urlType || null);
+          item.classList.toggle('active-item', on);
         });
       }
 
@@ -2449,8 +2534,9 @@ MD,
 
           selectedCategory = targetItem.getAttribute('data-category');
           if (categorySelect) categorySelect.value = selectedCategory;
-          // Reflect the category in the URL and filter the list to it (shareable link).
+          // Reflect the category (and type, for a type item) in the URL and filter the list to it (shareable link).
           applyCategoryToUrl(selectedCategory);
+          setTypeInUrl(targetItem.getAttribute('data-type'));
 
           updateSidebarStyles();
           updateSearch();
@@ -2469,12 +2555,21 @@ MD,
         if (!categorySidebarList || selectedCategory === 'bookmarked' || Date.now() < spyPausedUntil) return;
         const line = navOffset() + 12;
         let current = 'all';
+        let currentType = null;
         categoryTitles.forEach((t) => {
-          if (t.offsetParent !== null && t.getBoundingClientRect().top <= line) current = t.getAttribute('data-category-name');
+          if (t.offsetParent !== null && t.getBoundingClientRect().top <= line) {
+            current = t.getAttribute('data-category-name');
+            currentType = null;
+            // the type band being read inside this category, if it has bands
+            t.nextElementSibling?.querySelectorAll('.lab-subhead').forEach((h) => {
+              if (h.style.display !== 'none' && h.getBoundingClientRect().top <= line) currentType = catSlug(h.dataset.labType);
+            });
+          }
         });
         let activeEl = null;
         categorySidebarList.querySelectorAll('.sidebar-item').forEach((item) => {
-          const on = item.getAttribute('data-category') === current;
+          const on = item.getAttribute('data-category') === current
+            && (item.getAttribute('data-type') || null) === currentType;
           item.classList.toggle('active-item', on);
           if (on) activeEl = item;
         });
@@ -2586,7 +2681,13 @@ MD,
             const titleText = card.querySelector('.lab-title')?.textContent.toLowerCase() || '';
             const badgeText = card.querySelector('.lab-badge')?.textContent.toLowerCase() || '';
             const descText = card.querySelector('.lab-desc')?.textContent.toLowerCase() || '';
-            const cardFullText = titleText + ' ' + badgeText + ' ' + descText;
+            const cardType = card.getAttribute('data-lab-type') || '';
+            const cardFullText = titleText + ' ' + badgeText + ' ' + descText + ' ' + cardType.toLowerCase();
+            // Shareable ?type= filter (one type of a split category, e.g. Stored XSS)
+            if (urlType && catSlug(cardType) !== urlType) {
+              card.style.display = 'none';
+              return;
+            }
 
             // Difficulty matching
             const diffText = card.querySelector('.difficulty-tag')?.textContent.trim().toLowerCase() || '';
@@ -2601,6 +2702,16 @@ MD,
             } else {
               card.style.display = 'none';
             }
+          });
+
+          // A type band shows only while at least one of its labs does
+          labsList.querySelectorAll('.lab-subhead').forEach((head) => {
+            let el = head.nextElementSibling, any = false;
+            while (el && !el.classList.contains('lab-subhead')) {
+              if (el.style.display !== 'none') { any = true; break; }
+              el = el.nextElementSibling;
+            }
+            head.style.display = any ? '' : 'none';
           });
 
           if (visibleCardCountInCategory > 0) {
@@ -2631,8 +2742,8 @@ MD,
       if (resetBtn) {
         resetBtn.addEventListener('click', function() {
           if (searchInput) searchInput.value = '';
-          urlDiff = null; urlCat = null; urlLab = null;
-          try { const u = new URL(window.location.href); u.searchParams.delete('difficulty'); u.searchParams.delete('category'); u.searchParams.delete('lab'); writeUrl(u); } catch (e) {}
+          urlDiff = null; urlCat = null; urlLab = null; urlType = null;
+          try { const u = new URL(window.location.href); u.searchParams.delete('difficulty'); u.searchParams.delete('category'); u.searchParams.delete('lab'); u.searchParams.delete('type'); writeUrl(u); } catch (e) {}
           selectedCategory = 'all';
           selectedDifficulty = 'all';
           if (categorySelect) categorySelect.value = 'all';
@@ -2818,8 +2929,17 @@ MD,
         updateSearch();
       }
 
-      // Apply the shareable ?lab= filter on first load.
-      if (urlLab) updateSearch();
+      // Apply the shareable ?lab= and ?type= filters on first load.
+      if (urlType) {
+        // a ?type= link without ?category=: light the type's own category in the sidebar
+        if (selectedCategory === 'all') {
+          const head = Array.from(document.querySelectorAll('.lab-subhead')).find((h) => catSlug(h.dataset.labType) === urlType);
+          const name = head?.closest('.labs-list')?.previousElementSibling?.getAttribute('data-category-name');
+          if (name) selectedCategory = name;
+        }
+        updateSidebarStyles();
+      }
+      if (urlLab || urlType) updateSearch();
 
       fetchUserState();
 

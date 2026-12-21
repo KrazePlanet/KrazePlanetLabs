@@ -316,9 +316,9 @@ function krazeReportCheck($labId, $repo) {
 // A lab's id is its "access" path, not its file, so moving a lab between files keeps
 // its progress and points.
 const KRAZE_LAB_TRACKS = [
-    'web' => ['name' => 'Web App Security', 'short' => 'web', 'icon' => 'bi-window-stack', 'url' => '/index.php',
+    'web' => ['name' => 'Web App Security', 'nav' => 'Web Labs', 'short' => 'web', 'icon' => 'bi-window-stack', 'url' => '/index.php',
               'desc' => 'XSS, SQLi, SSRF and more', 'file' => 'web.json', 'accent' => '#38bdf8'],
-    'api' => ['name' => 'API Security', 'short' => 'API', 'icon' => 'bi-braces', 'url' => '/index.php?track=api',
+    'api' => ['name' => 'API Security', 'nav' => 'API Labs', 'short' => 'API', 'icon' => 'bi-braces', 'url' => '/index.php?track=api',
               'desc' => 'BOLA, JWT, mass assignment', 'file' => 'api.json', 'accent' => '#a78bfa'],
 ];
 
