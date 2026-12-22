@@ -6,9 +6,12 @@
 #   - the VPS itself (SSH, other projects' ports, anything listening) is unreachable
 #   - other Docker networks and private ranges are unreachable
 #   - the internet is reachable only on 80/443 (HTTP labs) and 465/587 (SMTP)
+#   - on those four ports, this server's public address counts as the internet,
+#     so that SSRF labs can reach the Collaborator (burpcollab.kzsecurity.com)
 set -eu
 
 IF=kp-labs0
+PUBLIC_IP=$(ip -4 -o route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p')
 
 # 1. Labs -> the host itself (INPUT). Docker's DNS doesn't use this path.
 iptables -C INPUT -i "$IF" -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT 2>/dev/null \
@@ -20,6 +23,10 @@ iptables -C INPUT -i "$IF" -j DROP 2>/dev/null \
 #    kp-labs0 (gateway <-> labs) is not touched.
 iptables -N KP-LABS 2>/dev/null || iptables -F KP-LABS
 iptables -A KP-LABS -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+# Docker rewrites the public address to a container's private one before this
+# chain sees it, so match the address that the lab asked for.
+[ -z "$PUBLIC_IP" ] || iptables -A KP-LABS -m conntrack --ctorigdst "$PUBLIC_IP" \
+  -p tcp -m multiport --dports 80,443,465,587 -j RETURN
 for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16 127.0.0.0/8; do
     iptables -A KP-LABS -d "$net" -j DROP
 done
