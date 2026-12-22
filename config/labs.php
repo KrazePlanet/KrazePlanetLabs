@@ -309,22 +309,22 @@ function krazeReportCheck($labId, $repo) {
     return ['ok' => false, 'reason' => $unreachable ? 'unreachable' : 'no_report', 'url' => $pageUrl($paths[0])];
 }
 
-// Two tracks on the home page, picked from the navbar's "Labs" menu. Each track's labs
+// Two lab tracks, each with its own page and navbar link. Each track's labs
 // live in their own file, grouped by category:
-//   /               -> Web App Security labs, data/web.json
-//   /?track=api     -> API Security labs,     data/api.json
+//   /web.php   -> Web App Security labs, data/web.json
+//   /api.php   -> API Security labs,     data/api.json
 // A lab's id is its "access" path, not its file, so moving a lab between files keeps
 // its progress and points.
 const KRAZE_LAB_TRACKS = [
-    'web' => ['name' => 'Web App Security', 'nav' => 'Web Labs', 'short' => 'web', 'icon' => 'bi-window-stack', 'url' => '/index.php',
+    'web' => ['name' => 'Web App Security', 'nav' => 'Web Labs', 'short' => 'web', 'icon' => 'bi-window-stack', 'url' => '/web.php',
               'desc' => 'XSS, SQLi, SSRF and more', 'file' => 'web.json', 'accent' => '#38bdf8'],
-    'api' => ['name' => 'API Security', 'nav' => 'API Labs', 'short' => 'API', 'icon' => 'bi-braces', 'url' => '/index.php?track=api',
+    'api' => ['name' => 'API Security', 'nav' => 'API Labs', 'short' => 'API', 'icon' => 'bi-braces', 'url' => '/api.php',
               'desc' => 'BOLA, JWT, mass assignment', 'file' => 'api.json', 'accent' => '#a78bfa'],
 ];
 
-// The track the current request asks for ('web' unless ?track=api)
+// The track of the page being shown (set by web.php / api.php), or null on other pages
 function krazeCurrentTrack() {
-    return (($_GET['track'] ?? '') === 'api') ? 'api' : 'web';
+    return defined('KRAZE_TRACK') ? KRAZE_TRACK : null;
 }
 
 // Category => labs for one track ('web' / 'api'), or for every track when $track is null.

@@ -513,7 +513,7 @@ $avatarUrl = $p['avatar'] ??('https://api.dicebear.com/7.x/adventurer/svg?seed='
             <h2 class="pf-card-title"><i class="bi bi-check2-circle"></i> Recently solved</h2>
           </header>
           <?php if (!$solved): ?>
-            <div class="empty-note"><?= $isOwn ? 'You haven\'t solved a lab yet. <a href="/index.php">Pick an easy one to start.</a>' : 'No labs solved yet.' ?></div>
+            <div class="empty-note"><?= $isOwn ? 'You haven\'t solved a lab yet. <a href="/web.php">Pick an easy one to start.</a>' : 'No labs solved yet.' ?></div>
           <?php else: ?>
           <div class="solves">
           <?php foreach (array_slice($solved, 0, 10) as $s):

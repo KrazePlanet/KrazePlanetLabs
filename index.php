@@ -1,4 +1,14 @@
 <?php
+// The labs page, shared by /web.php and /api.php (each sets KRAZE_TRACK and loads this file).
+// Opened directly (/, /index.php or an old /index.php?track=api link), it sends the visitor
+// to the right one and keeps filters such as ?category= and ?lab=.
+if (!defined('KRAZE_TRACK')) {
+    $query = $_GET;
+    $page = ($query['track'] ?? '') === 'api' ? '/api.php' : '/web.php';
+    unset($query['track']);
+    header('Location: ' . $page . ($query ? '?' . http_build_query($query) : ''), true, 302);
+    exit;
+}
 require_once __DIR__ . '/config/sso.php';
 // Anyone can browse the labs. Signing in is asked for only when a visitor
 // opens a lab, bookmarks it, marks it solved or writes a report.
@@ -17,7 +27,7 @@ $blogUrl = fn($name) => 'https://blog.krazeplanet.com/templates/blog-post.html?i
 require_once __DIR__ . '/config/labs.php';
 $labSlug = fn($access) => krazeLabSlug($access); // same rule the Solved check uses (navbar/portal.php)
 
-// Web App Security (default, data/web.json) or API Security (?track=api, data/api.json)
+// Web App Security (/web.php, data/web.json) or API Security (/api.php, data/api.json)
 $track = krazeCurrentTrack();
 $trackInfo = KRAZE_LAB_TRACKS[$track];
 $categories = krazeLabCategories($track);

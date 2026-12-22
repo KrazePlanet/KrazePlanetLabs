@@ -6,7 +6,7 @@ startKrazeSession();
 
 $current_page = basename($_SERVER['PHP_SELF']);
 // Which lab track the home page is showing (highlights it in the "Labs" menu)
-$navTrack = $current_page === 'index.php' ? krazeCurrentTrack() : null;
+$navTrack = krazeCurrentTrack();
 
 // Account details come from the session (filled at sign-in from the central login server).
 $user_email_display = $_SESSION['user_email'] ?? 'trainee@krazeplanet.com';
@@ -438,7 +438,7 @@ $baseDomain = getKrazeBaseDomain();
   <div class="container-fluid px-3 px-lg-4 d-flex align-items-center justify-content-between">
     
     <!-- Left: Brand Logo -->
-    <a href="/index.php" class="kp-brand" aria-label="KrazePlanet home">
+    <a href="/web.php" class="kp-brand" aria-label="KrazePlanet home">
       <span class="kp-brand-logo"><img src="https://krazeplanet.com/favicon.png" alt="KrazePlanet logo" onerror="this.style.display='none'"></span>
       <span class="kp-brand-text">
         <span class="kp-brand-name">Kraze<em>Planet</em></span>

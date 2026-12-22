@@ -36,7 +36,7 @@ foreach (KRAZE_LAB_TRACKS as $key => $info) {
 $shortCat = fn($n) => preg_replace('/^API\d+:\s*/', '', $n);   // "API3: Broken ..." -> "Broken ..."
 
 $loggedIn = krazeLoggedIn();
-$signupUrl = krazeLoginUrl('/index.php', 'signup');
+$signupUrl = krazeLoginUrl('/web.php', 'signup');
 $labsHub = 'https://labs.krazeplanet.com/';
 $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
 ?>
@@ -288,7 +288,7 @@ $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
         <h1>We build broken websites, so you can <em>learn to hack</em> the right way.</h1>
         <p class="hero-sub">KrazePlanet Labs is a free training ground of <?= $labCount ?> realistic websites and APIs, each hiding a real security bug. Find it, prove it, and write the report, just like a bug bounty hunter.</p>
         <div class="hero-cta">
-          <a href="/index.php" class="btn-x primary">Start hacking for free <i class="bi bi-arrow-right"></i></a>
+          <a href="/web.php" class="btn-x primary">Start hacking for free <i class="bi bi-arrow-right"></i></a>
           <?php if (!$loggedIn): ?>
             <a href="<?= $e($signupUrl) ?>" class="btn-x ghost">Create an account</a>
           <?php else: ?>
@@ -510,7 +510,7 @@ $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
       <h2>Your first bug is waiting.</h2>
       <p>Pick an Easy lab, find the bug, and get your name on the scoreboard.</p>
       <div class="hero-cta">
-        <a href="/index.php" class="btn-x primary">Start hacking for free <i class="bi bi-arrow-right"></i></a>
+        <a href="/web.php" class="btn-x primary">Start hacking for free <i class="bi bi-arrow-right"></i></a>
         <?php if (!$loggedIn): ?><a href="<?= $e($signupUrl) ?>" class="btn-x ghost">Create an account</a><?php endif; ?>
       </div>
     </div>

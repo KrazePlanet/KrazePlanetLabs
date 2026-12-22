@@ -407,7 +407,7 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
         <div class="sb-empty">
           <i class="bi bi-trophy"></i>
           <div class="fw-semibold text-light">Nobody is on this board yet</div>
-          <div class="small mt-1">Solve a lab to be the first one here. <a href="/index.php">Go to labs</a></div>
+          <div class="small mt-1">Solve a lab to be the first one here. <a href="/web.php">Go to labs</a></div>
         </div>
       <?php elseif (!$pageRows && $search !== ''): ?>
         <div class="sb-empty">
@@ -484,7 +484,7 @@ function playerUrl($username) { return 'profile.php?user=' . urlencode($username
       <?php endif; ?>
     <?php else: ?>
       <span>You're not on this board yet</span>
-      <a class="btn-jump" href="/index.php">Solve a lab</a>
+      <a class="btn-jump" href="/web.php">Solve a lab</a>
     <?php endif; ?>
   </div>
   <script>
