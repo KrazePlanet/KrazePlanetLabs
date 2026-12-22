@@ -14,366 +14,209 @@ if(isset($_GET["fname"]) || isset($_GET["lname"])){
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reflected XSS - Script Tag Filter Evasion</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css" rel="stylesheet"
-  integrity="sha384-gH2yIJqKdNHPEq0n4Mqa/HGKIhSkIHeL5AyhkYV8i59U5AR6csBvApHHNl/vI1Bx" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
-  <link rel="icon" href="favicon.ico" />
-  
+  <title>Lakeside Film Festival 2027 | Stacklane</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fff'/%3E%3Cg fill='%23d6246e'%3E%3Crect x='5' y='6' width='6' height='20' rx='2'/%3E%3Crect x='13' y='6' width='6' height='13' rx='2'/%3E%3Crect x='21' y='6' width='6' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --primary-dark: #1a1f36;
-      --primary-light: #2d3748;
-      --accent-green: #48bb78;
-      --accent-blue: #4299e1;
-      --accent-orange: #ed8936;
-      --accent-red: #f56565;
-    }
-    
-    body {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      color: #e2e8f0;
-      min-height: 100vh;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      display: flex;
-      flex-direction: column;
-    }
+    :root { --ink: #2b1a2e; --soft: #77667a; --list: #f6eff4; --pink: #d6246e; --deep: #56123c; }
+    *, ::before, ::after { box-sizing: border-box; }
+    html { height: 100%; }
+    body { margin: 0; height: 100%; min-height: 640px; display: flex; flex-direction: column; color: var(--ink); font: 400 15px/1.45 Rubik, "Segoe UI", sans-serif; background: #8c1d55 url("https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=2000&q=70") center / cover fixed; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, p, ul { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    :focus-visible { outline: 3px solid #7fd6ff; outline-offset: 2px; }
 
-    .hero-section {
-      flex: 1;
-    }
+    .top { display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 16px; background: rgba(48, 8, 34, .82); color: #fff; }
+    .brand { display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 700; letter-spacing: -.03em; margin-right: 14px; }
+    .brand svg { width: 24px; fill: #fff; stroke: none; }
+    .top nav { display: flex; gap: 2px; margin-right: auto; }
+    .top nav a { padding: 7px 12px; border-radius: 7px; }
+    .top nav a:hover { background: rgba(255, 255, 255, .16); }
+    .top .plus { background: var(--pink); font-weight: 500; }
+    .face { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c, #777); color: #fff; font-size: 13px; font-weight: 600; object-fit: cover; flex: none; }
 
-    .navbar-brand {
-      font-weight: 700;
-      font-size: 1.5rem;
-      color: var(--accent-green) !important;
-    }
+    .bar { display: flex; align-items: center; gap: 12px; padding: 13px 18px; color: #fff; background: rgba(48, 8, 34, .5); }
+    .bar h1 { font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
+    .bar > span { padding: 5px 11px; border-radius: 7px; background: rgba(255, 255, 255, .18); }
+    .crew { display: flex; margin-left: auto; }
+    .crew .face { margin-left: -7px; box-shadow: 0 0 0 2px #6c2349; }
+    .bar .share { background: #fff; color: var(--deep); border-radius: 7px; padding: 7px 15px; font-weight: 500; }
 
-    .nav-link {
-      font-weight: 500;
-      transition: color 0.3s;
-    }
+    .floor { position: relative; flex: 1; min-height: 0; }
+    .lanes { display: flex; align-items: flex-start; gap: 13px; height: 100%; overflow-x: auto; padding: 14px 392px 16px 18px; scrollbar-color: rgba(255, 255, 255, .6) rgba(48, 8, 34, .3); }
+    .lane { flex: 0 0 284px; max-height: 100%; display: flex; flex-direction: column; background: var(--list); border-radius: 13px; padding: 11px 9px 9px; }
+    .lane h2 { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; padding: 0 7px 9px; }
+    .lane h2 span { font-weight: 400; color: var(--soft); }
+    .lane ul { overflow-y: auto; scrollbar-width: thin; min-height: 40px; }
+    .card { background: #fff; border-radius: 10px; margin-bottom: 8px; padding: 10px 12px 11px; box-shadow: 0 1px 0 #d9cbd6; cursor: grab; overflow: hidden; }
+    .card:hover { box-shadow: 0 0 0 2px var(--pink); }
+    .card.drag { opacity: .35; }
+    .card img.pic { display: block; width: calc(100% + 24px); height: 124px; object-fit: cover; margin: -10px -12px 10px; }
+    .card h3 { font-size: 15px; font-weight: 500; line-height: 1.35; }
+    .tag { display: inline-block; font-size: 13px; font-weight: 500; border-radius: 5px; padding: 1px 8px; margin: 0 4px 6px 0; }
+    .venue { background: #ffd9b8; color: #7a3a00; }
+    .money { background: #c9f0d5; color: #0d5a2d; }
+    .print { background: #d3e4ff; color: #123f86; }
+    .folk { background: #eadbff; color: #4d1f8f; }
+    .meta { display: flex; align-items: center; gap: 12px; margin-top: 9px; color: var(--soft); font-size: 13px; }
+    .meta span:not(.face) { display: flex; align-items: center; gap: 5px; }
+    .meta svg { width: 15px; height: 15px; }
+    .meta .late { background: #ffe1e1; color: #a31515; border-radius: 5px; padding: 2px 7px; }
+    .meta .face { width: 28px; height: 28px; margin-left: auto; font-size: 11px; }
+    .meta .face + .face { margin-left: -16px; box-shadow: 0 0 0 2px #fff; }
+    .add { padding: 8px 9px 4px; color: var(--soft); font-weight: 500; }
+    .add:hover { color: var(--ink); }
+    .new { flex: 0 0 200px; background: rgba(255, 255, 255, .26); color: #fff; border-radius: 13px; padding: 12px 15px; font-weight: 500; }
 
-    .nav-link:hover {
-      color: var(--accent-green) !important;
-    }
+    .join { position: absolute; right: 18px; top: 14px; width: 356px; background: #fff; border-radius: 13px; padding: 18px 20px 20px; box-shadow: 0 22px 50px rgba(40, 4, 27, .5); }
+    .join::before { content: ""; position: absolute; right: 30px; top: -8px; width: 18px; height: 18px; background: #fff; transform: rotate(45deg); border-radius: 3px; }
+    .join h2 { font-size: 19px; font-weight: 600; letter-spacing: -.015em; margin-bottom: 13px; }
+    .join form { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 10px; }
+    label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+    .field { width: 100%; height: 42px; border: 2px solid #cbbac8; border-radius: 9px; background: #fff; padding: 0 11px; color: var(--ink); font: 400 16px Rubik, "Segoe UI", sans-serif; }
+    .field::placeholder { color: #a997a8; }
+    .field:focus { outline: 0; border-color: var(--pink); }
+    .go { grid-column: 1 / -1; height: 42px; border: 0; border-radius: 9px; background: var(--pink); color: #fff; font: 500 16px Rubik, "Segoe UI", sans-serif; cursor: pointer; }
+    .go:hover { background: #b81a5b; }
+    .sent { display: none; grid-column: 1 / -1; background: #c9f0d5; color: #0d4a26; border-radius: 9px; padding: 9px 12px; font-weight: 500; }
+    form:has(#fname:not([value=""])) .sent, form:has(#lname:not([value=""])) .sent { display: block; }
+    .join ul { margin-top: 16px; }
+    .join li { display: grid; grid-template-columns: 34px 1fr auto; gap: 11px; align-items: center; padding: 6px 0; }
+    .join li span { color: var(--soft); font-size: 14px; }
 
-    .hero-section {
-      background: linear-gradient(rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.9)),
-                  url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%231e293b"/><path d="M0 0L100 100M100 0L0 100" stroke="%23374151" stroke-width="1"/></svg>');
-      padding: 3rem 0;
-    }
-
-    .hero-title {
-      font-size: 2.5rem;
-      font-weight: 700;
-      background: linear-gradient(90deg, #48bb78, #4299e1);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 1rem;
-    }
-
-    .hero-subtitle {
-      font-size: 1.2rem;
-      color: #cbd5e0;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    .section-title {
-      margin-top: 40px;
-      margin-bottom: 25px;
-      font-weight: 700;
-      font-size: 1.8rem;
-      position: relative;
-      padding-bottom: 10px;
-    }
-
-    .section-title::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 60px;
-      height: 4px;
-      background: linear-gradient(90deg, var(--accent-green), var(--accent-blue));
-      border-radius: 2px;
-    }
-
-    .card {
-      background: rgba(30, 41, 59, 0.7);
-      border-radius: 12px;
-      border: 1px solid #334155;
-      transition: all 0.3s ease;
-      overflow: hidden;
-      height: 100%;
-    }
-
-    .card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-      border-color: var(--accent-green);
-    }
-
-    .card-img-top {
-      border-radius: 12px 12px 0 0;
-      height: 250px;
-      object-fit: cover;
-      border-bottom: 1px solid #334155;
-    }
-
-    .card-body {
-      padding: 1.5rem;
-    }
-
-    .card-title {
-      font-weight: 600;
-      color: #e2e8f0;
-      margin-bottom: 0.5rem;
-    }
-
-    .card-subtitle {
-      color: var(--accent-green);
-      font-weight: 500;
-      font-size: 1.1rem;
-    }
-
-    .lab-count {
-      display: inline-block;
-      background: linear-gradient(90deg, var(--accent-green), var(--accent-blue));
-      color: #1a202c;
-      padding: 0.25rem 0.75rem;
-      border-radius: 20px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 0.5rem;
-    }
-
-    .search-box {
-      background: rgba(30, 41, 59, 0.7);
-      border: 1px solid #334155;
-      color: #e2e8f0;
-    }
-
-    .search-box:focus {
-      background: rgba(30, 41, 59, 0.9);
-      border-color: var(--accent-green);
-      box-shadow: 0 0 0 0.2rem rgba(72, 187, 120, 0.25);
-      color: #e2e8f0;
-    }
-
-    .btn-outline-success {
-      border-color: var(--accent-green);
-      color: var(--accent-green);
-    }
-
-    .btn-outline-success:hover {
-      background-color: var(--accent-green);
-      border-color: var(--accent-green);
-      color: #1a202c;
-    }
-
-    .stats-card {
-      background: rgba(30, 41, 59, 0.7);
-      border-radius: 12px;
-      border: 1px solid #334155;
-      padding: 1.5rem;
-      transition: all 0.3s ease;
-      overflow: hidden;
-      height: 100%;
-    }
-
-    .stats-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-      border-color: var(--accent-green);
-    }
-
-    .stats-number {
-      font-size: 2.5rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-      background: linear-gradient(90deg, #48bb78, #4299e1);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .stats-label {
-      color: #94a3b8;
-      font-size: 0.9rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .coming-soon {
-      position: relative;
-      overflow: hidden;
-    }
-
-    .coming-soon::after {
-      content: 'Coming Soon';
-      position: absolute;
-      top: 10px;
-      right: -30px;
-      background: var(--accent-orange);
-      color: #1a202c;
-      padding: 5px 30px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      transform: rotate(45deg);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-    }
-
-
-    a {
-      text-decoration: none;
-      color: inherit;
-    }
-
-    a:hover {
-      color: inherit;
-    }
-
-    .navbar {
-      background: linear-gradient(90deg, #0f172a 0%, #1e1b4b 100%) !important;
-      border-bottom: 1px solid #334155;
-      padding: 0.75rem 0;
-    }
-
-    .navbar-brand {
-      font-weight: 700;
-      font-size: 1.4rem;
-      background: linear-gradient(90deg, #ef4444, #f97316);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .navbar-brand i {
-      background: linear-gradient(90deg, #ef4444, #f97316);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-size: 1.5rem;
-    }
-
-    .navbar-nav {
-      margin: 0 auto;
-      gap: 1.5rem;
-    }
-
-    .navbar-nav .nav-link {
-      color: #94a3b8 !important;
-      font-weight: 500;
-      padding: 0.5rem 1rem !important;
-      border-radius: 0.5rem;
-      transition: all 0.3s;
-    }
-
-    .navbar-nav .nav-link:hover,
-    .navbar-nav .nav-link.active {
-      color: #e2e8f0 !important;
-      background: rgba(255, 255, 255, 0.05);
-    }
-
-    .btn-cta {
-      background: linear-gradient(90deg, #22c55e, #16a34a);
-      border: none;
-      color: white;
-      font-weight: 600;
-      border-radius: 0.75rem;
-      transition: all 0.3s;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
-    }
-
-    .btn-cta:hover {
-      background: linear-gradient(90deg, #16a34a, #15803d);
-      transform: translateY(-2px);
-      color: white;
-      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.4);
+    @media (max-width: 900px) {
+      body { height: auto; min-height: 100%; background-attachment: scroll; background-position: center top; background-size: auto 100%; }
+      .top nav a:not(.plus) { display: none; }
+      .top nav { margin-left: auto; margin-right: 6px; }
+      .bar { flex-wrap: wrap; padding: 12px 14px; gap: 9px; }
+      .bar h1 { width: 100%; }
+      .crew { margin-left: 7px; }
+      .bar .share { margin-left: auto; }
+      .floor { display: flex; flex-direction: column; }
+      .join { position: relative; right: 0; top: 0; order: -1; width: auto; margin: 14px 14px 0; }
+      .lanes { height: auto; padding: 14px 14px 20px; }
+      .lane { flex-basis: 278px; }
+      .lane ul { overflow: visible; }
     }
   </style>
 </head>
 
 <body>
-  <nav class="navbar navbar-expand-md navbar-dark sticky-top">
-    <div class="container">
-      <a class="navbar-brand" href="/">
-        <i class="bi bi-fire"></i>KrazePlanet
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-        data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
-        aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+  <header class="top">
+    <a class="brand" href="/"><svg viewBox="0 0 24 22" aria-hidden="true"><rect y="1" width="6.5" height="20" rx="2" /><rect x="8.7" y="1" width="6.5" height="13" rx="2" /><rect x="17.5" y="1" width="6.5" height="8" rx="2" /></svg>Stacklane</a>
+    <nav aria-label="Main">
+      <a href="#lanes">Boards</a>
+      <a href="#lanes">Calendar</a>
+      <a href="#lanes">My cards</a>
+      <a class="plus" href="#lanes">New board</a>
+    </nav>
+    <img class="face" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=90&h=90&q=75" alt="Your account">
+  </header>
 
-      <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav">
-          <li class="nav-item">
-            <a class="nav-link" href="/">Home</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link active" href="/labs">Labs</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="about">About</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="contact">Contact Us</a>
-          </li>
-        </ul>
-        <a href="https://discord.krazeplanet.com" target="_blank" rel="noopener noreferrer" class="btn btn-cta ms-auto">
-          <i class="bi bi-discord me-2"></i>Join Discord
-        </a>
-      </div>
+  <div class="bar">
+    <h1>Lakeside Film Festival 2027</h1>
+    <span>11 to 13 June</span>
+    <div class="crew">
+      <img class="face" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=90&h=90&q=75" alt="Wren">
+      <img class="face" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=90&h=90&q=75" alt="Callum">
+      <span class="face" style="--c:#2f7d6b">TO</span>
+      <img class="face" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=90&h=90&q=75" alt="Isla">
     </div>
-  </nav>
-
-    <div class="hero-section">
-    <div class="container text-center">
-      <h1 class="hero-title">GET Parameter Reflection</h1>
-      <p class="hero-subtitle">Test for reflected XSS vulnerabilities through GET parameters</p>
-
-      <!-- Lab Section -->
-      <div class="container">
-        <div class="row justify-content-center">
-          <div class="col-md-8 col-lg-6">
-            <div class="card" style="background: rgba(30, 41, 59, 0.9); border: 1px solid #334155; margin-top: 2rem;">
-              <div class="card-body p-4">
-                <form action="" method="get">
-                  <div class="mb-3">
-                    <label for="fname" class="form-label" style="color: #e2e8f0; font-weight: 500;">First Name</label>
-                    <input class="form-control search-box" type="text" id="fname" placeholder="Enter first name" name="fname" value="<?php echo $fname; ?>">
-                  </div>
-                  <div class="mb-3">
-                    <label for="lname" class="form-label" style="color: #e2e8f0; font-weight: 500;">Last Name</label>
-                    <input class="form-control search-box" type="text" id="lname" placeholder="Enter last name" name="lname" value="<?php echo $lname; ?>">
-                  </div>
-                  <div class="d-grid">
-                    <button type="submit" class="btn btn-outline-success">
-                      <i class="bi bi-send me-2"></i>Submit
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-    </div>
+    <a class="share" href="#join">Add people</a>
   </div>
 
-  <footer style="text-align: center; padding: 1rem 0; color: #94a3b8; font-size: 0.875rem;">
-    <p class="mb-0">© 2026 KrazePlanet. All rights reserved.</p>
-  </footer>
+  <main class="floor">
+    <div class="lanes" id="lanes">
+      <section class="lane">
+        <h2>Ideas <span>4</span></h2>
+        <ul>
+          <li class="card" draggable="true"><span class="tag venue">Venue</span><h3>Rowing boats as front row seats</h3><div class="meta"><span><svg viewBox="0 0 16 16"><path d="M2 3h12v8H7l-3 3v-3H2z" /></svg>9</span><span class="face" style="--c:#2f7d6b">TO</span></div></li>
+          <li class="card" draggable="true"><h3>Quieter popcorn. Is that a thing?</h3><div class="meta"><span><svg viewBox="0 0 16 16"><path d="M2 3h12v8H7l-3 3v-3H2z" /></svg>14</span></div></li>
+          <li class="card" draggable="true"><span class="tag folk">Volunteers</span><h3>Ask the brass band about Sunday night</h3></li>
+          <li class="card" draggable="true"><h3>Late slot for one very bad film</h3><div class="meta"><img class="face" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=70&h=70&q=70" alt="Isla"></div></li>
+        </ul>
+        <a class="add" href="#lanes">Add a card</a>
+      </section>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-A3rJD856KowSb7dwlZdYEkO39Gagi7vIsF0jrRAoQmDKKtQBHUuLZ9AsSv4jD4Xa"
-    crossorigin="anonymous"></script>
+      <section class="lane">
+        <h2>This week <span>3</span></h2>
+        <ul>
+          <li class="card" draggable="true"><img class="pic" src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=560&q=70" alt="Rows of red cinema seats"><span class="tag venue">Venue</span><h3>Measure the old ferry terminal for 220 seats</h3><div class="meta"><span class="late"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /><path d="M8 5v3l2 1.5" /></svg>Today</span><span><svg viewBox="0 0 16 16"><path d="M3 3h10v10H3zM5.5 8l2 2 3.5-4" /></svg>3/5</span><img class="face" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=70&h=70&q=70" alt="Callum"><span class="face" style="--c:#2f7d6b">TO</span></div></li>
+          <li class="card" draggable="true"><span class="tag print">Print</span><span class="tag money">Money</span><h3>Get three quotes for 400 programmes</h3><div class="meta"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /><path d="M8 5v3l2 1.5" /></svg>5 Jan</span></div></li>
+          <li class="card" draggable="true"><h3>Reply to the last 31 short film entries</h3><div class="meta"><span><svg viewBox="0 0 16 16"><path d="M3 3h10v10H3zM5.5 8l2 2 3.5-4" /></svg>12/31</span><img class="face" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=70&h=70&q=70" alt="Wren"></div></li>
+        </ul>
+        <a class="add" href="#lanes">Add a card</a>
+      </section>
+
+      <section class="lane">
+        <h2>Waiting on someone <span>2</span></h2>
+        <ul>
+          <li class="card" draggable="true"><img class="pic" src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=560&q=70" alt="A film projector lit up in the dark"><span class="tag money">Money</span><h3>35 mm projector, hire or borrow?</h3><div class="meta"><span>Museum said they'd ring back</span></div></li>
+          <li class="card" draggable="true"><span class="tag venue">Venue</span><h3>Council yes or no on closing Quay Street</h3><div class="meta"><span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" /><path d="M8 5v3l2 1.5" /></svg>14 Jan</span><img class="face" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=70&h=70&q=70" alt="Callum"></div></li>
+        </ul>
+        <a class="add" href="#lanes">Add a card</a>
+      </section>
+
+      <section class="lane">
+        <h2>Done <span>3</span></h2>
+        <ul>
+          <li class="card" draggable="true"><img class="pic" src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=560&q=70" alt="A clapperboard on a film set"><h3>Open entries for local short films</h3></li>
+          <li class="card" draggable="true"><h3>Pick a weekend that isn't the regatta</h3></li>
+          <li class="card" draggable="true"><span class="tag money">Money</span><h3>Bakery is in for $1,500</h3></li>
+        </ul>
+        <a class="add" href="#lanes">Add a card</a>
+      </section>
+
+      <a class="new" href="#lanes">Add a list</a>
+    </div>
+
+    <aside class="join" id="join">
+      <h2>Add someone to this board</h2>
+      <form action="" method="get">
+        <div>
+          <label for="fname">First name</label>
+          <input class="field" type="text" id="fname" placeholder="Moira" name="fname" value="<?php echo $fname; ?>">
+        </div>
+        <div>
+          <label for="lname">Last name</label>
+          <input class="field" type="text" id="lname" placeholder="Teague" name="lname" value="<?php echo $lname; ?>">
+        </div>
+        <button class="go" type="submit">Send an invite</button>
+        <p class="sent" role="status">Invite sent. They'll show up here once they say yes.</p>
+      </form>
+      <ul>
+        <li><img class="face" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=90&h=90&q=75" alt="">Wren Halloway<span>Owner</span></li>
+        <li><img class="face" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=90&h=90&q=75" alt="">Callum Reyes<span>Can edit</span></li>
+        <li><b class="face" style="--c:#2f7d6b">TO</b>Tunde Oyelaran<span>Can edit</span></li>
+        <li><img class="face" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=90&h=90&q=75" alt="">Isla Marchetti<span>Can view</span></li>
+      </ul>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      var held;
+      document.addEventListener('dragstart', function (e) { if (e.target.classList && e.target.classList.contains('card')) { held = e.target; setTimeout(function () { held.classList.add('drag'); }); } });
+      document.addEventListener('dragend', function () {
+        if (held) held.classList.remove('drag');
+        held = null;
+        [].forEach.call(document.querySelectorAll('.lane'), function (l) { l.querySelector('h2 span').textContent = l.querySelectorAll('.card').length; });
+      });
+      [].forEach.call(document.querySelectorAll('.lane'), function (lane) {
+        var ul = lane.querySelector('ul');
+        lane.addEventListener('dragover', function (e) {
+          if (!held) return;
+          e.preventDefault();
+          var next = [].filter.call(ul.children, function (c) { return c !== held && e.clientY < c.getBoundingClientRect().top + c.offsetHeight / 2; })[0];
+          ul.insertBefore(held, next || null);
+        });
+      });
+    })();
+  </script>
 </body>
+
 </html>

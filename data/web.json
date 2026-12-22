@@ -244,35 +244,35 @@
       "access": "/subdomains/freshcart"
     },
     {
-      "title": "Reflected XSS - Global Site Search Portal",
+      "title": "Reflected XSS - Hearthline: Family History Record Search",
       "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/search"
     },
     {
-      "title": "Reflected XSS - Script Tag Filter Evasion",
+      "title": "Reflected XSS - Hot Hen: Restaurant Feedback Survey",
       "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/feedback"
     },
     {
-      "title": "Reflected XSS - Multi-Parameter Script Filter Evasion",
+      "title": "Reflected XSS - Pan & Parsley: Family Cookbook Builder",
       "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/cookbook"
     },
     {
-      "title": "Reflected XSS - Page Heading",
+      "title": "Reflected XSS - Tidewire: Developer Documentation Search",
       "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
       "access": "/subdomains/docs"
     },
     {
-      "title": "Reflected XSS - Function Name Filter",
+      "title": "Reflected XSS - Ridgewalk: Hiker Profile Editor",
       "type": "Reflected XSS",
       "difficulty": "Easy",
       "report": "",
@@ -293,28 +293,28 @@
       "access": "/subdomains/go"
     },
     {
-      "title": "Reflected XSS - Script & Img Tag Filter",
+      "title": "Reflected XSS - Halden: Bike Support Chat",
       "type": "Reflected XSS",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/support"
     },
     {
-      "title": "Reflected XSS - Case-Insensitive Filter Bypass",
+      "title": "Reflected XSS - Bramwell Hospital: Find a Doctor",
       "type": "Reflected XSS",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/directory"
     },
     {
-      "title": "Reflected XSS - Extended Function Filter",
+      "title": "Reflected XSS - Larkfield Energy: Account Dashboard",
       "type": "Reflected XSS",
       "difficulty": "Medium",
       "report": "",
       "access": "/subdomains/account"
     },
     {
-      "title": "Reflected XSS - Event Handler Filter",
+      "title": "Reflected XSS - Ticketyard: Concert Ticket Checkout",
       "type": "Reflected XSS",
       "difficulty": "Medium",
       "report": "",
@@ -328,35 +328,35 @@
       "access": "/subdomains/media"
     },
     {
-      "title": "Reflected XSS - HTML Tag Filter Bypass",
+      "title": "Reflected XSS - The Ellery Herald: Local News Site",
       "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "",
       "access": "/subdomains/news"
     },
     {
-      "title": "Reflected XSS - Multi-Parameter Filter Evasion",
+      "title": "Reflected XSS - Stolborg: Furniture Store Checkout",
       "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "",
       "access": "/subdomains/checkout"
     },
     {
-      "title": "Reflected XSS - Encoding Bypass Attempts",
+      "title": "Reflected XSS - Pidge: Webmail Client",
       "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "",
       "access": "/subdomains/mail"
     },
     {
-      "title": "Reflected XSS - Mixed Security Parameters",
+      "title": "Reflected XSS - Hihat: Music App Settings",
       "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "",
       "access": "/subdomains/settings"
     },
     {
-      "title": "Reflected XSS - String Concatenation Bypass",
+      "title": "Reflected XSS - Eastmere Council: Parking Permit Portal",
       "type": "Reflected XSS",
       "difficulty": "Hard",
       "report": "",
@@ -398,28 +398,28 @@
       "access": "/subdomains/pixeleet"
     },
     {
-      "title": "Reflected XSS - Path Based",
+      "title": "Reflected XSS - Vale & Coast Railway: Booking Lookup",
       "type": "Reflected XSS",
       "difficulty": "Secure",
       "report": "",
       "access": "/subdomains/path-fetch"
     },
     {
-      "title": "Reflected XSS - Cloud Instance Console",
+      "title": "Reflected XSS - Cumulo Cloud: Instance Console",
       "type": "Reflected XSS",
       "difficulty": "Secure",
       "report": "",
       "access": "/subdomains/instance"
     },
     {
-      "title": "Reflected XSS - HTML Tag Blacklist Filter",
+      "title": "Reflected XSS - Stacklane: Project Board",
       "type": "Reflected XSS",
       "difficulty": "Secure",
       "report": "",
       "access": "/subdomains/board"
     },
     {
-      "title": "Reflected XSS - URL Encoding Context",
+      "title": "Reflected XSS - Quarterdeck: Sales Dashboard",
       "type": "Reflected XSS",
       "difficulty": "Secure",
       "report": "",
