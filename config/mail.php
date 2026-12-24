@@ -3,36 +3,47 @@
 // Credentials come from environment variables (Docker .env in production).
 // For local XAMPP, put putenv() calls in config/mail.local.php (gitignored).
 //
-// Mail is delivered by the self-hosted server at mail.pwnedbox.site
-// (docker-mailserver on the Contabo VPS). See ../mailserver/README.md for the
-// full server setup, DNS records, and the egress-routing gotcha.
+// One self-hosted mail server (docker-mailserver, see ../mailserver/README.md) sends
+// for both lab domains. A lab opened on kzsecurity.com sends as noreply@kzsecurity.com
+// and one opened on pwnedbox.site as noreply@pwnedbox.site, so if one of the domains
+// ever expires, the other keeps working completely.
 
 if (file_exists(__DIR__ . '/mail.local.php')) {
     include_once __DIR__ . '/mail.local.php';
 }
 
+if (!function_exists('krazeMailDomain')) {
+    // The domain the student is using: "shop.kzsecurity.com" -> "kzsecurity.com".
+    // Only the domains listed here count, whatever the Host header says.
+    function krazeMailDomain() {
+        $domains = ['pwnedbox.site', 'kzsecurity.com'];
+        $host = strtolower(explode(':', (string)($_SERVER['HTTP_HOST'] ?? ''))[0]);
+        foreach ($domains as $domain) {
+            if ($host === $domain || substr($host, -strlen($domain) - 1) === '.' . $domain) return $domain;
+        }
+        return $domains[0];
+    }
+}
+
 if (!function_exists('configureKrazeMailer')) {
+    // $fromEmail is what the lab asks for. The self-hosted server can only sign mail from
+    // its own domains, so there the sender is always noreply@<the student's domain>.
     function configureKrazeMailer($mail, $fromEmail = null, $fromName = 'KrazePlanet') {
-        $smtp_host     = getenv('SMTP_HOST')     ?: 'mail.pwnedbox.site';
+        $smtp_host     = getenv('SMTP_HOST')     ?: '';
         $smtp_port     = intval(getenv('SMTP_PORT') ?: 465);
-        $smtp_user     = getenv('SMTP_USER')     ?: 'noreply@pwnedbox.site';
+        $smtp_user     = getenv('SMTP_USER')     ?: '';
         $smtp_pass     = getenv('SMTP_PASS')     ?: '';
         $smtp_secure   = getenv('SMTP_SECURE')   ?: 'ssl';
         $smtp_autotls  = getenv('SMTP_AUTOTLS')  !== 'true';
         $smtp_timeout  = intval(getenv('SMTP_TIMEOUT') ?: 10);
-        $mail_from     = $fromEmail ?: (getenv('MAIL_FROM') ?: 'noreply@pwnedbox.site');
+        $mail_from     = $fromEmail ?: (getenv('MAIL_FROM') ?: $smtp_user);
 
-        // The previous mail provider (kzlabs.store) is decommissioned. Any env
-        // still pointing at it is transparently remapped to the self-hosted
-        // pwnedbox.site mail server so existing deployments keep working.
-        if ($smtp_host === 'mail.kzlabs.store' || $smtp_host === '') {
-            $smtp_host = 'mail.pwnedbox.site';
-        }
-        if ($smtp_user === 'noreply@kzlabs.store') {
-            $smtp_user = 'noreply@pwnedbox.site';
-        }
-        if (substr(strrchr($mail_from, '@'), 1) === 'kzlabs.store') {
-            $mail_from = 'noreply@pwnedbox.site';
+        // Any other SMTP_HOST is a different provider with its own login and sender.
+        // "mailserver" is the server's name inside Docker. Do not use mail.<domain> here:
+        // its public address answers on the same ports with the Collaborator.
+        if (in_array($smtp_host, ['', 'mailserver', 'mail.pwnedbox.site', 'mail.kzsecurity.com', 'mail.kzlabs.store'], true)) {
+            $smtp_host = 'mailserver';
+            $smtp_user = $mail_from = 'noreply@' . krazeMailDomain();
         }
 
         $mail->isSMTP();

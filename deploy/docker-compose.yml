@@ -1,4 +1,4 @@
-﻿# KrazePlanet production stack.
+# KrazePlanet production stack.
 #
 #   Cloudflare â”€â”€> host nginx :443 â”€â”€> gateway (127.0.0.1:8080)
 #                                        â”œâ”€ pwnedbox.site, www  â”€â”€> platform â”€â”€> central login server (HTTPS API)
@@ -86,6 +86,10 @@ services:
       SSO_CLIENT_SECRET: ${SSO_CLIENT_SECRET:?set SSO_CLIENT_SECRET in .env}
       APP_URL: ${APP_URL}
       LAB_BASE_DOMAIN: ${LAB_BASE_DOMAIN}
+      # Optional second domain for the same site and labs.
+      ALT_DOMAIN: ${ALT_DOMAIN:-}
+      ALT_SSO_CLIENT_ID: ${ALT_SSO_CLIENT_ID:-}
+      ALT_SSO_CLIENT_SECRET: ${ALT_SSO_CLIENT_SECRET:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-465}
       SMTP_USER: ${SMTP_USER:-}

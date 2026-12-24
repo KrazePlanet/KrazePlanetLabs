@@ -86,6 +86,14 @@ Verify after any recreate:
 docker exec mailserver ip route show default   # expect: default via 172.20.0.1 dev eth0
 ```
 
+## Second domain (kzsecurity.com)
+
+The same server also sends for `kzsecurity.com`, so each lab domain has its own sender, DKIM key and
+HELO name and keeps working if the other one expires. `config/mail.php` picks the sender from the
+domain the student opened. The labs connect to `mailserver`, its name inside Docker.
+
+- Added with `bash add-domain.sh kzsecurity.com`, which also prints the DNS records.
+- `dms/config/user-patches.sh` sets the HELO names from `extra-domains.txt` at every start.
 ## Verify end-to-end
 
 ```bash

@@ -1,0 +1,40 @@
+# The same main site and labs on a second domain: kzsecurity.com, *.kzsecurity.com.
+# Goes to /data/krazeplanet/kzsecurity.caddy in the shared Caddy (tempmail-caddy-1).
+# deploy/host/install-kzsecurity.sh fills in the #... lines and CERT_URL and installs it.
+#
+# Never use a certificate file for *.kzsecurity.com in "tls": Caddy would then also use
+# it for burpcollab.kzsecurity.com, which is not behind Cloudflare. With get_certificate
+# every site keeps its own.
+#ORIGIN_CERT
+kzsecurity.com, *.kzsecurity.com {
+	tls {
+		get_certificate http CERT_URL
+	}
+
+	# https://www.cloudflare.com/ips-v4 (2026-12-24). This server has no IPv6 address.
+	@direct not remote_ip 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22
+	@plain not header X-Forwarded-For *
+	@spoofed header X-Forwarded-For *
+
+	#CLOUDFLARE_ONLY
+	#MAIN_SITE
+	route {
+		# Only Cloudflare may say who the visitor is. It also adds the real address to
+		# X-Forwarded-For; for direct visitors that is done here, after what they sent.
+		vars kp_ip {header.CF-Connecting-IP}
+		vars kp_xff {header.X-Forwarded-For}
+		vars @direct kp_ip {remote_host}
+		handle @direct {
+			vars @spoofed kp_xff "{header.X-Forwarded-For}, {remote_host}"
+			vars @plain kp_xff {remote_host}
+		}
+		reverse_proxy krazeplanet-gateway:8080 {
+			header_up X-KP-Client-IP {vars.kp_ip}
+			header_up X-Forwarded-Proto https
+			header_up X-Forwarded-For {vars.kp_xff}
+		}
+	}
+	log {
+		output discard
+	}
+}

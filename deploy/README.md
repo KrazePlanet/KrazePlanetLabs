@@ -79,6 +79,24 @@ On the VPS, as root:
     0 4 * * * /opt/krazeplanet/deploy/host/reset-labs.sh >/dev/null 2>&1
     ```
 
+## Second domain (kzsecurity.com)
+
+The same site and labs also open on `kzsecurity.com` and `<lab>.kzsecurity.com`. Accounts and
+progress are shared, because both domains use the central login server.
+
+1. **DNS in Cloudflare** (zone `kzsecurity.com`): `A` `@` and `A` `*` -> `5.189.147.156`, proxied.
+   These must stay **DNS only**: `A` `burpcollab-ns` and `A` `mail` -> `5.189.147.156`, and the `NS`
+   record `burpcollab`. Without its own `burpcollab-ns` record the Collaborator stops working.
+   SSL/TLS mode: **Full (strict)**.
+2. **Certificate:** `host/install-kzsecurity.sh` creates a key and `kz-origin/origin.csr`. Let Cloudflare
+   sign it (SSL/TLS -> Origin Server -> Create Certificate -> own CSR), save the answer as
+   `kz-origin/origin.pem` and run the script again.
+3. **Login:** on the central server run
+   `docker compose exec app php bin/site.php add kzsecurity.com https://kzsecurity.com`, then set
+   `ALT_DOMAIN`, `ALT_SSO_CLIENT_ID` and `ALT_SSO_CLIENT_SECRET` in `deploy/.env` here and run
+   `docker compose up -d --build --no-deps platform`.
+4. **Web server:** `sh host/install-kzsecurity.sh --cloudflare-only`
+
 ## Updating
 
 ```bash

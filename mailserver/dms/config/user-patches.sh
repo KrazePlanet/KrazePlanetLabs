@@ -14,3 +14,19 @@ if ip route show | grep -q "172.20.0.0/16"; then
     echo "[user-patches] default route already $PLAT_GW"
   fi
 fi
+
+# Domains added with add-domain.sh introduce themselves as mail.<their domain> instead of
+# mail.pwnedbox.site, so that their mail does not depend on that domain in any way.
+EXTRA=/tmp/docker-mailserver/extra-domains.txt
+if [ -s "$EXTRA" ]; then
+  map=""
+  while read -r domain; do
+    [ -n "$domain" ] || continue
+    service="out-${domain//./-}"
+    postconf -M "$service/unix=$service unix - - n - - smtp"
+    postconf -P "$service/unix/smtp_helo_name=mail.$domain"
+    map="$map{@$domain=$service:}, "
+  done < "$EXTRA"
+  postconf -e "sender_dependent_default_transport_maps=inline:{ ${map%, } }"
+  echo "[user-patches] own HELO name for: $(tr '\n' ' ' < "$EXTRA")"
+fi

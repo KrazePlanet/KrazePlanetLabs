@@ -11,4 +11,4 @@ krazeLocalLogout();
 $_SESSION = [];
 session_destroy();
 
-header('Location: ' . krazeSsoUrl() . '/logout.php?client_id=' . urlencode(getenv('SSO_CLIENT_ID') ?: ''));
+header('Location: ' . krazeSsoUrl() . '/logout.php?client_id=' . urlencode(krazeSite()['client_id']));

@@ -121,7 +121,7 @@ if ($isOwn && $account) {
     if ($legacyRepo !== '') $ghState = 'legacy';
     elseif ($ghUser !== '') $ghState = ($tab === 'settings' && krazeRepoExists($ghUser) === false) ? 'missing' : 'ok';
     // Repo is there but has no README yet: offer a ready-made one (only shown when we're sure)
-    $accountPageUrl = krazeSsoAccountUrl();
+    $changePasswordUrl = krazeLoginUrl('/navbar/profile.php?tab=settings', 'forgot');
     $publicPath = '/navbar/profile.php?user=' . urlencode($myName);
     $publicUrl = krazeSiteUrl($publicPath);
 }
@@ -668,9 +668,9 @@ $avatarUrl = $p['avatar'] ??('https://api.dicebear.com/7.x/adventurer/svg?seed='
           <header class="pf-card-head">
             <div>
               <h2 class="pf-card-title">Password</h2>
-              <p class="pf-card-desc">Change the password you use to sign in to KrazePlanet.</p>
+              <p class="pf-card-desc">We email you a code to set a new password. It signs you out of every lab site.</p>
             </div>
-            <a class="pf-btn pf-btn-ghost" href="<?= $e($accountPageUrl) ?>" target="_blank" rel="noopener"><i class="bi bi-key"></i> Change password</a>
+            <a class="pf-btn pf-btn-ghost" href="<?= $e($changePasswordUrl) ?>"><i class="bi bi-key"></i> Change password</a>
           </header>
         </section>
 <?php endif; ?>

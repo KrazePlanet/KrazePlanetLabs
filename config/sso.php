@@ -10,15 +10,13 @@
 //   SSO_API_URL        same as SSO_URL; differs only when testing locally in Docker
 //   SSO_CLIENT_ID      this site's id, e.g. pwnedbox.site
 //   SSO_CLIENT_SECRET  from `php bin/site.php add` on the central server
+//   ALT_DOMAIN, ALT_SSO_CLIENT_ID, ALT_SSO_CLIENT_SECRET
+//                      the same for a second domain, see krazeSite() in domain.php
 
 require_once __DIR__ . '/domain.php';
 
 function krazeSsoUrl() {
     return rtrim(getenv('SSO_URL') ?: 'https://login.krazeplanetsecurity.com', '/');
-}
-
-function krazeSsoAccountUrl() {
-    return krazeSsoUrl() . '/account.php';
 }
 
 function krazeLoggedIn() {
@@ -64,12 +62,13 @@ function krazeSsoCall($action, array $data = [], $asUser = true) {
     if ($sentToken) {
         $headers[] = 'X-KP-User-Token: ' . $_SESSION['sso_token'];
     }
+    $site = krazeSite();
     $ch = curl_init(rtrim(getenv('SSO_API_URL') ?: krazeSsoUrl(), '/') . '/api.php');
     curl_setopt_array($ch, [
         CURLOPT_POST           => true,
         CURLOPT_POSTFIELDS     => json_encode(['action' => $action] + $data),
         CURLOPT_HTTPHEADER     => $headers,
-        CURLOPT_USERPWD        => (getenv('SSO_CLIENT_ID') ?: '') . ':' . (getenv('SSO_CLIENT_SECRET') ?: ''),
+        CURLOPT_USERPWD        => $site['client_id'] . ':' . $site['client_secret'],
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_CONNECTTIMEOUT => 4,
         CURLOPT_TIMEOUT        => 10,
@@ -115,7 +114,7 @@ function krazeSafeReturn($target) {
     $p = parse_url($target);
     $host = strtolower($p['host'] ?? '');
     $self = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
-    $labBase = strtolower(getenv('LAB_BASE_DOMAIN') ?: '');
+    $labBase = strtolower(krazeSite()['domain']);
     $okHost = $host !== '' && ($host === $self || ($labBase !== '' && ($host === $labBase || substr($host, -strlen($labBase) - 1) === '.' . $labBase)));
     if ($okHost && in_array($p['scheme'] ?? '', ['http', 'https'], true)) return $target;
     return '/';
