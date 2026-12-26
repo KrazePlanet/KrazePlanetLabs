@@ -1,0 +1,27 @@
+{{- /* Content image render hook: resize + WebP + lazy-load every markdown image.
+       POC screenshots in lab posts are raw ~1920px PNGs (300KB+); this shrinks them
+       to a 1000px WebP (~40KB) with a 640w srcset, cutting page weight dramatically.
+       Remote images and SVG/GIF are passed through untouched. */ -}}
+{{- $dest := .Destination -}}
+{{- $alt := .PlainText | default "" -}}
+{{- if or (strings.HasPrefix $dest "http") (strings.HasPrefix $dest "//") (strings.HasPrefix $dest "data:") -}}
+  <img src="{{ $dest }}" alt="{{ $alt }}" loading="lazy" decoding="async">
+{{- else -}}
+  {{- $r := .Page.Resources.GetMatch $dest -}}
+  {{- if $r -}}
+    {{- if in (slice "png" "jpg" "jpeg") (lower $r.MediaType.SubType) -}}
+      {{- $w := cond (gt $r.Width 1000) 1000 $r.Width -}}
+      {{- $lg := $r.Resize (printf "%dx webp q82 Lanczos" $w) -}}
+      {{- $srcset := printf "%s %dw" $lg.RelPermalink $lg.Width -}}
+      {{- if gt $r.Width 680 -}}
+        {{- $sm := $r.Resize "640x webp q82 Lanczos" -}}
+        {{- $srcset = printf "%s %dw, %s" $sm.RelPermalink $sm.Width $srcset -}}
+      {{- end -}}
+      <img src="{{ $lg.RelPermalink }}" srcset="{{ $srcset }}" sizes="(min-width: 768px) 720px, 100vw" width="{{ $lg.Width }}" height="{{ $lg.Height }}" alt="{{ $alt }}" loading="lazy" decoding="async">
+    {{- else -}}
+      <img src="{{ $r.RelPermalink }}" alt="{{ $alt }}" loading="lazy" decoding="async">
+    {{- end -}}
+  {{- else -}}
+    <img src="{{ $dest }}" alt="{{ $alt }}" loading="lazy" decoding="async">
+  {{- end -}}
+{{- end -}}
