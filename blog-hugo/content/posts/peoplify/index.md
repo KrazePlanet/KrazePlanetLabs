@@ -3,10 +3,13 @@ title: "Peoplify — IDOR Lab Walkthrough"
 date: 2026-12-24
 lastmod: 2026-12-24
 description: "Step-by-step solution for the Peoplify IDOR / BOLA lab: sign up as a new hire, then read every employee's HR profile — SSN, bank account and salary — by changing the user id in the API request."
-categories: ["Access Control"]
+categories: ["Insecure Direct Object Reference"]
 tags: [idor, bola, access-control, api-security, lab-walkthrough]
 author: "Bhagirath Saxena"
-slug: "insecure-direct-object-reference"
+cover:
+  image: "cover.png"
+  relative: true
+slug: "peoplify"
 aliases:
   - /posts/idor/
   - /posts/peoplify/
@@ -51,6 +54,6 @@ In **Burp Repeater**, take your `GET /api/v1/users/13/profile` request and chang
 
 ## Step 5 — Enumerate everyone
 
-Loop ids **1 → 12** (Burp Intruder or a short script) to dump every employee's PII.
+Loop ids **1 â†’ 12** (Burp Intruder or a short script) to dump every employee's PII.
 
 ![Full employee PII harvested](05-full-harvest.png)

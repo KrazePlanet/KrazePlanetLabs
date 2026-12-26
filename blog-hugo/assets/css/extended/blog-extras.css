@@ -2,6 +2,16 @@
    but on the article page it duplicated the opening paragraph, so hide it here. */
 .post-single .post-description { display: none; }
 
+/* ---------- Code blocks: tame the harsh monokai "error" token ----------
+   With noClasses:true + the monokai style, any token Chroma can't lex
+   (e.g. the "#" comments and several request lines inside ```http blocks)
+   is painted with a magenta #960050 background, which looks broken.
+   Neutralise it so illustrative, non-strict code reads as plain text. */
+.post-content span[style*="#960050"] {
+  color: #f8f8f2 !important;
+  background-color: transparent !important;
+}
+
 /* ---------- Sticky site header ---------- */
 .header {
   position: sticky;
@@ -364,8 +374,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
-.kp-card__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kp-card__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .kp-card__thumb--fallback::after {
   content: "";
   position: absolute;
@@ -390,7 +403,62 @@
 @media (max-width: 767px) {
   .kp-card { flex-direction: column-reverse; gap: 0; padding: 0; min-height: 0; }
   .kp-card__thumb { flex: 0 0 auto; width: 100%; height: auto; aspect-ratio: 16 / 9; }
-  .kp-card__thumb img { object-fit: contain; }
+  .kp-card__thumb img { object-fit: cover; }
   .kp-card__body { padding: 1.3rem 1.4rem; }
   .kp-card__title { font-size: 1.25rem; }
+}
+
+/* ---------- Pagination (numbered) ---------- */
+.kp-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 48px auto 8px;
+  padding: 0 12px;
+}
+.kp-page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, rgba(148,130,255,0.18));
+  background: rgba(255,255,255,0.03);
+  color: var(--primary, #e7e2ff);
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: background .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+}
+.kp-page:hover {
+  background: rgba(124,58,237,0.20);
+  border-color: rgba(124,58,237,0.55);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.kp-page.is-current {
+  background: linear-gradient(135deg,#7c3aed,#9333ea);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(124,58,237,0.40);
+  cursor: default;
+}
+.kp-page--arrow { font-size: 1.3rem; font-weight: 700; }
+.kp-page.is-disabled { opacity: .3; pointer-events: none; }
+.kp-ellipsis {
+  border: none;
+  background: none;
+  color: var(--secondary, #9a93c7);
+  min-width: 24px;
+  padding: 0 2px;
+  cursor: default;
+}
+@media (max-width: 480px) {
+  .kp-pagination { gap: 6px; }
+  .kp-page { min-width: 38px; height: 38px; padding: 0 9px; font-size: .9rem; }
 }

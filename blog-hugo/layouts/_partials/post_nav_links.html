@@ -1,19 +1,42 @@
-{{- /* Overridden: use .RelPermalink (root-relative) so prev/next links stay on
-       the domain the visitor is browsing (pwnedbox.site, kzsecurity.com, …). */ -}}
+{{- /* Overridden: prev/next follow the same 4-tier feed order as the home list
+       (data/blog_order.json), not Hugo's default date order, and use .RelPermalink
+       so links stay on whatever domain the visitor is browsing. */ -}}
 {{- $pages := partialCached "templates/_funcs/main-section-pages.html" . site.Language.Lang }}
-{{- if and (gt (len $pages) 1) (in $pages . ) }}
+{{- if gt (len $pages) 1 }}
+  {{- $order := (index hugo.Data "blog_order").slugs }}
+  {{- $rank := newScratch }}
+  {{- range $i, $s := $order }}{{ $rank.Set $s (add $i 1) }}{{ end }}
+  {{- $ranked := slice }}
+  {{- range $pages }}
+    {{- $slug := path.Base (strings.TrimRight "/" .RelPermalink) }}
+    {{- $r := $rank.Get $slug }}{{ if not $r }}{{ $r = 9999 }}{{ end }}
+    {{- $ranked = $ranked | append (dict "p" . "r" $r) }}
+  {{- end }}
+  {{- $ranked = sort $ranked "r" "asc" }}
+  {{- $ordered := slice }}
+  {{- range $ranked }}{{ $ordered = $ordered | append .p }}{{ end }}
+
+  {{- $curUrl := .RelPermalink }}
+  {{- $idx := -1 }}
+  {{- range $i, $p := $ordered }}{{ if eq $p.RelPermalink $curUrl }}{{ $idx = $i }}{{ end }}{{ end }}
+
+  {{- $prev := false }}{{ if gt $idx 0 }}{{ $prev = index $ordered (sub $idx 1) }}{{ end }}
+  {{- $next := false }}{{ if and (ge $idx 0) (lt $idx (sub (len $ordered) 1)) }}{{ $next = index $ordered (add $idx 1) }}{{ end }}
+
+  {{- if or $prev $next }}
 <nav class="paginav">
-  {{- with $pages.Next . }}
+  {{- with $prev }}
   <a class="prev" href="{{ .RelPermalink }}">
     <span class="title">« {{ i18n "prev_page" }}</span>
-    <span>{{- .Name -}}</span>
+    <span>{{- .Title -}}</span>
   </a>
   {{- end }}
-  {{- with $pages.Prev . }}
+  {{- with $next }}
   <a class="next" href="{{ .RelPermalink }}">
     <span class="title">{{ i18n "next_page" }} »</span>
-    <span>{{- .Name -}}</span>
+    <span>{{- .Title -}}</span>
   </a>
   {{- end }}
 </nav>
+  {{- end }}
 {{- end }}

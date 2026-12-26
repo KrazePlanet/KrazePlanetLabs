@@ -1,9 +1,9 @@
 ---
-title: "XML External Entity (XXE): The Complete Guide"
+title: "XML External Entity"
 date: 2026-03-01
 lastmod: 2026-03-01
 description: "XML External Entity (XXE) Injection is a critical web application vulnerability that allows attackers to interfere with an application's XML data processing. This guide provides comprehensive coverage of all XXE types, from basic in-band XXE to advanced out-of-band techniques, file upload vectors, and various document format attacks. Whether you're a bug bounty hunter or a developer, this guide covers everything you need to know."
-categories: ["Web Security"]
+categories: ["XML External Entity"]
 tags: [xxe, xml, web-security, ssrf, file-upload, oast]
 author: "Bhagirath Saxena"
 slug: "xml-external-entity"

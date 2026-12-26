@@ -50,24 +50,6 @@
 
       {{- partial "extend_post_content.html" . }}
 
-      {{- if eq .Section "posts" }}
-      <aside class="author-box">
-        <div class="author-box__avatar" aria-hidden="true">{{ site.Params.authorInitials | default "KP" }}</div>
-        <div class="author-box__info">
-          <span class="author-box__label">Written by</span>
-          <span class="author-box__name">{{ .Params.author | default site.Params.author }}</span>
-          {{- with site.Params.authorBio }}<p class="author-box__bio">{{ . }}</p>{{ end }}
-          {{- with site.Params.socialIcons }}
-          <div class="author-box__links">
-            {{- range . }}
-            <a href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name | title }}</a>
-            {{- end }}
-          </div>
-          {{- end }}
-        </div>
-      </aside>
-      {{- end }}
-
       <footer class="post-footer">
         {{- /* Tag chips removed: the blog has no Tags browse pages (taxonomy disabled). */ -}}
         {{- if (.Param "ShowPostNavLinks") }}

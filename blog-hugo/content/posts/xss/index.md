@@ -1,9 +1,9 @@
 ---
-title: "Cross-Site Scripting (XSS): The Complete Guide"
+title: "Cross-Site Scripting"
 date: 2026-03-01
 lastmod: 2026-03-01
 description: "Cross-Site Scripting (XSS) is one of the most prevalent and dangerous web application vulnerabilities. This guide provides complete coverage of all XSS types, from basic reflected XSS to advanced blind XSS techniques. Whether you're a bug bounty hunter looking for your next finding or a developer securing your application, this guide has everything you need."
-categories: ["Web Security"]
+categories: ["Cross-Site Scripting"]
 tags: [xss, web-security, bug-bounty, owasp]
 author: "Bhagirath Saxena"
 slug: "cross-site-scripting"
