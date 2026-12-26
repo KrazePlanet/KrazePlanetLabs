@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Lang }}">
+<head>
+  <meta charset="utf-8">
+  <title>Redirecting…</title>
+  {{- /* Canonical stays absolute (one SEO home); the redirect itself is
+         root-relative so old slugs keep the visitor on the current domain
+         (pwnedbox.site, kzsecurity.com, …). */ -}}
+  <link rel="canonical" href="{{ .Permalink }}">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url={{ .Page.RelPermalink }}">
+</head>
+<body>Redirecting to <a href="{{ .Page.RelPermalink }}">{{ .Page.Title }}</a>…</body>
+</html>

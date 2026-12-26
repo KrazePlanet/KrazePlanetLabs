@@ -1,0 +1,123 @@
+{{- /* Custom enhancements: code copy buttons, reading progress bar, floating TOC. */ -}}
+<script>
+(function () {
+  "use strict";
+
+  // ---- Copy buttons on code blocks ----
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    }
+    return legacyCopy(text);
+  }
+  function legacyCopy(text) {
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        ok ? resolve() : reject();
+      } catch (e) {
+        document.body.removeChild(ta);
+        reject(e);
+      }
+    });
+  }
+  function initCopy() {
+    document.querySelectorAll(".code-block .code-copy").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var block = btn.closest(".code-block");
+        var code = block && block.querySelector(".highlight code, .highlight pre");
+        if (!code) return;
+        var text = code.innerText.replace(/\n$/, "");
+        copyText(text).then(function () {
+          btn.classList.add("copied");
+          var label = btn.querySelector(".code-copy__text");
+          var prev = label ? label.textContent : "";
+          if (label) label.textContent = "Copied";
+          setTimeout(function () {
+            btn.classList.remove("copied");
+            if (label) label.textContent = prev || "Copy";
+          }, 1600);
+        }).catch(function () {});
+      });
+    });
+  }
+
+  // ---- Reading progress bar (post pages only) ----
+  function initProgress() {
+    var article = document.querySelector(".post-single .post-content");
+    if (!article) return;
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    document.body.appendChild(bar);
+    function update() {
+      var rect = article.getBoundingClientRect();
+      var total = article.offsetHeight - window.innerHeight;
+      var scrolled = -rect.top;
+      var pct = total > 0 ? Math.min(100, Math.max(0, (scrolled / total) * 100)) : 0;
+      bar.style.width = pct + "%";
+    }
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  }
+
+  // ---- Rail TOC with scroll-spy (built from the inline TOC) ----
+  function initRailToc() {
+    var rail = document.querySelector(".post-toc-rail");
+    var inner = document.querySelector(".post-single .toc .inner");
+    if (!rail || !inner) return;
+    var links = inner.querySelectorAll("a[href^='#']");
+    if (!links.length) return;
+
+    var title = document.createElement("p");
+    title.className = "toc-rail__title";
+    title.textContent = "On this page";
+    var nav = document.createElement("nav");
+    nav.setAttribute("aria-label", "Table of contents");
+    var clone = inner.cloneNode(true);
+    // strip ids on the clone to avoid duplicates
+    clone.querySelectorAll("[id]").forEach(function (n) { n.removeAttribute("id"); });
+    nav.appendChild(clone);
+    rail.appendChild(title);
+    rail.appendChild(nav);
+
+    var tocLinks = Array.prototype.slice.call(nav.querySelectorAll("a[href^='#']"));
+    var targets = tocLinks
+      .map(function (a) {
+        var id = decodeURIComponent(a.getAttribute("href").slice(1));
+        return { link: a, el: document.getElementById(id) };
+      })
+      .filter(function (t) { return t.el; });
+
+    function onScroll() {
+      var pos = window.scrollY + 120;
+      var current = null;
+      targets.forEach(function (t) {
+        if (t.el.offsetTop <= pos) current = t;
+      });
+      tocLinks.forEach(function (a) { a.classList.remove("active"); });
+      if (current) current.link.classList.add("active");
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  function init() {
+    initCopy();
+    initProgress();
+    initRailToc();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>

@@ -46,6 +46,12 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*"; }
       exit 1
   fi
 
+  # 1b. Rebuild the static blog (/blogs) from its Hugo source BEFORE the image
+  #     build, so the fresh output is baked into the platform image. Runs Hugo in
+  #     a throwaway container (needs only Docker). A failure keeps the old /blogs.
+  log "building blog (hugo)..."
+  sh "$DEPLOY/host/build-blog.sh" || log "WARN: blog build failed; keeping previous /blogs output"
+
   # 2. Rebuild images (the running site is untouched during the build).
   log "building images..."
   docker compose build 2>&1 | grep -iE "error|built|naming to" | tail -4

@@ -1,0 +1,28 @@
+{{- /*
+  The blog shares the KrazePlanet labs navbar so students never feel they have
+  left the platform. That bar is session-aware (account menu / login state), so
+  it is fetched at runtime from the labs app (/navbar/blog-nav.php) and injected
+  here. On a plain `hugo server` preview the endpoint is absent, so the bar is
+  simply skipped — it appears only when the site is served by the labs app.
+*/ -}}
+<div id="kp-labs-nav" class="kp-labs-nav-mount" aria-label="KrazePlanet navigation"></div>
+<script>
+(function () {
+  var mount = document.getElementById('kp-labs-nav');
+  if (!mount) return;
+  var url = '/navbar/blog-nav.php?path=' + encodeURIComponent(location.pathname);
+  fetch(url, { credentials: 'same-origin' })
+    .then(function (r) { return r.ok ? r.text() : Promise.reject(r.status); })
+    .then(function (html) {
+      mount.innerHTML = html;
+      // innerHTML does not run <script> tags; re-create them in document order.
+      mount.querySelectorAll('script').forEach(function (old) {
+        var s = document.createElement('script');
+        if (old.src) { s.src = old.src; } else { s.textContent = old.textContent; }
+        old.parentNode.replaceChild(s, old);
+      });
+      mount.classList.add('is-loaded');
+    })
+    .catch(function () { mount.classList.add('is-error'); });
+})();
+</script>

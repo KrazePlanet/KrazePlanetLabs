@@ -1,0 +1,144 @@
+{{- define "main" }}
+
+{{- if (and site.Params.profileMode.enabled .IsHome) }}
+{{- partial "index_profile.html" . }}
+{{- else }} {{/* if not profileMode */}}
+
+{{- if not .IsHome | and .Title }}
+<header class="page-header">
+  {{- partial "breadcrumbs.html" . }}
+  <h1>
+    {{ .Title }}
+    {{- if and (or (eq .Kind `term`) (eq .Kind `section`)) (.Param "ShowRssButtonInSectionTermList") }}
+    {{- with .OutputFormats.Get "rss" }}
+    <a href="{{ .RelPermalink }}" title="RSS" aria-label="RSS">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" height="23">
+        <path d="M4 11a9 9 0 0 1 9 9" />
+        <path d="M4 4a16 16 0 0 1 16 16" />
+        <circle cx="5" cy="19" r="1" />
+      </svg>
+    </a>
+    {{- end }}
+    {{- end }}
+  </h1>
+  {{- if .Description }}
+  <div class="post-description">
+    {{ .Description | markdownify }}
+  </div>
+  {{- end }}
+</header>
+{{- end }}
+
+{{- if .Content }}
+<div class="post-content md-content">
+  {{- if not (.Param "disableAnchoredHeadings") }}
+  {{- partial "anchored_headings.html" .Content -}}
+  {{- else }}{{ .Content }}{{ end }}
+</div>
+{{- end }}
+
+{{- $pages := union .RegularPages .Sections }}
+
+{{- if .IsHome }}
+{{- $pages = partialCached "templates/_funcs/main-section-pages.html" . site.Language.Lang }}
+{{- $pages = where $pages "Params.hiddenInHomeList" "!=" "true"  }}
+{{- end }}
+
+{{- $paginator := .Paginate $pages }}
+
+{{- if and .IsHome site.Params.homeInfoParams (eq $paginator.PageNumber 1) }}
+{{- partial "home_info.html" . }}
+{{- end }}
+
+{{- $palettes := slice
+  "linear-gradient(135deg,#312e81,#7c3aed)"
+  "linear-gradient(135deg,#1e3a8a,#6d28d9)"
+  "linear-gradient(135deg,#4c1d95,#9333ea)"
+  "linear-gradient(135deg,#0f766e,#7c3aed)"
+  "linear-gradient(135deg,#581c87,#7c3aed)"
+  "linear-gradient(135deg,#334155,#6d28d9)" }}
+
+<div class="kp-cards">
+{{- range $index, $page := $paginator.Pages }}
+
+  {{- /* resolve a category/tag label */ -}}
+  {{- $label := "" -}}
+  {{- with .Params.categories }}{{ $label = index . 0 }}{{ end -}}
+  {{- if not $label }}{{ with .Params.tags }}{{ $label = index . 0 }}{{ end }}{{ end -}}
+  {{- if not $label }}{{ $label = "KrazePlanet" }}{{ end -}}
+
+  {{- /* resolve a cover image if one exists */ -}}
+  {{- $cover := "" -}}
+  {{- with .Params.cover }}{{ with .image }}{{ $cover = . }}{{ end }}{{ end -}}
+  {{- $g := index $palettes (mod (len .Title) (len $palettes)) -}}
+
+  <article class="kp-card">
+    <div class="kp-card__body">
+      <h2 class="kp-card__title">{{ .Title }}</h2>
+      {{- if (ne (.Param "hideSummary") true) }}
+      <p class="kp-card__excerpt">{{ .Summary | plainify | htmlUnescape | truncate 180 }}</p>
+      {{- end }}
+      <div class="kp-card__meta">
+        <span class="kp-meta">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          {{ .Date.Format "Jan 2, 2006" }}
+        </span>
+        <span class="kp-meta kp-meta--cat">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          {{ $label }}
+        </span>
+        {{- if .ReadingTime }}
+        <span class="kp-meta">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          {{ .ReadingTime }} min
+        </span>
+        {{- end }}
+      </div>
+    </div>
+
+    <div class="kp-card__thumb{{ if not $cover }} kp-card__thumb--fallback{{ end }}"{{ if not $cover }} style="background:{{ $g | safeCSS }}"{{ end }}>
+      {{- if $cover -}}
+        {{- $img := ($page.Resources.GetMatch $cover) -}}
+        {{- if $img -}}
+        {{- $thumb := $img.Resize "820x webp q85" -}}
+        <img loading="lazy" src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="">
+        {{- else -}}
+        <img loading="lazy" src="{{ $cover | relURL }}" alt="">
+        {{- end -}}
+      {{- else -}}
+        <span class="kp-card__thumb-label">{{ $label }}</span>
+      {{- end -}}
+    </div>
+
+    <a class="kp-card__link" aria-label="post link to {{ .Title | plainify }}" href="{{ .RelPermalink }}"></a>
+  </article>
+{{- end }}
+</div>
+
+{{- if gt $paginator.TotalPages 1 }}
+<footer class="page-footer">
+  <nav class="pagination">
+    {{- if $paginator.HasPrev }}
+    <a class="prev" href="{{ $paginator.Prev.URL | relURL }}">
+      «&nbsp;{{ i18n "prev_page" }}&nbsp;
+      {{- if (.Param "ShowPageNums") }}
+      {{- sub $paginator.PageNumber 1 }}/{{ $paginator.TotalPages }}
+      {{- end }}
+    </a>
+    {{- end }}
+    {{- if $paginator.HasNext }}
+    <a class="next" href="{{ $paginator.Next.URL | relURL }}">
+      {{- i18n "next_page" }}&nbsp;
+      {{- if (.Param "ShowPageNums") }}
+      {{- add 1 $paginator.PageNumber }}/{{ $paginator.TotalPages }}
+      {{- end }}&nbsp;»
+    </a>
+    {{- end }}
+  </nav>
+</footer>
+{{- end }}
+
+{{- end }}{{/* end profileMode */}}
+
+{{- end }}{{- /* end main */ -}}

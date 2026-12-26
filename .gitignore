@@ -3,3 +3,12 @@ config/mail.local.php
 deploy/.env
 # Central login server: private, deployed separately to Hostinger
 login.krazeplanetsecurity.com/
+
+# Hugo blog: blog-hugo/ is the source; the served output in blogs/ is generated
+# at deploy time by deploy/host/build-blog.sh, so it is not committed.
+blogs/
+blog-hugo/public/
+blog-hugo/resources/
+blog-hugo/.hugo_build.lock
+# Pinned Hugo binary cached by deploy/host/build-blog.sh
+.hugo-cache/

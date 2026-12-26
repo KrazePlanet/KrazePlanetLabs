@@ -1,0 +1,12 @@
+{{- /* {{< callout type="warning" title="Heads up" >}} body **markdown** {{< /callout >}}
+       type: note | tip | warning | danger */ -}}
+{{- $type := .Get "type" | default "note" -}}
+{{- $icons := dict "note" "&#9432;" "tip" "&#128161;" "warning" "&#9888;" "danger" "&#128721;" -}}
+{{- $icon := index $icons $type | default "&#9432;" -}}
+<div class="callout callout--{{ $type }}">
+  <div class="callout__icon">{{ $icon | safeHTML }}</div>
+  <div class="callout__body">
+    {{- with .Get "title" }}<div class="callout__title">{{ . }}</div>{{ end -}}
+    {{ .Inner | .Page.RenderString }}
+  </div>
+</div>

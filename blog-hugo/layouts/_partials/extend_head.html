@@ -1,0 +1,30 @@
+{{- /* Reserve the shared labs-navbar height so content doesn't jump when it is
+       fetched and injected; collapse the reserve if the endpoint is unreachable. */ -}}
+<style>
+  /* The mount is a direct child of <body> (the page scroll container), so it is
+     what must be sticky — the injected <nav> can only stick within this box.
+     This reserve also stops content jumping while the bar is fetched. */
+  .kp-labs-nav-mount{min-height:69px;position:sticky;top:0;z-index:1030;}
+  .kp-labs-nav-mount.is-error{min-height:0;position:static;}
+</style>
+
+{{- /* Brand font for the KrazePlanet wordmark */ -}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+
+{{- /* Google Search Console verification */ -}}
+{{- with site.Params.googleSiteVerification }}{{ if . }}
+<meta name="google-site-verification" content="{{ . }}">
+{{- end }}{{ end }}
+
+{{- /* Plausible Analytics — privacy-friendly, cookieless (no consent banner needed) */ -}}
+{{- with site.Params.plausibleDomain }}{{ if . }}
+<script defer data-domain="{{ . }}" src="https://plausible.io/js/script.js"></script>
+{{- end }}{{ end }}
+
+{{- /* Google Analytics 4 (optional) */ -}}
+{{- with site.Params.googleAnalyticsID }}{{ if . }}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ . }}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ . }}');</script>
+{{- end }}{{ end }}

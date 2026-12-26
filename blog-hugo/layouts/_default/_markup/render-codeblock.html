@@ -1,0 +1,22 @@
+{{- /* Fenced code labels like ```javascript:vulnerable and ```php:secure, plus a
+       header bar with the language name and a copy button. */ -}}
+{{- $full := .Type | default "text" -}}
+{{- $parts := split $full ":" -}}
+{{- $lang := index $parts 0 -}}
+{{- if eq $lang "" }}{{ $lang = "text" }}{{ end -}}
+{{- $label := "" -}}
+{{- if gt (len $parts) 1 -}}{{ $label = index $parts 1 }}{{- end -}}
+{{- $code := trim .Inner "\n" -}}
+<div class="code-block{{ if $label }} code-block--{{ $label }}{{ end }}">
+  <div class="code-block__bar">
+    <span class="code-block__meta">
+      {{- if $label -}}<span class="code-label code-label--{{ $label }}">{{ $label | title }}</span>{{- end -}}
+      {{- if ne $lang "text" -}}<span class="code-block__lang">{{ $lang }}</span>{{- end -}}
+    </span>
+    <button class="code-copy" type="button" aria-label="Copy code">
+      <svg class="code-copy__icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span class="code-copy__text">Copy</span>
+    </button>
+  </div>
+  {{ highlight $code $lang .Options }}
+</div>

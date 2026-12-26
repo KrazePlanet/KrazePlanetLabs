@@ -1,0 +1,92 @@
+baseURL: "https://pwnedbox.site/blogs/"
+title: "KrazePlanet Security Blog"
+theme: "PaperMod"
+
+# Posts are served under /blogs/ on the labs site (pwnedbox.site), so drop the
+# /posts/ path segment: a post's URL is /blogs/<slug>/ (e.g. /blogs/cross-site-scripting/).
+permalinks:
+  posts: "/:slug/"
+
+enableRobotsTXT: true
+enableInlineShortcodes: true
+buildDrafts: false
+buildFuture: false
+
+# The blog uses the shared labs navbar only — no in-blog taxonomy browse pages
+# (Categories / Tags). Post frontmatter categories/tags still feed the card label.
+disableKinds: ["taxonomy", "term"]
+
+pagination:
+  pagerSize: 10
+
+minify:
+  disableXML: true
+
+imaging:
+  resampleFilter: Lanczos
+  jpeg:
+    quality: 92
+  webp:
+    quality: 92
+
+markup:
+  highlight:
+    noClasses: true
+    style: monokai
+    lineNos: false
+    tabWidth: 2
+  goldmark:
+    renderer:
+      unsafe: true
+
+outputs:
+  home:
+    - HTML
+    - RSS
+
+params:
+  env: production
+  description: "Vulnerability guides and hands-on lab walkthroughs by KrazePlanet."
+  author: "Bhagirath Saxena"
+  DateFormat: "Jan 2, 2006"
+  defaultTheme: dark
+  disableThemeToggle: true    # dark-only, to match the labs platform (the shared navbar has no theme switch)
+  ShowReadingTime: true
+  ShowShareButtons: false
+  ShowPostNavLinks: true
+  ShowBreadCrumbs: true
+  ShowCodeCopyButtons: false   # we provide our own copy button in the code-block header bar
+  ShowToc: true
+  TocOpen: false
+  ShowWordCount: false
+  hidemeta: false
+  comments: false
+
+  # Author (used by the end-of-post author box)
+  authorBio: "Security researcher & bug bounty hunter. I write the deep-dive guides I wish I'd had while learning — practical, example-driven, and honest about the edge cases."
+  authorInitials: "BS"
+
+  social:
+    twitter: rix4uni
+
+  # Default Open Graph / Twitter share image (used when a post has no cover)
+  images:
+    - og-default.png
+
+  # Analytics & SEO — fill these in to activate (blank = disabled)
+  plausibleDomain: ""         # e.g. "blog.krazeplanet.com" — privacy-friendly, cookieless
+  googleAnalyticsID: ""       # e.g. "G-XXXXXXXXXX"
+  googleSiteVerification: ""  # Google Search Console verification code
+
+  socialIcons:
+    - name: x
+      url: "https://x.com/rix4uni"
+    - name: github
+      url: "https://github.com/rix4uni"
+
+  assets:
+    disableHLJS: true
+    favicon: "/favicon.ico"
+
+# No in-blog nav menu: the shared KrazePlanet labs navbar is the only navigation.
+# (Search, About and the Categories/Tags browse pages were removed with it.)

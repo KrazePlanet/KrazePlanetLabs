@@ -10,6 +10,9 @@ setup.sh
 update.sh
 README.md
 config/mail.local.php
+# Blog: only the built /blogs ships; the Hugo source (blog-hugo/) does not.
+blog-hugo
+.hugo-cache
 # auth_api.php and contact.php load PHPMailer from here
 subdomains/*
 !subdomains/PHPMailer

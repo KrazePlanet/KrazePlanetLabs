@@ -1,0 +1,87 @@
+/* Code blocks: header bar (language + copy button) and vulnerable/secure labels. */
+.code-block {
+  position: relative;
+  margin: 1.4rem 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Header bar sits on top of the (dark, monokai) code area. */
+.code-block__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.75rem;
+  background: #1e1f1c;            /* matches monokai background family */
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.code-block__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.3rem;
+}
+.code-block__lang {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9aa0a6;
+}
+
+/* Vulnerable / secure badge */
+.code-label {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border-radius: 5px;
+  color: #fff;
+}
+.code-label--vulnerable { background: #e5484d; }
+.code-label--secure     { background: #30a46c; }
+
+/* Accent stripe down the code area for labelled blocks */
+.code-block--vulnerable { border-color: rgba(229, 72, 77, 0.5); }
+.code-block--secure     { border-color: rgba(48, 163, 108, 0.5); }
+.code-block--vulnerable .highlight { box-shadow: inset 3px 0 0 #e5484d; }
+.code-block--secure .highlight     { box-shadow: inset 3px 0 0 #30a46c; }
+
+.code-block .highlight {
+  margin: 0;
+  border-radius: 0;
+}
+.code-block .highlight pre {
+  margin: 0;
+  border-radius: 0;
+}
+
+/* Copy button */
+.code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #c7ccd1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.code-copy:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.code-copy.copied {
+  color: #30a46c;
+  border-color: rgba(48, 163, 108, 0.5);
+  background: rgba(48, 163, 108, 0.12);
+}
+.code-copy__icon { flex: 0 0 auto; }

@@ -17,10 +17,11 @@ startKrazeSession();
 require __DIR__ . '/includes/category_icons.php';
 $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 
-// Each category links to its write-up on the blog: blog.krazeplanet.com/templates/blog-post.html?id=<slug>
+// Each category links to its write-up on the blog, served on this same site at /blogs/<slug>/
+// (the Hugo blog is built into /var/www/html/blogs). Relative so it works on every domain.
 // "Username/Email Enumeration" -> "username-email-enumeration"
 $catSlug = fn($name) => trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($name)), '-');
-$blogUrl = fn($name) => 'https://blog.krazeplanet.com/templates/blog-post.html?id=' . rawurlencode($catSlug($name));
+$blogUrl = fn($name) => '/blogs/' . rawurlencode($catSlug($name)) . '/';
 
 // Per-lab slug, used by the Solution and Report links in each lab's actions menu.
 // "/subdomains/tutorialrepublic" -> "tutorialrepublic"; a full URL -> its first host label.
@@ -32,7 +33,7 @@ $track = krazeCurrentTrack();
 $trackInfo = KRAZE_LAB_TRACKS[$track];
 $categories = krazeLabCategories($track);
 
-// Solution:  blog.krazeplanet.com/templates/blog-post.html?id=<slug>
+// Solution:  /blogs/<slug>/   (Hugo blog served on this same site)
 // Report:    github.com/<repo>/new/<branch>?filename=<Category>/<slug>.md&value=<template>
 // The repo is the student's own, set on their profile ("GitHub repository").
 // Without one, "Write Report" shows a toast pointing to the profile instead.
@@ -43,7 +44,7 @@ if (preg_match('#^https://github\.com/([A-Za-z0-9-]+/[A-Za-z0-9._-]+)(?:/tree/([
     if (!empty($gm[2])) $reportBranch = $gm[2];
 }
 $labLinks = [
-    'solutionBase'   => 'https://blog.krazeplanet.com/templates/blog-post.html?id=',
+    'solutionBase'   => '/blogs/',
     'reportRepo'     => $reportRepo,
     'reportBranch'   => $reportBranch,
     'connectUrl'     => '/navbar/profile.php?tab=settings#github',
@@ -1945,7 +1946,7 @@ MD,
       const LAB_LINKS = <?= json_encode($labLinks, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) ?>;
 
       function solutionUrl(slug) {
-        return LAB_LINKS.solutionBase + encodeURIComponent(slug);
+        return LAB_LINKS.solutionBase + encodeURIComponent(slug) + '/';
       }
       // Template with the lab's title and URL already filled in, so students start from something
       function reportBody(card) {

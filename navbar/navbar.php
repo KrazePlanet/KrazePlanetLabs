@@ -21,12 +21,15 @@ $baseDomain = getKrazeBaseDomain();
   html { overflow-x: clip; }
 
   /* Unified platform background: every page that includes this navbar matches the home page.
-     Explicit ellipse size so the top glow looks the same at every screen width. */
+     Explicit ellipse size so the top glow looks the same at every screen width.
+     Skipped in blog-embed mode, where the blog keeps its own theme background. */
+<?php if (empty($KP_NAV_EMBED)): ?>
   body {
     background: radial-gradient(ellipse 1400px 760px at 50% 0%, #1e293b 0%, #0f172a 58%, #090d16 100%) !important;
     background-attachment: fixed !important;
     background-color: #090d16 !important;
   }
+<?php endif; ?>
 
   /* Brand lockup (matches programs.krazeplanet.com): logo + Kraze<em>Planet</em> + tagline */
   .kp-brand {
@@ -475,6 +478,7 @@ $baseDomain = getKrazeBaseDomain();
           <a class="nav-pill-link <?php echo ($current_page === 'https://academy.krazeplanet.com') ? 'active' : ''; ?>" href="https://academy.krazeplanet.com" target="_blank" rel="noopener noreferrer">Courses</a>
           <a class="nav-pill-link" href="https://kzctf.com" target="_blank" rel="noopener">CTF</a>
           <a class="nav-pill-link <?php echo ($current_page === 'interview.php') ? 'active' : ''; ?>" href="/navbar/interview.php">Interview Prep</a>
+          <a class="nav-pill-link <?php echo (strpos($_SERVER['REQUEST_URI'] ?? '', '/blogs') === 0) ? 'active' : ''; ?>" href="/blogs/">Blogs</a>
           <a class="nav-pill-link <?php echo ($current_page === 'about.php') ? 'active' : ''; ?>" href="/navbar/about.php">About</a>
           <a class="nav-pill-link <?php echo ($current_page === 'contact.php') ? 'active' : ''; ?>" href="/navbar/contact.php">Contact</a>
         </div>
@@ -581,5 +585,7 @@ function handleUserLogout(e) {
 }
 </script>
 
+<?php if (empty($KP_NAV_EMBED)): // the blog embed has no Bootstrap, so skip the modal partials ?>
 <?php @include_once __DIR__ . '/../model/auth_modals.php'; ?>
 <?php @include_once __DIR__ . '/../model/avatar_modal.php'; ?>
+<?php endif; ?>
