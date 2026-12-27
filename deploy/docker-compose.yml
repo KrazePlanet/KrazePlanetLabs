@@ -141,6 +141,10 @@ services:
       dockerfile: Dockerfile
     image: krazeplanet/jenkins:latest
     # Jenkins writes $JENKINS_HOME; it cannot be fully read-only.
+    environment:
+      # This Java version does not see mem_limit, so without -Xmx it grows until it is
+      # killed. A fresh Jenkins also downloads the plugin list, which is not needed.
+      JAVA_OPTS: "-Djenkins.install.runSetupWizard=false -Dhudson.model.UpdateCenter.never=true -Xmx384m"
     volumes:
       - jenkins-home:/var/jenkins_home
     networks: [edge-labs]

@@ -54,7 +54,9 @@ recreate() {
         c=$(docker compose ps -aq "$s" 2>/dev/null)
         [ -n "$c" ] && vols="$vols $(docker inspect -f '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{end}}{{end}}' $c 2>/dev/null)"
     done
-    dc rm -s -f -v "$@"
+    # Their data is deleted anyway, so don't wait 10 seconds for a clean stop.
+    dc kill "$@" >/dev/null 2>&1
+    dc rm -s -f -v "$@" >/dev/null
     for v in $vols; do docker volume rm "$v" >/dev/null 2>&1; done
     dc up -d --no-deps "$@"
 }
