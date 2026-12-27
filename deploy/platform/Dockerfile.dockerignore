@@ -5,6 +5,9 @@
 deploy/*
 !deploy/platform
 HackerOneReport
+# Lab source code (with the bugs and answers) and server files: never on the site.
+apilabs
+mailserver
 login.krazeplanetsecurity.com
 setup.sh
 update.sh

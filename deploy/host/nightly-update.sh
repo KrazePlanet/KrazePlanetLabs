@@ -29,6 +29,7 @@ fi
 DEPLOY="$(pwd)"
 REPO="$(cd .. && pwd)"                                 # /opt/krazeplanet
 LOG="$DEPLOY/nightly-update.log"
+BUILT="$DEPLOY/.last-build"                            # commit of the last complete build
 MIN_FREE_MB=600    # labs that were not running yet only start above this
 MODE="${1:-all}"
 
@@ -49,15 +50,17 @@ free_mb() { awk '/^MemAvailable/ {print int($2/1024)}' /proc/meminfo; }
 # Delete these labs with all their data (named volumes too: a plain recreate keeps
 # those, and malware could hide there), then create them again from their images.
 recreate() {
-    vols=""
-    for s in "$@"; do
-        c=$(docker compose ps -aq "$s" 2>/dev/null)
-        [ -n "$c" ] && vols="$vols $(docker inspect -f '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{end}}{{end}}' $c 2>/dev/null)"
-    done
-    # Their data is deleted anyway, so don't wait 10 seconds for a clean stop.
-    dc kill "$@" >/dev/null 2>&1
-    dc rm -s -f -v "$@" >/dev/null
-    for v in $vols; do docker volume rm "$v" >/dev/null 2>&1; done
+    # Plain docker commands here: every "docker compose" call reads the whole
+    # 90-lab file again and costs almost a second.
+    all=$(docker ps -a --filter label=com.docker.compose.project=krazeplanet \
+        --format '{{.Label "com.docker.compose.service"}} {{.ID}}')
+    ids=$(for s in "$@"; do echo "$all" | awk -v s="$s" '$1 == s {print $2}'; done)
+    if [ -n "$ids" ]; then
+        vols=$(docker inspect -f '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}} {{end}}{{end}}' $ids)
+        # Their data is deleted anyway, so don't wait 10 seconds for a clean stop.
+        docker rm -f -v $ids >/dev/null
+        for v in $vols; do docker volume rm "$v" >/dev/null 2>&1; done
+    fi
     dc up -d --no-deps "$@"
 }
 
@@ -67,6 +70,13 @@ not_running() {
     for s in "$@"; do
         echo "$running" | grep -qx "$s" || printf '%s ' "$s"
     done
+}
+
+images_missing() {
+    for i in $(docker compose config --images | sort -u); do
+        docker image inspect "$i" >/dev/null 2>&1 || return 0
+    done
+    return 1
 }
 
 update_code_and_site() {
@@ -81,6 +91,13 @@ update_code_and_site() {
         log "WARN: git fetch failed; keeping current code"
     fi
 
+    # Nothing new since the last complete build: the images are still right.
+    head=$(git -C "$REPO" rev-parse HEAD)
+    if [ "$(cat "$BUILT" 2>/dev/null)" = "$head" ] && ! images_missing; then
+        log "no new code, so nothing to build"
+        return
+    fi
+
     # 1b. Rebuild the static blog (/blogs) BEFORE the image build, so the fresh
     #     output is baked into the platform image. A failure keeps the old /blogs.
     log "building blog (hugo)..."
@@ -89,12 +106,18 @@ update_code_and_site() {
     # 2. Rebuild images (the running site is untouched during the build). In groups:
     #    Docker's connection breaks when all ~90 images are built in one command.
     log "building images..."
+    rm -f "$BUILT"; touch "$BUILT.ok"
     docker compose config --services | xargs -n 8 | while read -r names; do
         dc build $names </dev/null >/dev/null 2>&1 && continue
         for s in $names; do
-            dc build "$s" </dev/null >/dev/null 2>&1 || log "WARN: $s did not build; keeping its old image"
+            dc build "$s" </dev/null >/dev/null 2>&1 && continue
+            log "WARN: $s did not build; keeping its old image"
+            rm -f "$BUILT.ok"
         done
     done
+    # Only a complete build counts, otherwise try again next time.
+    [ -f "$BUILT.ok" ] && echo "$head" > "$BUILT"
+    rm -f "$BUILT.ok"
 
     # 3. Only recreated if their image/config changed.
     log "applying platform/gateway updates..."
@@ -133,14 +156,12 @@ for name, s in json.load(sys.stdin)["services"].items():
         sleep 2
     done
 
-    # The rest in small groups, so the server is not overloaded.
-    group=""; n=0
-    for s in $labs; do
-        case "$s" in labs|labs-db|apilabs-db) continue ;; esac
-        group="$group $s"; n=$((n + 1))
-        if [ "$n" -eq 4 ]; then recreate $group; group=""; n=0; sleep 3; fi
-    done
-    [ -n "$group" ] && recreate $group
+    # The rest in groups, so the server is not overloaded: the API labs are small,
+    # the others (Java, databases) are heavy.
+    api=$(for s in $labs; do case "$s" in apilab-*) echo "$s" ;; esac; done)
+    heavy=$(for s in $labs; do case "$s" in apilab-*|apilabs-db|labs|labs-db) ;; *) echo "$s" ;; esac; done)
+    [ -n "$api" ] && for group in $(echo $api | xargs -n 17 | tr ' ' ','); do recreate $(echo "$group" | tr ',' ' '); done
+    [ -n "$heavy" ] && for group in $(echo $heavy | xargs -n 6 | tr ' ' ','); do recreate $(echo "$group" | tr ',' ' '); done
 
     # Labs that were not running before (new ones), as long as there is memory.
     started=""
@@ -153,7 +174,7 @@ for name, s in json.load(sys.stdin)["services"].items():
     done
 
     # Check, and try once more for the ones that did not come up.
-    sleep 45
+    sleep 30
     bad=$(not_running $labs $started)
     if [ -n "$bad" ]; then
         log "WARN: trying again: $bad"

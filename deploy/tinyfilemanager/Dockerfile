@@ -1,4 +1,5 @@
-FROM php:8.2-apache
+# Same base as the labs and platform images, so the server stores it only once.
+FROM php:8.2-apache-bookworm
 
 WORKDIR /var/www/html
 

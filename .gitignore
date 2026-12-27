@@ -12,3 +12,6 @@ blog-hugo/resources/
 blog-hugo/.hugo_build.lock
 # Pinned Hugo binary cached by deploy/host/build-blog.sh
 .hugo-cache/
+# Written on the server by deploy/host/nightly-update.sh
+deploy/nightly-update.log
+deploy/.last-build*
