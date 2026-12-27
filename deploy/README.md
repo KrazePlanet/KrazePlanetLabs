@@ -103,12 +103,21 @@ progress are shared, because both domains use the central login server.
 cd /opt/krazeplanet && git pull && cd deploy && docker compose up -d --build
 ```
 
+Only the main site or the gateway changed? Always update these two together (the login
+check for the labs is in both):
+
+```bash
+docker compose up -d --build --no-deps platform gateway
+```
+
 ## Labs need a login
 
 The gateway checks every lab request with the main site (`gateway/lab-gate.inc` ->
 `sso/lab-check.php`), so a copied lab link also asks for a login.
 
-- After login, `sso/lab.php` sets the `kp_lab` cookie for all lab subdomains (12 hours).
+- Visitors without a pass go to `open.php` on the central login server. Update that
+  server first if it does not have `open.php` yet.
+- Signing in and the labs pages set the `kp_lab` cookie for all lab subdomains (24 hours).
   The gateway removes it before the request reaches the lab.
 - Tools without the cookie (ffuf, curl, sqlmap) work from the address where the student
   opened a lab. Opening a page in a browser always needs the cookie.

@@ -13,6 +13,8 @@ require_once __DIR__ . '/config/sso.php';
 // Anyone can browse the labs. Signing in is asked for only when a visitor
 // opens a lab, bookmarks it, marks it solved or writes a report.
 startKrazeSession();
+require_once __DIR__ . '/config/lab_pass.php';
+krazeLabPassKeep();
 
 require __DIR__ . '/includes/category_icons.php';
 $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');

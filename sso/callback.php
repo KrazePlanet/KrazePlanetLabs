@@ -3,6 +3,7 @@
 //   /sso/callback.php?code=...&state=...
 // The one-time code is swapped (server to server) for the student's token.
 require_once __DIR__ . '/../config/sso.php';
+require_once __DIR__ . '/../config/lab_pass.php';
 startKrazeSession();
 
 function ssoFail($msg) {
@@ -28,4 +29,5 @@ if (empty($res['success'])) {
 session_regenerate_id(true);
 $_SESSION['sso_token'] = $res['access_token'];
 krazeSetSessionUser($res['user']);
+krazeLabPassGrant();
 header('Location: ' . krazeSafeReturn($pending['return']));

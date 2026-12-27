@@ -28,5 +28,6 @@ location @kp_login {
     auth_request off;
     # Without no-store Cloudflare would keep this redirect for .js and .css files.
     add_header Cache-Control "no-store" always;
-    return 302 $kp_proto://$kp_site/sso/lab.php?to=$kp_proto://$http_host$request_uri;
+    # Straight to the login server: each extra redirect costs students about half a second.
+    return 302 $kp_login/open.php?client_id=$kp_client&to=$kp_proto://$http_host$request_uri;
 }

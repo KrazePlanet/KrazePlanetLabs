@@ -13,7 +13,7 @@
 require_once __DIR__ . '/domain.php';
 
 const KP_LAB_COOKIE = 'kp_lab';
-const KP_LAB_PASS_TTL = 43200; // 12 hours, then the gateway sends the browser to sso/lab.php again
+const KP_LAB_PASS_TTL = 86400; // 24 hours, as long as a main site session
 
 function krazeLabPassSign($expires) {
     $secret = getenv('SSO_CLIENT_SECRET') ?: '';
@@ -69,6 +69,13 @@ function krazeLabPassGrant() {
     $expires = time() + KP_LAB_PASS_TTL;
     krazeLabCookie($expires . '.' . krazeLabPassSign($expires), $expires);
     krazeLabRememberIp($expires);
+}
+
+// The labs pages call this before any output, so a signed-in student always has a
+// fresh pass and labs open without a detour.
+function krazeLabPassKeep() {
+    if (empty($_SESSION['sso_token'])) return;
+    if (krazeLabPassExpiry($_COOKIE[KP_LAB_COOKIE] ?? '') < time() + KP_LAB_PASS_TTL / 2) krazeLabPassGrant();
 }
 
 function krazeLabPassRevoke() {
