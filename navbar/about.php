@@ -35,6 +35,13 @@ foreach (KRAZE_LAB_TRACKS as $key => $info) {
 }
 $shortCat = fn($n) => preg_replace('/^API\d+:\s*/', '', $n);   // "API3: Broken ..." -> "Broken ..."
 
+// Nightly update (deploy/host/nightly-update.sh, cron on the server, which runs on
+// Berlin time). Berlin changes its clocks twice a year, so the other times are worked out.
+$updTz = new DateTimeZone('Europe/Berlin');
+$nextUpdate = new DateTimeImmutable('today 04:00', $updTz);
+if ($nextUpdate->getTimestamp() <= time()) $nextUpdate = new DateTimeImmutable('tomorrow 04:00', $updTz);
+$nextUpdateIn = $nextUpdate->setTimezone(new DateTimeZone('Asia/Kolkata'));
+
 $loggedIn = krazeLoggedIn();
 $signupUrl = krazeLoginUrl('/web.php', 'signup');
 $labsHub = 'https://labs.krazeplanet.com/';
@@ -202,6 +209,10 @@ $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
     .score b i { font-style: normal; font-family: 'Inter', sans-serif; font-size: 0.82rem; font-weight: 500; color: var(--muted); margin-left: 4px; }
     .score-note { font-size: 0.88rem; color: var(--muted); margin: 14px 0 0; }
 
+    /* Update times */
+    .score.times { grid-template-columns: repeat(3, 1fr); margin: 0 0 36px; }
+    .times small::before { display: none; }
+
     /* Ecosystem: link rows */
     .eco { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
     .eco a { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 26px 8px; border-bottom: 1px solid var(--line); color: inherit !important; text-decoration: none !important; transition: background .15s; border-radius: 4px; }
@@ -266,6 +277,8 @@ $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
       .diff-bar { max-width: none; }
       .diff-key { flex-wrap: wrap; }
       .score { grid-template-columns: repeat(2, 1fr); }
+      .score.times { grid-template-columns: minmax(0, 1fr); }
+      .score.times div + div { border-left: 0; border-top: 1px solid var(--line); }
       .score div:nth-child(3) { border-left: 0; }
       .score div:nth-child(n+3) { border-top: 1px solid var(--line); }
       .eco a { grid-template-columns: 44px minmax(0, 1fr); gap: 16px; padding: 22px 4px; }
@@ -471,18 +484,48 @@ $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
     </div>
   </section>
 
+  <!-- Nightly update -->
+  <section class="sec" id="updates">
+    <div class="wrap sec-grid">
+      <div class="sec-head">
+        <div class="sec-label"><span>05</span> / Updates</div>
+        <h2>Fresh labs every night.</h2>
+        <p>New labs and fixes go live once a day, at 04:00 Berlin time (Europe/Berlin).</p>
+      </div>
+      <div>
+        <div class="score times" aria-label="Daily update time">
+          <div><small>Berlin</small><b><?= $nextUpdate->format('H:i') ?><i><?= $nextUpdate->format('T') ?></i></b></div>
+          <div><small>India</small><b><?= $nextUpdateIn->format('H:i') ?><i>IST</i></b></div>
+          <div id="updLocal" hidden><small>Your time</small><b><span></span><i></i></b></div>
+        </div>
+        <div class="pillars">
+          <div class="pillar"><i class="bi bi-arrow-repeat"></i><h3>Web labs start clean</h3><p>Accounts, uploads and other changes you made inside a web lab are deleted. Save your notes and proof before the update.</p></div>
+          <div class="pillar"><i class="bi bi-person-check"></i><h3>Your progress stays</h3><p>Your KrazePlanet account, solved labs and points are not touched. Labs can be unavailable for a short time during the update.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>
+    (function () {
+      const box = document.getElementById('updLocal'), next = new Date(<?= $nextUpdate->getTimestamp() * 1000 ?>);
+      box.querySelector('span').textContent = next.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      box.querySelector('i').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      box.hidden = false;
+    })();
+  </script>
+
   <!-- FAQ -->
   <section class="sec">
     <div class="wrap sec-grid">
       <div class="sec-head">
-        <div class="sec-label"><span>05</span> / FAQ</div>
+        <div class="sec-label"><span>06</span> / FAQ</div>
         <h2>Questions, answered.</h2>
         <p>Something else? <a href="/navbar/contact.php">Contact us</a>.</p>
       </div>
       <div class="faq">
         <details open>
           <summary>Is KrazePlanet Labs really free?</summary>
-          <p class="ans">Yes. Every lab is free to play, and creating an account is free too. You only need an account to save progress and earn points.</p>
+          <p class="ans">Yes. Every lab is free to play, and creating an account is free too. You need an account to open a lab, save progress and earn points.</p>
         </details>
         <details>
           <summary>Do I need experience to start?</summary>
