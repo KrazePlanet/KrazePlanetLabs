@@ -35,12 +35,12 @@ foreach (KRAZE_LAB_TRACKS as $key => $info) {
 }
 $shortCat = fn($n) => preg_replace('/^API\d+:\s*/', '', $n);   // "API3: Broken ..." -> "Broken ..."
 
-// Nightly update (deploy/host/nightly-update.sh, cron on the server, which runs on
-// Berlin time). Berlin changes its clocks twice a year, so the other times are worked out.
-$updTz = new DateTimeZone('Europe/Berlin');
-$nextUpdate = new DateTimeImmutable('today 04:00', $updTz);
-if ($nextUpdate->getTimestamp() <= time()) $nextUpdate = new DateTimeImmutable('tomorrow 04:00', $updTz);
-$nextUpdateIn = $nextUpdate->setTimezone(new DateTimeZone('Asia/Kolkata'));
+// Daily update (deploy/host/nightly-update.sh, cron on the server): 05:00 India time,
+// before the first batch at 07:00. The other times on the page are worked out from it.
+$updTz = new DateTimeZone('Asia/Kolkata');
+$nextUpdateIn = new DateTimeImmutable('today 05:00', $updTz);
+if ($nextUpdateIn->getTimestamp() <= time()) $nextUpdateIn = new DateTimeImmutable('tomorrow 05:00', $updTz);
+$nextUpdate = $nextUpdateIn->setTimezone(new DateTimeZone('+08:00'));
 
 $loggedIn = krazeLoggedIn();
 $signupUrl = krazeLoginUrl('/web.php', 'signup');
@@ -490,16 +490,16 @@ $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
       <div class="sec-head">
         <div class="sec-label"><span>05</span> / Updates</div>
         <h2>Fresh labs every night.</h2>
-        <p>New labs and fixes go live once a day, at 04:00 Berlin time (Europe/Berlin).</p>
+        <p>New labs and fixes go live once a day, at <?= $nextUpdate->format('H:i') ?> (UTC+08:00).</p>
       </div>
       <div>
         <div class="score times" aria-label="Daily update time">
-          <div><small>Berlin</small><b><?= $nextUpdate->format('H:i') ?><i><?= $nextUpdate->format('T') ?></i></b></div>
+          <div><small>China, Singapore</small><b><?= $nextUpdate->format('H:i') ?><i>UTC+08:00</i></b></div>
           <div><small>India</small><b><?= $nextUpdateIn->format('H:i') ?><i>IST</i></b></div>
           <div id="updLocal" hidden><small>Your time</small><b><span></span><i></i></b></div>
         </div>
         <div class="pillars">
-          <div class="pillar"><i class="bi bi-arrow-repeat"></i><h3>Web labs start clean</h3><p>Accounts, uploads and other changes you made inside a web lab are deleted. Save your notes and proof before the update.</p></div>
+          <div class="pillar"><i class="bi bi-arrow-repeat"></i><h3>Every lab starts clean</h3><p>Accounts, uploads and other changes you made inside a lab are deleted. Save your notes and proof before the update.</p></div>
           <div class="pillar"><i class="bi bi-person-check"></i><h3>Your progress stays</h3><p>Your KrazePlanet account, solved labs and points are not touched. Labs can be unavailable for a short time during the update.</p></div>
         </div>
       </div>

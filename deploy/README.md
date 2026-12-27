@@ -20,7 +20,9 @@ Cloudflare (proxied *.pwnedbox.site) ──TLS + origin-pull cert──> host ng
   (`host/firewall.sh`). Their database lives only on the labs container's loopback.
 - The platform's code is read-only, it can't run shell commands, its session cookie
   is `__Host-` (labs can't plant or overwrite it), and there is no phpMyAdmin.
-- `host/reset-labs.sh` rebuilds the labs and their data from the image (run it nightly).
+- `host/nightly-update.sh` runs every night: it updates the code, then deletes **every** lab
+  container with its data and creates it again from its image. So a hacked lab is clean again
+  the next morning. `host/reset-labs.sh` does only the lab part, for cleaning them right now.
 
 ## First deployment
 
@@ -74,10 +76,15 @@ On the VPS, as root:
    - SSL/TLS → Origin Server → **Authenticated Origin Pulls: On**
    - SSL/TLS → Edge Certificates → **Always Use HTTPS: On**
    - Keep the existing DNS records (`*` and `@` proxied).
-10. **Nightly lab reset** (`crontab -e`):
+10. **Nightly update and lab reset:** install the script, then add the line with `crontab -e`:
+    ```bash
+    install -m 755 host/nightly-update.sh /usr/local/sbin/kp-nightly-update.sh
+    30 0,1 * * * [ "$(TZ=Asia/Kolkata date +\%H)" = 05 ] && /usr/local/sbin/kp-nightly-update.sh
     ```
-    0 4 * * * /opt/krazeplanet/deploy/host/reset-labs.sh >/dev/null 2>&1
-    ```
+    This runs at 05:00 India time all year. The server is on Berlin time, where that is
+    00:30 in winter and 01:30 in summer, so cron tries both and the check picks the right one.
+    The About page shows this time too (`navbar/about.php`).
+    The result is in the last lines of `deploy/nightly-update.log`.
 
 ## Second domain (kzsecurity.com)
 
